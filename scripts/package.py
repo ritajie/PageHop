@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 OUT = Path(__file__).resolve().parents[1] / 'outputs'
 EXT = OUT / 'PageHop'
 FILES = ('manifest.json', 'game.js', 'idle.js', 'worker.js', 'start.js',
-         '16.png', '32.png', '48.png', '128.png')
+         'options.html', 'options.js', '16.png', '32.png', '48.png', '128.png')
 
 
 def require(ok, message):
@@ -29,8 +29,9 @@ def validate():
             and 0 < max(map(int, version.split('.'))) <= 65535, 'Invalid version')
     require(0 < len(m['name']) <= 75 and 0 < len(m['description']) <= 132,
             'Check store name and description')
-    require(set(m['permissions']) == {'activeTab', 'scripting'} and not m.get('host_permissions'),
+    require(set(m['permissions']) == {'activeTab', 'scripting', 'storage'} and not m.get('host_permissions'),
             'Review permission changes and privacy disclosures')
+    require(m['options_ui']['page'] == 'options.html', 'Missing options page')
     require(m['background']['service_worker'] == 'worker.js', 'Missing toolbar worker')
     require(m['content_scripts'] == [dict(matches=['http://*/*', 'https://*/*'],
                                           js=['game.js', 'idle.js'], run_at='document_start')],
@@ -67,6 +68,7 @@ if __name__ == '__main__':
     version = validate()
     if '--check' not in sys.argv:
         files = {name: EXT / name for name in FILES}
+        files['LICENSE'] = OUT.parent / 'LICENSE'
         build(f'PageHop-{version}-store.zip', files)
         demo = {f'PageHop/{key}': value for key, value in files.items()}
         demo.update({p: OUT / p for p in ('试玩.html', '安装说明.txt')})
