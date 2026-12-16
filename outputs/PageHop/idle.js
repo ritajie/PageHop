@@ -1,6 +1,8 @@
 (() => {
   // The hosted playground already starts its own copy in the page world.
   const storage=window.chrome?.runtime?.id && chrome.storage.local;
+  if(storage && location.origin==='https://pagehop.orange-flute-6729.chatgpt.site' &&
+      /^\/(index\.html)?$/.test(location.pathname))return;
   if(storage && location.origin==='https://ritajie.github.io' &&
       /^\/PageHop\/(index\.html)?$/.test(location.pathname))return;
   let enabled=false;

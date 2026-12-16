@@ -16,7 +16,7 @@ const local = {
 const chrome = {storage: {local}, runtime: {id: 'test'}};
 const controls = {autoStart: {disabled: true}, status: {}};
 run('options', {chrome, document: {getElementById: id => controls[id]}});
-function tab() {
+function tab(location = {}) {
   const events = new Map();
   const target = {
     addEventListener: (key, fn) => events.set(key, fn),
@@ -24,13 +24,17 @@ function tab() {
   };
   const timers = new Map();
   const window = {...target, chrome};
-  run('idle', {window, chrome, location: {}, performance: {now: () => 0},
+  run('idle', {window, chrome, location, performance: {now: () => 0},
     document: {...target, hasFocus: () => true},
     setTimeout(fn, ms) { timers.set(fn, ms); return fn; },
     clearTimeout: fn => timers.delete(fn)});
   return {window, timers, events};
 }
 async function test() {
+  for (const url of ['https://pagehop.orange-flute-6729.chatgpt.site/', 'https://ritajie.github.io/PageHop/']) {
+    const demo = tab(new URL(url));
+    assert.equal(demo.window.__pageHopArm, undefined);
+  }
   const a = tab(), b = tab();
   await new Promise(resolve => setImmediate(resolve));
   const toggle = controls.autoStart;

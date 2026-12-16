@@ -5,7 +5,7 @@
 
 让网站图标长出手脚，从正文跳上标题。拖起小人去够一枚金币，看看自己已经划水了多久。
 
-**[在线试玩](https://ritajie.github.io/PageHop/) · [下载最新版](https://github.com/ritajie/PageHop/releases/latest/download/PageHop-Demo.zip) · [隐私政策](https://ritajie.github.io/PageHop/privacy.html)**
+**[在线试玩](https://pagehop.orange-flute-6729.chatgpt.site/) · [下载最新版](https://github.com/ritajie/PageHop/releases/latest/download/PageHop-Demo.zip) · [隐私政策](https://ritajie.github.io/PageHop/privacy.html)**
 
 ![练习场中的文字跳台、角色和金币](outputs/store/gameplay-1280x800.jpg)
 
@@ -18,7 +18,7 @@
 
 ## 试玩与加载
 
-[在线练习场](https://ritajie.github.io/PageHop/) 打开即玩，无需安装。用方向键移动，连按两次空格跳到上一层。落水后按 R 复活。
+[在线试玩](https://pagehop.orange-flute-6729.chatgpt.site/) 使用 Google 搜索 `test` 的静态示例，无需安装。提交搜索会在新标签页打开真实的 Google 结果。用方向键移动，连按两次空格跳到上一层。落水后按 R 复活。
 
 要在普通网页上玩，请使用 Chrome 105 或更新版本。
 
@@ -55,6 +55,7 @@
 | 路径 | 用途 |
 | --- | --- |
 | `outputs/PageHop/` | 可直接加载的扩展源码和图标 |
+| `web/index.html` | 在线搜索结果示例，使用扩展目录中的脚本和图标 |
 | `outputs/试玩.html` | 与扩展共用游戏代码的独立练习场 |
 | `outputs/store/` | 商店文案、隐私政策、宣传素材和发布清单 |
 | `tests/` | 覆盖跳跃、金币、拖拽、计时、文字恢复、自动启动和工具栏 |
@@ -78,7 +79,7 @@ make package
 
 ## 自动化与发布
 
-[GitHub Actions](.github/workflows/tests.yml) 在推送和拉取请求时运行 `make check`。推送至 `main` 且测试通过后，GitHub Pages 会更新练习场和隐私政策。
+[GitHub Actions](.github/workflows/tests.yml) 在推送和拉取请求时运行 `make check`。推送至 `main` 且测试通过后，GitHub Pages 会更新试玩镜像和隐私政策。主试玩域名由 ChatGPT Sites 独立托管，修改网页或游戏后需将同一份 Pages 构建产物另行部署到 Sites。
 
 发布新版本时，先更新 manifest.json 的版本和安装说明、发布清单，提交并推送到 main。然后在对应提交上执行以下命令。
 

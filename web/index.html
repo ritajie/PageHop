@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>test - Google 搜索示例 · PageHop 试玩</title>
+<link rel="icon" href="PageHop/48.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#202124;font:16px/1.5 Arial,"PingFang SC",sans-serif;--left:max(28px,calc((100vw - 968px)/2))}
+a{color:#1558d6;text-decoration:none}
+a:hover{text-decoration:underline}
+header{padding:26px 3% 0;border-bottom:1px solid #e4e6ea}
+.top,nav,.site,.brand,.tools,form,button{display:flex;align-items:center}
+.top{gap:28px}
+.brand{font:bold 29px Arial;letter-spacing:-1.5px;white-space:nowrap}
+.brand span:nth-child(1),.brand span:nth-child(4){color:#4285f4}
+.brand span:nth-child(2),.brand span:nth-child(6){color:#ea4335}
+.brand span:nth-child(3){color:#fbbc04}
+.brand span:nth-child(5){color:#34a853}
+form{width:min(56vw,700px);padding:0 18px 0 24px;border-radius:28px;box-shadow:0 2px 10px #20212425;border:1px solid #eee}
+input{font:17px Arial;flex:1;min-width:0;border:0;outline:0;background:none}
+form:focus-within{box-shadow:0 0 0 2px #abc9ff}
+button{background:none;border:0;cursor:pointer;padding:12px;color:#1967d2}
+.tools{margin-left:auto;gap:16px;font-size:14px;white-space:nowrap}
+.tools a{color:#334155}
+#restart{background:#172438;color:white;gap:8px;border-radius:24px;padding:8px 16px 8px 10px;font-weight:bold}
+#restart:hover{background:#2b4366}
+nav{margin:18px 0 0 calc(var(--left) - 3vw);gap:26px;font-size:14px;white-space:nowrap;overflow:auto}
+nav a,nav strong{color:#5f6368;padding:10px 0}
+nav strong{color:#202124;border-bottom:3px solid}
+main{margin:28px 24px 60px var(--left);display:grid;grid-template-columns:minmax(0,652px) 276px;gap:46px;align-items:start}
+article{margin-bottom:29px}
+.site{gap:10px;font-size:14px;line-height:19px;color:#202124;width:fit-content}
+.site small{display:block;color:#555b64;font-size:12px}
+i{width:30px;height:30px;border-radius:50%;background:var(--bg,#18376c);color:white;font:bold 18px/30px Georgia;text-align:center}
+h2{font:400 21px/28px Arial;margin:6px 0 3px}
+h2 a{color:#1a0dab}
+p{font:15px/23px Arial;color:#474d54;margin:0}
+aside{border:1px solid #dadce0;border-radius:20px;padding:22px;background:#fff}
+aside h1{margin:0 0 10px;font:700 24px Arial;letter-spacing:-1px}
+aside h1 span{color:#e75221}
+aside p{font-size:14px}
+dl{margin:18px 0;padding:12px 0;border-block:1px solid #e6e8ec;font-size:14px}
+dt,dd{line-height:34px;margin:0}
+dt{float:right}
+kbd{font:600 14px monospace;border:1px solid #d3d8df;background:#f7f8fa;border-radius:6px;padding:3px 7px}
+aside a{display:block;font-size:14px;margin-top:12px}
+@media(max-width:920px){main{display:flex;flex-direction:column;gap:10px}aside{width:100%}.tools a{display:none}.top{gap:14px}}
+@media(max-width:600px){body{--left:18px}.top{flex-wrap:wrap}form{order:3;width:100%}nav{gap:19px;margin-top:8px}header{padding-top:12px}h2{font-size:19px}}
+</style>
+<header>
+<div class="top">
+<div class="brand" aria-label="Google"><span>G</span><span>o</span><span>o</span><span>g</span><span>l</span><span>e</span></div>
+<form role="search" action="https://www.google.com/search" target="_blank" rel="noopener noreferrer">
+<input aria-label="在 Google 中搜索" name="q" type="search" value="test" required>
+<button aria-label="打开 Google 搜索" title="在新标签页打开 Google"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
+</form>
+<div class="tools"><a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener">下载扩展</a><button id="restart"><img src="PageHop/48.png" width="26" height="26" alt="">PageHop 试玩 · 重置</button></div>
+</div>
+<nav aria-label="搜索分类"><strong>全部</strong><a href="https://www.google.com/search?q=test&udm=2">图片</a><a href="https://www.google.com/search?q=test&udm=7">视频</a><a href="https://www.google.com/search?q=test&tbm=nws">新闻</a><a href="https://www.google.com/search?q=test&udm=28">购物</a><a href="https://www.google.com/search?q=test">查看 Google 原页</a></nav>
+</header>
+<main>
+<section aria-label="test 搜索结果示例"></section>
+<aside>
+<h1>Page<span>Hop.</span></h1>
+<p>这是 Google 搜索「test」的静态试玩示例。试着从蓝色标题跳到上一条结果，顺路吃掉金币。</p>
+<dl>
+<dt>左右移动</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd>
+<dt>跳跃 / 二段跳</dt><dd><kbd>空格</kbd> × 2</dd>
+<dt>向下穿过</dt><dd><kbd>↓</kbd></dd>
+<dt>击碎文字</dt><dd><kbd>J</kbd></dd>
+<dt>复活</dt><dd><kbd>R</kbd></dd>
+<dt>退出试玩</dt><dd><kbd>Esc</kbd></dd>
+</dl>
+<p>也可以直接拖动小人。单击它，看看你划水了多久。</p>
+<a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener">在 GitHub 查看项目</a>
+</aside>
+</main>
+<script>
+const results = [
+  ['Cambridge Dictionary','https://dictionary.cambridge.org/dictionary/english/test','TEST | English meaning - Cambridge Dictionary','A set of questions or activities that measures knowledge or ability. For example, students can take a spelling test or prepare for a driving test.','C','#13365d'],
+  ['Speedtest by Ookla','https://www.speedtest.net/','Speedtest by Ookla - The Global Broadband Speed Test','Check your internet connection. Measure download speed, upload speed and latency on your computer or mobile device.','◴','#171936'],
+  ['Fast.com','https://fast.com/','Fast.com: Internet Speed Test','How fast is your internet connection? Run a quick test to estimate your download speed in seconds.','F','#c61624'],
+  ['Merriam-Webster','https://www.merriam-webster.com/dictionary/test','TEST Definition & Meaning - Merriam-Webster','Explore the meaning of test as a noun and a verb, with pronunciation, synonyms and examples of how to use the word in a sentence.','M','#b72d39'],
+  ['Ministry of Testing','https://club.ministryoftesting.com/','What are the definitions of a test?','Software testers discuss how they design a test, compare outcomes with expectations and learn from unexpected behavior.','T','#246751'],
+  ['Test IO','https://test.io/','Test IO: Home','Explore software testing for apps, websites and connected devices across different operating systems.','IO','#156aca'],
+  ['Wikipedia','https://en.wikipedia.org/wiki/Test','Test - Wikipedia','Test can refer to an educational assessment, a scientific experiment or a procedure for evaluating how something works.','W','#54595d']
+];
+const section=document.querySelector('section');
+for(const [name,url,title,summary,icon,color] of results){
+  const article=document.createElement('article');
+  const path=url.replaceAll('/', ' › ').replace('https: ›  › ','');
+  article.innerHTML=`<a class="site" href="${url}"><i style="--bg:${color}">${icon}</i><div>${name}<small>${path}</small></div></a>
+    <h2><a href="${url}">${title}</a></h2><p>${summary}</p>`;
+  if(name==='Fast.com')article.querySelector('h2 a').setAttribute('data-pagehop-start','');
+  section.append(article);
+}
+for(const link of document.links){link.target='_blank';link.rel='noopener noreferrer'}
+document.getElementById('restart').onclick=()=>window.__pageHopStart();
+</script>
+<script src="PageHop/game.js"></script><script src="PageHop/idle.js"></script><script src="PageHop/start.js"></script>
+</html>
