@@ -3,7 +3,7 @@
   "minimum_chrome_version": "105",
   "name": "PageHop · 网页跳跳",
   "version": "0.11.2",
-  "description": "在网页文字上跳跃。点击小人查看划水时间或停止游戏，点击扩展图标启动、重置或复活。",
+  "description": "把网页文字变成跳台，让网站图标跑跳、收集金币。点击扩展图标立即开始，或在前台网页空闲 60 秒后自动出现。点击小人可查看划水时间或停止游戏。",
   "permissions": [
     "activeTab",
     "scripting"
