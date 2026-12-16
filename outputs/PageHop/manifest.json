@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "105",
+  "name": "PageHop · 网页跳跳",
+  "version": "0.9.1",
+  "description": "在网页文字上跳跃，向前发射像素弹。落水后打开卡片即可复活。",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "PageHop · 网页跳跳",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "16.png",
+      "48": "48.png",
+      "128": "128.png"
+    }
+  },
+  "icons": {
+    "16": "16.png",
+    "48": "48.png",
+    "128": "128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "game.js",
+        "idle.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}
