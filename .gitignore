@@ -1,3 +1,36 @@
+# OS and local editors
 .DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Scratch files, test outputs and packages
 /work/
-/outputs/*.zip
+/dist/
+/build/
+coverage/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+*.zip
+*.crx
+*.crx3
+*.xpi
+**/PageHop/_metadata/
+
+# Local publishing credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*.json
+client_secret*.json
+service-account*.json
+token.json
