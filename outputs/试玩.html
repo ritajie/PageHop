@@ -1,4 +1,5 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PageHop · 跳跃练习场</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff6737'/%3E%3Cpath d='M8 29L14 18H6L17 3H26L17 14H26Z' fill='%23fff09a'/%3E%3C/svg%3E">
+<title>PageHop · 跳跃练习场</title>
 <style>
 body{margin:auto;width:min(90%,940px);color:#172438;background:radial-gradient(#17243815 1px, transparent 1px) 0 0/22px 22px,#fff9e9;font:600 16px system-ui}
 header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:2px solid}button{color:white;background:#172438;padding:10px 18px;border:none;border-radius:10px;font:inherit;cursor:pointer}
@@ -8,20 +9,9 @@ b{line-height:36px;width:fit-content;font-size:clamp(16px,2.6vw,26px);box-shadow
 b:nth-child(1){margin-left:40%}b:nth-child(2){margin-left:27%;box-shadow:inset 0 -.45em #65e2c6}b:nth-child(3){margin-left:14%}
 aside{position:absolute;left:70%;bottom:34px;color:#d9451e;font-size:22px}main{position:relative}footer{border-top:2px solid;border-bottom:none;font-size:14px;flex-wrap:wrap;gap:14px;padding-bottom:100px}
 </style>
-<header>PAGEHOP　/　练习场 01<button popovertarget="hop" aria-label="打开 PageHop 卡片" style="padding:4px 8px"><img src="PageHop/48.png" width="32" style="display:block"></button></header>
+<header>PAGEHOP　/　练习场 01<button id="restart" title="启动 / 重置 / 复活" aria-label="启动或复活小人" style="padding:4px 8px"><img src="PageHop/48.png" width="32" style="display:block"></button></header>
 <h1>Page<span>Hop.</span></h1>
 <p>试试看，每跳一次，刚好升高两行。</p>
 <main><b>03　试试二段跳</b><b>02　站稳，向右跳</b><b data-pagehop-start>01　从这里起跳</b><aside>击碎这些字！</aside></main>
 <footer>← → 移动　↑ 或空格跳跃，空中再按一次可二段跳　↓ 穿过脚下平台　J 向前发射　P 查看平台　R 重置 / 复活　Esc 退出</footer>
-<link rel="stylesheet" href="PageHop/popup.css"><section popover style="inset:76px max(5%, (100% - 940px)/2) auto auto;margin:0;border:0;border-radius:16px;box-shadow:0 10px 40px #17243833" id="hop">
-  <div><img src="PageHop/48.png" alt="" width="34" height="34"><strong>Page<span>Hop</span></strong><small id="status">准备中</small></div>
-  <p>退出后 1 分钟无键鼠操作，小人自动出现。</p>
-  <dl>
-    <dt>移动 / 下落</dt><dd>← →　/　↓</dd>
-    <dt>跳跃 / 二段跳</dt><dd>空格　/　再按一次</dd>
-    <dt>向前发射</dt><dd>J</dd>
-  </dl>
-  <button id="run" disabled>开始游戏</button>
-  <div class="note">R 重置或复活　 ·　 Esc 退出</div>
-</section>
-<script src="PageHop/game.js"></script><script src="PageHop/idle.js"></script><script src="PageHop/start.js"></script><script src="PageHop/popup.js"></script></html>
+<script src="PageHop/game.js"></script><script src="PageHop/idle.js"></script><script src="PageHop/start.js"></script><script>document.getElementById('restart').onclick=()=>window.__pageHopStart()</script></html>

@@ -2,23 +2,24 @@
   "manifest_version": 3,
   "minimum_chrome_version": "105",
   "name": "PageHop · 网页跳跳",
-  "version": "0.9.1",
-  "description": "在网页文字上跳跃，向前发射像素弹。落水后打开卡片即可复活。",
+  "version": "0.11.2",
+  "description": "在网页文字上跳跃。点击小人查看划水时间或停止游戏，点击扩展图标启动、重置或复活。",
   "permissions": [
     "activeTab",
     "scripting"
   ],
   "action": {
-    "default_title": "PageHop · 网页跳跳",
-    "default_popup": "popup.html",
+    "default_title": "PageHop · 启动 / 重置 / 复活",
     "default_icon": {
       "16": "16.png",
+      "32": "32.png",
       "48": "48.png",
       "128": "128.png"
     }
   },
   "icons": {
     "16": "16.png",
+    "32": "32.png",
     "48": "48.png",
     "128": "128.png"
   },
@@ -34,5 +35,8 @@
       ],
       "run_at": "document_start"
     }
-  ]
+  ],
+  "background": {
+    "service_worker": "worker.js"
+  }
 }
