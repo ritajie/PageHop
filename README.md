@@ -1,10 +1,33 @@
 # PageHop · 网页跳跳
 
-一个使用原生 JavaScript 和 Canvas 的 Chrome Manifest V3 扩展。网页文字和图标会变成跳台，网站图标则变成可以跑跳、收集金币的小人。
+[![自动测试](https://github.com/ritajie/PageHop/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ritajie/PageHop/actions/workflows/tests.yml)
+[![MIT](https://img.shields.io/badge/license-MIT-176c61)](LICENSE)
+
+让网站图标长出手脚，从正文跳上标题。拖起小人去够一枚金币，看看自己已经划水了多久。
+
+**[在线试玩](https://ritajie.github.io/PageHop/) · [下载最新版](https://github.com/ritajie/PageHop/releases/latest/download/PageHop-Demo.zip) · [隐私政策](https://ritajie.github.io/PageHop/privacy.html)**
+
+![练习场中的文字跳台、角色和金币](outputs/store/gameplay-1280x800.jpg)
+
+<details>
+<summary>查看划水时间卡片</summary>
+
+![单击小人显示计时和停止按钮](outputs/store/card-1280x800.jpg)
+
+</details>
 
 ## 试玩与加载
 
-直接打开 [试玩页](outputs/试玩.html) 即可体验。要在实际网页上使用，在 `chrome://extensions/` 开启开发者模式，选择“加载已解压的扩展程序”，指向 [outputs/PageHop](outputs/PageHop/)。支持 Chrome 105 及以上。更新后重新加载扩展并刷新已有标签页。
+[在线练习场](https://ritajie.github.io/PageHop/) 打开即玩，无需安装。用方向键移动，连按两次空格跳到上一层。落水后按 R 复活。
+
+要在普通网页上玩，请使用 Chrome 105 或更新版本。
+
+1. [下载 PageHop-Demo.zip](https://github.com/ritajie/PageHop/releases/latest/download/PageHop-Demo.zip) 并解压到固定目录。
+2. 打开 `chrome://extensions/`，启用「开发者模式」，点击「加载已解压的扩展程序」。
+3. 选择解压后的 `PageHop` 文件夹。使用源码时选择 [outputs/PageHop](outputs/PageHop/)。
+4. 刷新已打开的网页，点击工具栏里的 PageHop 图标。更新文件后请重新加载扩展并刷新网页。
+
+## 操作
 
 前台网页连续 60 秒没有键鼠操作时，小人会自动出现。也可点击工具栏图标立即开始、重置或复活。输入框聚焦时大多数游戏快捷键会让给网页。Chrome 内部页面和其他受限页面无法运行。
 
@@ -19,7 +42,11 @@
 | 单击小人 | 查看累计操作时间或停止游戏 |
 | Esc | 先关闭卡片，没有卡片时退出游戏 |
 
-停止游戏会清除本次游戏状态并恢复文字。空闲检测仍然有效。若要长期停用，可在 Chrome 中禁用扩展或限制其网站访问范围。
+## 自动启动
+
+右键点击扩展图标，选择「选项」，取消勾选「空闲 60 秒后自动启动」。也可在扩展管理页的 PageHop 详情里打开扩展选项。
+
+开关默认开启，仅在本机保存。关闭后立即停止各网页的空闲检测，正在玩的游戏不受影响。重新开启后从头计时。停止游戏会清除本次游戏状态并恢复文字。独立练习场不受扩展开关控制。
 
 ## 项目结构
 
@@ -30,7 +57,7 @@
 | `outputs/PageHop/` | 可直接加载的扩展源码和图标 |
 | `outputs/试玩.html` | 与扩展共用游戏代码的独立练习场 |
 | `outputs/store/` | 商店文案、隐私政策、宣传素材和发布清单 |
-| `tests/` | 使用 Node.js 模拟计时、跳跃和工具栏点击 |
+| `tests/` | 覆盖跳跃、金币、拖拽、计时、文字恢复、自动启动和工具栏 |
 | `scripts/package.py` | 校验清单、图标和包内文件，构建两种 ZIP |
 
 `idle.js` 处理空闲计时。`worker.js` 响应工具栏点击并在当前标签页执行打包的 `game.js` 和 `start.js`。`game.js` 管理页面布局、输入、动画和退出清理。练习场、测试与商店材料均不进入商店上传包。
@@ -48,3 +75,21 @@ make package
 - `outputs/PageHop-Demo.zip` 用于本地分发，包含扩展文件夹、练习场和安装说明。
 
 版本取自 manifest.json。新增运行文件时同步更新打包白名单及测试。提交前阅读[发布清单](outputs/store/发布清单.md)和[隐私政策](outputs/store/privacy.html)。
+
+## 自动化与发布
+
+[GitHub Actions](.github/workflows/tests.yml) 在推送和拉取请求时运行 `make check`。推送至 `main` 且测试通过后，GitHub Pages 会更新练习场和隐私政策。
+
+发布新版本时，先更新 manifest.json 的版本和安装说明、发布清单，提交并推送到 main。然后在对应提交上执行以下命令。
+
+```sh
+tag="v$(node -p "require('./outputs/PageHop/manifest.json').version")"
+git tag "$tag"
+git push origin "$tag"
+```
+
+标签必须与扩展版本一致，例如 `v0.12.0`。测试和打包通过后，工作流创建 [GitHub Release](https://github.com/ritajie/PageHop/releases)，附带试玩包与商店包。Chrome 应用商店仍需手动提交。
+
+## 许可
+
+[MIT](LICENSE) · Copyright © 2026 Deer Lu (ritajie)

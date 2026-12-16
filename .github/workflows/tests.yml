@@ -18,3 +18,58 @@ jobs:
           node-version: '24'
       - name: Run unit tests and validate extension
         run: make check
+      - name: Prepare playground and privacy policy
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p dist/PageHop
+          cp outputs/试玩.html dist/index.html
+          cp outputs/store/privacy.html LICENSE dist/
+          cp outputs/PageHop/{game.js,start.js,idle.js,48.png} dist/PageHop/
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        with:
+          path: dist
+
+  pages:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
+
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check tag and build ZIPs
+        run: |
+          version=$(python3 -c 'import json; print(json.load(open("outputs/PageHop/manifest.json"))["version"])')
+          if [[ "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::Expected tag v$version"
+            exit 1
+          fi
+          python3 scripts/package.py
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag \
+            --title "PageHop $GITHUB_REF_NAME" --generate-notes \
+            --notes "下载 PageHop-Demo.zip，解压后在 Chrome 中加载 PageHop 文件夹。store.zip 供商店上传使用。[在线试玩](https://ritajie.github.io/PageHop/)" \
+            outputs/PageHop-Demo.zip outputs/PageHop-*-store.zip
