@@ -12,7 +12,7 @@ window.__pageHopStart = () => {
   document.documentElement.append(host);
   const controller = new AbortController();
   const on = (type, fn) => window.addEventListener(type, fn, {capture:true,signal:controller.signal});
-  let raf, show=false, dirty=true, lastScan=-Infinity, W,H, platforms=[], ground=null;
+  let raf, show=false, dirty=true, lastScan=-Infinity, W,H, platforms=[], glyphs=[], ground=null;
   let airJumpReady=true;
   let x=0,y=0,vx=0,vy=0,dir=1,grace=0,buffer=0,drop=0,age=0,flash=0;
   let sx=scrollX,sy=scrollY;
@@ -34,6 +34,104 @@ window.__pageHopStart = () => {
     '...kkkssokk....',
     '.....kkkkk.....'
   ];
+  // Use the page's own icon candidates; keep the original sprite as fallback.
+  let avatar=null,iconKey='',iconRequest=0;
+  function iconRank(link){
+    const svg=link.type==='image/svg+xml'||/\.svg(?:[?#]|$)|^data:image\/svg/i.test(link.href);
+    if(svg)return 0;
+    const target=24*devicePixelRatio;
+    const sizes=Array.from(link.sizes||[],size=>parseInt(size,10)).filter(Number.isFinite);
+    const adequate=sizes.filter(size=>size>=target);
+    if(adequate.length)return 1+Math.min(...adequate)/10000;
+    return sizes.length ? 4-Math.max(...sizes)/target : 2;
+  }
+  function updateIcon(){
+    const links=[...document.querySelectorAll('link[rel~="icon" i][href],link[rel~="apple-touch-icon" i][href]')];
+    const urls=links.filter(l=>!l.media||matchMedia(l.media).matches)
+      .sort((a,b)=>iconRank(a)-iconRank(b))
+      .map(l=>l.href).filter(url=>/^(https?:|data:image\/|blob:)/i.test(url));
+    if(/^https?:$/.test(location.protocol))urls.push(location.origin+'/favicon.ico');
+    const key=JSON.stringify(urls);
+    if(key===iconKey)return;
+    iconKey=key;
+    const request=++iconRequest;
+    const candidates=[...new Set(urls)].slice(0,8);
+    let best=null;
+    function load(){
+      if(request!==iconRequest||controller.signal.aborted)return;
+      const url=candidates.shift();
+      if(!url){avatar=best;return}
+      const img=new Image();
+      img.referrerPolicy='no-referrer';
+      img.onload=()=>{
+        if(request!==iconRequest||controller.signal.aborted)return;
+        if(img.naturalWidth<2||img.naturalHeight<2)return load();
+        const size=Math.max(img.naturalWidth,img.naturalHeight);
+        if(!best||size>Math.max(best.naturalWidth,best.naturalHeight))best=img;
+        if(size<24*devicePixelRatio && !/\.svg(?:[?#]|$)|^data:image\/svg/i.test(url)){
+          avatar=best;
+          return load();
+        }
+        avatar=img;
+      };
+      img.onerror=load;
+      img.src=url;
+    }
+    load();
+  }
+  const iconChanges=new MutationObserver(updateIcon);
+  if(document.head)iconChanges.observe(document.head,{subtree:true,childList:true,attributes:true,attributeFilter:['rel','href','media','sizes','type']});
+  updateIcon();
+
+  function drawAvatar(stride,bob){
+    const ink=colors.k;
+    const box=(x,y,w,h,r,fill)=>{
+      ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();
+    };
+    const limb=(x1,y1,x2,y2)=>{
+      ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+      ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.lineCap='round';ctx.stroke();
+    };
+    const flying=drag||!ground;
+    for(const side of [-1,1]){
+      const foot=side*(5+stride),lift=drag?0:ground?(stride*side>1?3:0):(side===1?4:0);
+      limb(side*5,-11+bob,foot,-3-lift);
+      box(foot-4,-5-lift,10,5,2,ink);
+      box(foot-2,-4-lift,7,2,1,colors.b);
+      const hand=side*(15+(flying?1:0));
+      const reach=side===1&&cooldown>.06;
+      const hy=reach?-17:flying?-24:-12+bob-side*stride+Math.sin(age*4);
+      limb(side*9,-17+bob,hand,hy);
+      box(hand-4,hy-4,8,8,4,ink);
+      box(hand-2.5,hy-2.5,5,5,2.5,colors.w);
+    }
+    ctx.save();
+    ctx.translate(0,-20+bob);
+    ctx.scale(dir,1);
+    const ratio=24/Math.max(avatar.naturalWidth,avatar.naturalHeight);
+    const w=avatar.naturalWidth*ratio,h=avatar.naturalHeight*ratio;
+    ctx.shadowColor='#17243866';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+    box(-13,-13,26,26,8,'#fffdf6');
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+    ctx.beginPath();ctx.roundRect(-12,-12,24,24,7);ctx.clip();
+    // Align the icon edges to physical pixels, including fractional browser zoom.
+    const m=ctx.getTransform();
+    const pw=Math.round(w*m.a),ph=Math.round(h*m.d);
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.imageSmoothingEnabled=avatar.naturalWidth>=pw && avatar.naturalHeight>=ph;
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(avatar,Math.round(m.e-pw/2),Math.round(m.f-ph/2),pw,ph);
+    ctx.restore();
+    const blink=age%3.7>3.585;
+    for(const side of [-1,1]){
+      const ex=2+side*4,ey=-17+bob;
+      if(blink){box(ex-3,ey,6,2,1,ink);continue}
+      box(ex-4,ey-5,8,10,4,ink);
+      box(ex-2.8,ey-3.8,5.6,7.6,3,'white');
+      box(ex-.6,ey-2+Math.sign(vy),3,4.5,1.5,ink);
+    }
+  }
+
   // Highlight ranges keep the DOM, line wrapping and original text intact.
   const name='pagehop'+Math.random().toString(36).slice(2);
   const sheet=new CSSStyleSheet();
@@ -97,7 +195,7 @@ window.__pageHopStart = () => {
     for(let i=shots.length-1;i>=0;i--){
       const s=shots[i];
       s.x+=s.dx*dt;
-      if(s.x<0||s.x>W||platforms.some(p=>!p.icon && s.x>=p.a-6 && s.x<=p.b+6 &&
+      if(s.x<0||s.x>W||glyphs.some(p=>!p.icon && s.x>=p.a-6 && s.x<=p.b+6 &&
           s.y>=p.top-3 && s.y<=p.bottom+3 && breakText(p,s)))shots.splice(i,1);
     }
     for(let i=bits.length-1;i>=0;i--){
@@ -122,10 +220,11 @@ window.__pageHopStart = () => {
     }
   }
   function resize(){
-    W=innerWidth; H=innerHeight;
-    const ratio=Math.min(2,devicePixelRatio);
-    canvas.width=W*ratio;canvas.height=H*ratio;
-    ctx.setTransform(ratio,0,0,ratio,0,0);
+    W=host.clientWidth||innerWidth;H=host.clientHeight||innerHeight;
+    canvas.width=Math.round(W*devicePixelRatio);
+    canvas.height=Math.round(H*devicePixelRatio);
+    ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    updateIcon();
     dirty=true;
   }
   const probeLine=document.createElement('div');
@@ -151,6 +250,43 @@ window.__pageHopStart = () => {
     return probeLine.getBoundingClientRect().height||24;
   }
   const minIconWidth=32; // CSS pixels
+  // Keep the original glyph ranges for shots and coins. Only walking uses
+  // the continuous surface between words in the same inline layout.
+  function joinTextLines(rects){
+    const surfaces=[],groups=new Map();
+    for(const r of rects){
+      if(r.icon){surfaces.push(r);continue}
+      if(!groups.has(r.flow))groups.set(r.flow,[]);
+      const lines=groups.get(r.flow);
+      const mid=(r.top+r.bottom)/2;
+      let line=lines.find(l=>Math.abs(l.mid-mid)<=Math.max(2,Math.min(l.height,r.bottom-r.top)*.4));
+      if(!line){
+        line={mid,height:r.bottom-r.top,parts:[]};
+        lines.push(line);
+      }
+      line.parts.push(r);
+    }
+    for(const lines of groups.values()){
+      for(const {parts} of lines){
+        let ledge=null,edge=-Infinity;
+        for(const part of parts.sort((a,b)=>a.a-b.a)){
+          // Only rendered whitespace can span a gap. Padding, margins and
+          // destroyed characters leave real gaps, even on the same line.
+          if(part.a>edge+.5)ledge=null;
+          edge=Math.max(edge,part.b);
+          if(part.space)continue;
+          if(!ledge){
+            ledge={...part};
+            surfaces.push(ledge);
+          }else{
+            ledge.b=Math.max(ledge.b,part.b);
+            ledge.h=Math.min(ledge.h,part.h);
+          }
+        }
+      }
+    }
+    return surfaces.sort((a,b)=>a.h-b.h);
+  }
   function scan(){
     dirty=false;
     for(const [node,list] of cuts){
@@ -162,24 +298,25 @@ window.__pageHopStart = () => {
     const next=[];
     const range=document.createRange();
     // Walk visible subtrees, preserving wrapped lines as separate ledges.
-    function visit(el, left, top, right, bottom, fixed){
+    function visit(el, left, top, right, bottom, fixed, flow){
       if(el===host || next.length>3500 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD)$/.test(el.tagName)) return;
       const r=el.getBoundingClientRect();
       const css=getComputedStyle(el);
       if(css.display==='none'||css.opacity==='0'||css.contentVisibility==='hidden') return;
       fixed ||= css.position==='fixed'||css.position==='sticky';
+      if(!flow || !['inline','contents'].includes(css.display) || el.matches('button,[role="button"]'))flow=el;
       const visible=css.visibility==='visible';
       const nearby=r.right>left && r.left<right && r.bottom>top && r.top<bottom;
-      function add(rect,node,icon=false){
+      function add(rect,node,icon=false,space=false){
         let a=Math.max(left,rect.left),b=Math.min(right,rect.right);
         const h=rect.top+(icon?0:rect.height*.1);
-        if(b-a<1 || rect.height<1 || h<top || h>=bottom)return;
+        if(b-a<=0 || rect.height<1 || h<top || h>=bottom)return;
         if(icon && b-a<minIconWidth){
           const center=(a+b)/2;
           a=Math.max(0,Math.min(W-minIconWidth,center-minIconWidth/2));
           b=Math.min(W,a+minIconWidth);
         }
-        next.push({a,b,h,node,icon,fixed,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
+        next.push({a,b,h,node,icon,fixed,flow,space,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
       }
       if(visible && nearby && !el.matches('button,a,input,select,textarea')){
         const named=/(icon|symbol|octicon|\bfa[srbld]?\b)/i.test(el.getAttribute('class')||'') || el.hasAttribute('data-icon');
@@ -207,19 +344,20 @@ window.__pageHopStart = () => {
         if(!nearby && r.height>0 && r.width>0 && el!==document.documentElement && el!==document.body) return;
       }
       for(let n=el.firstChild;n;n=n.nextSibling){
-        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed);
+        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow);
         else if(visible && n.nodeType===3 && n.length){
           let cursor=0;
           function piece(end){
             if(end<=cursor)return;
-            // Measure non-space runs separately so padding and word gaps stay open.
-            const runs=/[^\s\u200b]+/gu;
+            // Measure whitespace too, including nodes between inline tags.
+            const runs=/[^\s\u200b]+|[\s\u200b]+/gu;
             runs.lastIndex=cursor;
             let match;
             while(next.length<3500 && (match=runs.exec(n.data)) && match.index<end){
               range.setStart(n,match.index);
               range.setEnd(n,Math.min(end,runs.lastIndex));
-              for(const line of range.getClientRects())add(line,n);
+              const space=/^[\s\u200b]/u.test(match[0]);
+              for(const line of range.getClientRects())add(line,n,false,space);
               if(runs.lastIndex>=end)break;
             }
           }
@@ -232,8 +370,9 @@ window.__pageHopStart = () => {
       }
     }
     visit(document.documentElement,0,0,W,H,false);
-    platforms=next.sort((a,b)=>a.h-b.h);
-    if(ground) ground=platforms.find(p=>p.node===ground.node && overlaps(p) && Math.abs(p.h-y)<3) || null;
+    glyphs=next.filter(p=>!p.space);
+    platforms=joinTextLines(next);
+    if(ground) ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) && overlaps(p) && Math.abs(p.h-y)<3) || null;
     if(ground)y=ground.h;
     syncCoin();
   }
@@ -384,6 +523,12 @@ window.__pageHopStart = () => {
   }
   const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'down',KeyS:'down',KeyJ:'shoot',KeyP:'platform',KeyR:'reset',Escape:'exit'};
   function input(e){
+    if(!card.hidden){
+      if(e.type==='keydown'&&e.code==='Escape'){
+        e.preventDefault();e.stopImmediatePropagation();card.hidden=true;
+      }
+      return;
+    }
     const action=actions[e.code];
     if(!action || (dead && action!=='reset' && action!=='exit'))return;
     if(e.type==='keyup'){
@@ -479,10 +624,66 @@ window.__pageHopStart = () => {
   }
   // Only the sprite accepts pointer events. Capture keeps fast drags on target.
   const handle=document.createElement('div');
-  handle.style.cssText='position:absolute;top:0;left:0;width:34px;height:36px;pointer-events:auto;touch-action:none;user-select:none;cursor:grab';
+  handle.style.cssText='position:absolute;top:0;left:0;width:40px;height:36px;pointer-events:auto;touch-action:none;user-select:none;cursor:grab';
   root.append(handle);
-  let drag=null;
+  const card=document.createElement('section');
+  card.id='hop';
+  card.hidden=true;
+  card.setAttribute('aria-label','PageHop 游戏信息');
+  const cardSheet=new CSSStyleSheet();
+  cardSheet.replaceSync(`
+    #hop{position:absolute;box-sizing:border-box;width:164px;padding:14px;
+      max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
+      background:#fff9ea;color:#172438;pointer-events:auto;border-radius:14px;
+      box-shadow:0 6px 24px #17243825;border:1px solid #17243818;direction:ltr;
+      text-align:center;font:500 12px/1.5 system-ui,sans-serif}
+    #hop time{display:block;font:700 25px/1.3 system-ui,sans-serif;
+      font-variant-numeric:tabular-nums;margin:1px 0 12px}
+    #hop button{width:100%;padding:8px;background:#172438;color:white;border:0;
+      border-radius:9px;font:600 14px system-ui;cursor:pointer}
+    #hop button:hover{background:#29405e}
+  `);
+  root.adoptedStyleSheets=[cardSheet];
+  root.append(card);
+  const duration=document.createElement('time');
+  const stopButton=document.createElement('button');
+  stopButton.type='button';
+  stopButton.textContent='停止游戏';
+  stopButton.onclick=stop;
+  card.append('划水时间',duration,stopButton);
+  function positionCard(){
+    const w=card.offsetWidth,h=card.offsetHeight;
+    const side=x+30+w<=W-8?x+30:x-30-w>=8?x-30-w:null;
+    const top=side!==null?y-16-h/2:y-42-h>=8?y-42-h:y+10;
+    card.style.left=Math.max(8,Math.min(W-w-8,side??x-w/2))+'px';
+    card.style.top=Math.max(8,Math.min(H-h-8,top))+'px';
+  }
+  function toggleCard(){
+    card.hidden=!card.hidden;
+    if(card.hidden)return;
+    pauseClock();keys.clear();buffer=0;
+    const total=Math.floor(activeMs()/1000);
+    const fields=[Math.floor(total/60)%60,total%60];
+    if(total>=3600)fields.unshift(Math.floor(total/3600));
+    duration.dateTime='PT'+total+'S';
+    duration.textContent=fields.map(v=>String(v).padStart(2,'0')).join(':');
+    positionCard();
+  }
+  on('pointerdown',e=>{
+    if(!card.hidden&&!e.composedPath().includes(card)&&!e.composedPath().includes(handle))card.hidden=true;
+  });
+  on('resize',()=>{if(!card.hidden)positionCard()});
+  let drag=null,press=null;
   function moveDrag(e){
+    if(press && press.id===e.pointerId){
+      if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return;
+      // Once the pointer crosses the threshold, returning to the start is still a drag.
+      drag={id:press.id,ox:x-press.x,oy:y-press.y};
+      press=null;card.hidden=true;
+      control();handle.style.cursor='grabbing';
+      ground=null;keys.clear();airJumpReady=true;
+      vx=vy=grace=drop=buffer=flash=0;
+    }
     if(!drag||e.pointerId!==drag.id)return;
     e.stopPropagation();
     const next=Math.max(15,Math.min(W-15,e.clientX+drag.ox));
@@ -494,6 +695,12 @@ window.__pageHopStart = () => {
     collect(oldX,oldY);
   }
   function release(e){
+    if(press&&(!e||e.pointerId===press.id)){
+      const id=press.id;
+      press=null;
+      if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
+      return;
+    }
     if(!drag||(e&&e.pointerId!==drag.id))return;
     const id=drag.id;
     drag=null;
@@ -507,17 +714,18 @@ window.__pageHopStart = () => {
     if(ledge){ground=ledge;y=ledge.h;flash=.14}
   }
   handle.onpointerdown=e=>{
-    if(dead||drag||e.button!==0||!e.isPrimary)return;
+    if(dead||drag||press||e.button!==0||!e.isPrimary)return;
     e.preventDefault();e.stopPropagation();
-    control();
     handle.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,ox:x-e.clientX,oy:y-e.clientY};
-    handle.style.cursor='grabbing';
-    ground=null;keys.clear();airJumpReady=true;
-    vx=vy=grace=drop=buffer=flash=0;
+    press={id:e.pointerId,x:e.clientX,y:e.clientY};
   };
   handle.onpointermove=moveDrag;
-  handle.onpointerup=e=>{moveDrag(e);release(e)};
+  handle.onpointerup=e=>{
+    moveDrag(e);
+    const click=press?.id===e.pointerId;
+    release(e);
+    if(click)toggleCard();
+  };
   handle.onpointercancel=handle.onlostpointercapture=release;
   handle.onclick=e=>{e.preventDefault();e.stopPropagation()};
   function paintJets(){
@@ -546,7 +754,7 @@ window.__pageHopStart = () => {
   const bursts=[];
   function rollCoin(){
     const choices=[];
-    for(const p of platforms){
+    for(const p of glyphs){
       if(p.h<39||p.b<14||p.a>W-14)continue;
       const cx=Math.max(14,Math.min(W-14,(p.a+p.b)/2));
       if(Math.hypot(cx-x,p.h-y)<55)continue;
@@ -561,7 +769,7 @@ window.__pageHopStart = () => {
   function syncCoin(){
     if(!coin?.p)return;
     const prev=coin.p;
-    const p=platforms.find(q=>q.node===prev.node && q.start===prev.start && q.end===prev.end &&
+    const p=glyphs.find(q=>q.node===prev.node && q.start===prev.start && q.end===prev.end &&
       q.h>=39 && q.a<W-14 && q.b>14 && Math.abs(q.h-prev.h)<36);
     coin=p?{p,x:Math.max(14,Math.min(W-14,(p.a+p.b)/2)),y:p.h-17}:null;
   }
@@ -623,7 +831,7 @@ window.__pageHopStart = () => {
     }
   }
   function reset(){
-    release();
+    card.hidden=true;release();
     pauseClock();quip=null;
     coin=null;score=chain=nextCoin=bursts.length=0;lastPickup=-Infinity;
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
@@ -635,7 +843,7 @@ window.__pageHopStart = () => {
     ctx.clearRect(0,0,W,H);
     handle.hidden=dead;
     if(dead){paintWater();return}
-    handle.style.transform='translate('+Math.round(x-17)+'px,'+Math.round(y-34)+'px)';
+    handle.style.transform='translate('+Math.round(x-20)+'px,'+Math.round(y-34)+'px)';
     if(show){
       ctx.fillStyle='#0ac7b785';
       for(const p of platforms)if(p!==ground)ctx.fillRect(p.a,p.h-2,p.b-p.a,2);
@@ -645,15 +853,18 @@ window.__pageHopStart = () => {
     if(drag)paintJets();
     const run=ground&&Math.abs(vx)>10, stride=run?Math.round(Math.sin(age*24)*3):0;
     const bob=ground?(run?Math.abs(stride)>1?1:0:Math.sin(age*4)>0?1:0):0;
-    ctx.shadowColor='#ffffff';ctx.shadowBlur=0;
-    for(const side of [-1,1]){
-      const foot=side*(5+stride), lift=drag?0:ground?(stride*side>1?2:0):(side===1?4:0);
-      ctx.fillStyle=colors.k;ctx.fillRect(foot-4,-6-lift,9,6);
-      ctx.fillStyle=colors.b;ctx.fillRect(foot-2,-4-lift,5,2);
+    if(avatar)drawAvatar(stride,bob);
+    else{
+      ctx.shadowColor='#ffffff';ctx.shadowBlur=0;
+      for(const side of [-1,1]){
+        const foot=side*(5+stride), lift=drag?0:ground?(stride*side>1?2:0):(side===1?4:0);
+        ctx.fillStyle=colors.k;ctx.fillRect(foot-4,-6-lift,9,6);
+        ctx.fillStyle=colors.b;ctx.fillRect(foot-2,-4-lift,5,2);
+      }
+      sprite.forEach((row,j)=>[...row].forEach((c,i)=>{
+        if(colors[c]){ctx.fillStyle=colors[c];ctx.fillRect(i*2-15,j*2-32+bob,2,2)}
+      }));
     }
-    sprite.forEach((row,j)=>[...row].forEach((c,i)=>{
-      if(colors[c]){ctx.fillStyle=colors[c];ctx.fillRect(i*2-15,j*2-32+bob,2,2)}
-    }));
     if(flash>0){
       ctx.fillStyle=colors.l;
       for(const s of [-1,1])ctx.fillRect(s*(20-flash*42),-10+flash*48,4,3);
@@ -664,6 +875,9 @@ window.__pageHopStart = () => {
   let last=performance.now();
   function frame(now){
     if(!host.isConnected)return stop();
+    if(!card.hidden||press){
+      last=now;raf=requestAnimationFrame(frame);return;
+    }
     if(!dead&&!drag&&(keys.has('KeyJ')||keys.has('ArrowLeft')||keys.has('ArrowRight')||keys.has('KeyA')||keys.has('KeyD')))control();
     if(!dead&&dirty&&now-lastScan>65){
       if(ground&&!ground.fixed){x+=sx-scrollX;y+=sy-scrollY}
@@ -677,8 +891,12 @@ window.__pageHopStart = () => {
     draw();if(!dead||waterTime<1.1)raf=requestAnimationFrame(frame);
   }
   const changes=new MutationObserver(()=>dirty=true);
-  const size=new ResizeObserver(()=>dirty=true);
+  const size=new ResizeObserver(()=>{
+    if(host.clientWidth!==W||host.clientHeight!==H)resize();
+    dirty=true;
+  });
   function stop(){
+    iconChanges.disconnect();
     release();restore();
     CSS.highlights.delete(name);
     document.adoptedStyleSheets=document.adoptedStyleSheets.filter(s=>s!==sheet);
@@ -691,7 +909,7 @@ window.__pageHopStart = () => {
   on('visibilitychange',()=>{if(document.hidden)suspend()});
   on('scroll',()=>dirty=true);on('resize',resize);on('load',()=>dirty=true);
   changes.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open']});
-  size.observe(document.documentElement);
+  size.observe(document.documentElement);size.observe(host);
   resize();scan();spawn();raf=requestAnimationFrame(frame);
 };
 void 0;
