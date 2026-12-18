@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 54" shape-rendering="crispEdges">
+  <defs>
+    <g id="hill">
+      <path fill="#e2f0da" d="M0 50V16h4v-4h4V9h4V6h6V4h11v2h5v3h4v4h4v6h3v5h4v6h5v4h6v4h7v4h9v4h8v4z"/>
+      <path fill="#cfe7d2" d="M19 4h10v2h5v3h4v4h4v6h3v5h4v6h5v4h6v4h7v4h9v4h8v4H20v-5h5v-8h4v-5h3V22h-1v-8h-2v-4h-3V7h-7z"/>
+      <path fill="#f5fae8" d="M9 18v-4h2v-2h3v-2h5v2h-4v3h-3v3zm8 2h2v3h-2zm-2 4h2v2h-2z"/>
+    </g>
+    <g id="bush">
+      <path fill="#568e6d" d="M0 16V9h2V7h2V5h4V3h2V1h3V0h6v1h3v2h2v3h2v2h4v2h2v2h2v4z"/>
+      <path fill="#84c88b" d="M1 16V9h2V8h2V6h4V3h2V2h3V1h4v1h3v2h2v3h2v2h4v2h2v2h2v3z"/>
+      <path fill="#b8e187" d="M2 11V9h1V8h2V6h4V3h2V2h3V1h4v1h3v2h-7v2h-2v3H8v1H5v1zm17-5h2v2h-2zm-4 3h2v1h-2z"/>
+      <path fill="#66b184" d="M9 16v-3h5v-2h6V9h3V8h2v2h-1v2h4v2h4v2z"/>
+    </g>
+    <g id="flower">
+      <path fill="#4e9364" d="M2 4h1v6H2V8H0V6h1v1h1zm1 2h1V5h1v2H3z"/>
+      <path fill="currentColor" d="M1 0h3v1h1v3H4v1H1V4H0V1h1z"/>
+      <path fill="#fff4bd" d="M1 1h2v1H2v1H1z"/>
+      <path fill="#f99f1f" d="M2 2h2v2H2z"/>
+    </g>
+    <path id="grass" fill="#6cad69" d="M0 3V1h1v1h1V0h1v3h1V1h2v1H5v2H1V3z"/>
+    <pattern id="turf" width="29" height="7" patternUnits="userSpaceOnUse" y="47">
+      <path fill="#dca478" d="M0 0h29v7H0z"/>
+      <path fill="#ab7353" d="M0 2h29v2h-4v1h-3V4h-8v1h-3V4H6v1H3V4H0zm7 3h2v1H7zm11 1h2v1h-2z"/>
+      <path fill="#5e945b" d="M0 0h29v3h-5v1h-2V3H14v1h-3V3H5v1H3V3H0z"/>
+      <path fill="#96cf67" d="M0 1h29v1h-5v1h-2V2h-9v1h-2V2H5v1H3V2H0z"/>
+      <path fill="#c0e979" d="M1 1h5v1H1zm7 0h2v1H8zm7 0h7v1h-7z"/>
+      <path fill="#f8c18b" d="M1 5h2v1H1zm12 1h2v1h-2zm9-1h2v1h-2z"/>
+    </pattern>
+  </defs>
+  <use href="#hill" transform="translate(-7 0)"/>
+  <use href="#hill" transform="translate(366 8) scale(-1 1)"/>
+  <path fill="#b8dfb6" d="M0 22h7v2h7v4h5v5h5v4h8v4h8v2h9v2h6v3H0zM360 16h-6v2h-5v4h-5v4h-3v6h-5v4h-6v2h-5v4h-8v3h-9v3h52z"/>
+  <use href="#bush" x="-13" y="31"/>
+  <use href="#bush" transform="translate(12 36) scale(.75)"/>
+  <use href="#bush" transform="translate(370 29) scale(-1.2 1.2)"/>
+  <use href="#bush" transform="translate(346 35) scale(-.82 .82)"/>
+  <use href="#bush" transform="translate(326 41) scale(-.5 .5)"/>
+  <use href="#flower" x="11" y="38" color="#fffdf5"/>
+  <use href="#flower" x="39" y="38" color="#ffcc39"/>
+  <use href="#flower" x="309" y="38" color="#fff"/>
+  <use href="#flower" x="342" y="37" color="#ffc341"/>
+  <use href="#flower" x="349" y="39" color="#fffdf5"/>
+  <use href="#grass" x="21" y="44"/>
+  <use href="#grass" x="47" y="44"/>
+  <use href="#grass" x="76" y="44"/>
+  <use href="#grass" x="290" y="44"/>
+  <use href="#grass" x="332" y="44"/>
+  <path fill="url(#turf)" d="M0 47h360v7H0z"/>
+</svg>

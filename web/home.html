@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>路小跳 · 把网页变成游乐场</title>
+  <meta name="description" content="为浏览器装上路小跳，在字里行间跳跃玩耍。">
+  <link rel="icon" href="PageHop/48.png">
+  <link rel="stylesheet" href="home.css">
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="PageHop/128.png" width="52" height="52" alt="">路小跳</div>
+    <nav aria-label="相关链接">
+      <a href="demo.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M7 5h10q3 0 4 5l1.3 6.5c.6 3.5-2.3 4.3-4.1 2.4L15.4 16H8.6l-2.8 2.9c-1.8 1.9-4.7 1.1-4.1-2.4L3 10Q4 5 7 5Z"/>
+          <path d="M6 10.5h4m-2-2v4m7-1h.1m2.4-2h.1"/>
+        </svg>
+        在线试玩
+      </a>
+      <a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg class="github" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.57-.3-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.51-1.47.11-3.07 0 0 .98-.31 3.19 1.19A11.1 11.1 0 0 1 12 6.32q1.5 0 2.9.39c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.74.82 1.19 1.85 1.19 3.12 0 4.46-2.71 5.44-5.3 5.73.42.36.79 1.07.79 2.15v3.16c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
+        </svg>
+        <span>GitHub</span>
+      </a>
+    </nav>
+  </header>
+  <main>
+    <h1>
+      <img class="jumper" src="assets/hop.svg" alt="">
+      把网页变成<span>游乐场</span>
+      <img class="coin" src="assets/coin.svg" alt="">
+    </h1>
+    <p>为浏览器装上<strong>路小跳</strong>，<span>在字里行间跳跃玩耍。</span></p>
+    <svg aria-hidden="true" style="position:absolute;width:0;height:0">
+      <symbol id="download" viewBox="0 0 24 24">
+        <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
+      </symbol>
+    </svg>
+    <div class="downloads" role="group" aria-label="下载浏览器扩展">
+      <a href="https://example.com" target="_blank" rel="noopener noreferrer" aria-label="下载 Chrome 扩展" title="Chrome">
+        <img src="assets/chrome.svg" alt=""><span>Chrome</span><svg aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a href="https://example.com" target="_blank" rel="noopener noreferrer" aria-label="下载 Edge 扩展" title="Edge">
+        <img src="assets/edge.svg" alt=""><span>Edge</span><svg aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a href="https://example.com" target="_blank" rel="noopener noreferrer" aria-label="下载 Safari 扩展" title="Safari">
+        <img src="assets/safari.svg" alt=""><span>Safari</span><svg aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a href="https://example.com" target="_blank" rel="noopener noreferrer" aria-label="下载 Firefox 扩展" title="Firefox">
+        <img src="assets/firefox.svg" alt=""><span>Firefox</span><svg aria-hidden="true"><use href="#download"/></svg>
+      </a>
+      <a href="https://example.com" target="_blank" rel="noopener noreferrer" aria-label="下载 360 安全浏览器扩展" title="360 安全浏览器">
+        <img src="assets/360.png" alt=""><span>360</span><svg aria-hidden="true"><use href="#download"/></svg>
+      </a>
+    </div>
+    <figure>
+      <div class="window">
+        <div class="toolbar" aria-hidden="true">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          www.baidu.com
+        </div>
+        <picture>
+          <source media="(prefers-reduced-motion: reduce)" srcset="assets/baidu.jpg">
+          <img class="preview" src="assets/baidu.gif" width="1680" height="926" alt="百度图标长出手脚，在搜索框和热搜词条之间移动、跳跃">
+        </picture>
+      </div>
+      <figcaption>
+        <span><kbd>←</kbd><kbd>→</kbd>移动</span>
+        <span><kbd>空格</kbd>跳跃</span>
+        <span><kbd>空格</kbd> × 2 &nbsp;二段跳</span>
+      </figcaption>
+    </figure>
+  </main>
+  <div class="landscape" aria-hidden="true"></div>
+</body>
+</html>

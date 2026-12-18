@@ -6,3 +6,14 @@ check:
 
 package: check
 	@python3 scripts/package.py
+
+# Standalone homepage review, separate from the published playground.
+.PHONY: preview
+preview:
+	mkdir -p work/home/PageHop
+	ln -sfn ../../web/home.html work/home/index.html
+	ln -sfn ../../web/index.html work/home/demo.html
+	ln -sfn ../../web/home.css work/home/home.css
+	ln -sfn ../../web/assets work/home/assets
+	cp outputs/PageHop/*.js outputs/PageHop/*.png work/home/PageHop/
+	python3 -m http.server 4173 --bind 127.0.0.1 --directory work/home
