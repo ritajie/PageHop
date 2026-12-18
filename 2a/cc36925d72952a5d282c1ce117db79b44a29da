@@ -24,12 +24,12 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":13,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"5ca5b9c431d79f78bf7a587cb0ce2078a99f48165c1c53a2c6e626481c935a8e\",\"start_ms\":1797578462117,\"end_ms\":1797578664437,\"method\":\"native_interval\"},{\"source_key\":\"5a1e34ea31d4c72e13e584d655e06d2dacc9c5cc4c08ce09ec36fbeac598cf34\",\"start_ms\":1797584708935,\"end_ms\":1797584924278,\"method\":\"native_interval\"},{\"source_key\":\"3ab2249b3ddeeb32f4184bf2e54627d5f1bf283efd57669c95d3df3056abd173\",\"start_ms\":1797584938822,\"end_ms\":1797584954928,\"method\":\"native_interval\"},{\"source_key\":\"fd565765125ecaf9a49c0092faa404cd21cd9b86ec6d38d2f6b34097227712fa\",\"start_ms\":1797585004613,\"end_ms\":1797585017853,\"method\":\"native_interval\"},{\"source_key\":\"ed1d94ea5778eda652d1866296256cbed3bc80be02b1a3826f4ffd9778785487\",\"start_ms\":1797585069122,\"end_ms\":1797585085807,\"method\":\"native_interval\"},{\"source_key\":\"0fa32b885735e5b68c9572ac3286b18bedb694df79d5bdaee8c683110beb2299\",\"start_ms\":1797585129150,\"end_ms\":1797585139981,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"06caa427ca44c93c5897c19a197d3477cb42ed24479aa0f0e6347c94edf4ae31\",\"reason\":\"missing_boundary\",\"start_ms\":1797585171974}]}",
-        "tlab.token_usage.input_tokens": "91704",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":30,\"state\":\"available\",\"buckets\":[[1797584400,91704,11245,2503941,0]]}",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.cache_read_tokens": "2503941",
-        "tlab.token_usage.output_tokens": "11245",
+        "tlab.token_usage.output_tokens": "11454",
+        "tlab.token_usage.cache_read_tokens": "2605195",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":31,\"state\":\"available\",\"buckets\":[[1797584400,93630,11454,2605195,0]]}",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":13,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"5ca5b9c431d79f78bf7a587cb0ce2078a99f48165c1c53a2c6e626481c935a8e\",\"start_ms\":1797578462117,\"end_ms\":1797578664437,\"method\":\"native_interval\"},{\"source_key\":\"5a1e34ea31d4c72e13e584d655e06d2dacc9c5cc4c08ce09ec36fbeac598cf34\",\"start_ms\":1797584708935,\"end_ms\":1797584924278,\"method\":\"native_interval\"},{\"source_key\":\"3ab2249b3ddeeb32f4184bf2e54627d5f1bf283efd57669c95d3df3056abd173\",\"start_ms\":1797584938822,\"end_ms\":1797584954928,\"method\":\"native_interval\"},{\"source_key\":\"fd565765125ecaf9a49c0092faa404cd21cd9b86ec6d38d2f6b34097227712fa\",\"start_ms\":1797585004613,\"end_ms\":1797585017853,\"method\":\"native_interval\"},{\"source_key\":\"ed1d94ea5778eda652d1866296256cbed3bc80be02b1a3826f4ffd9778785487\",\"start_ms\":1797585069122,\"end_ms\":1797585085807,\"method\":\"native_interval\"},{\"source_key\":\"0fa32b885735e5b68c9572ac3286b18bedb694df79d5bdaee8c683110beb2299\",\"start_ms\":1797585129150,\"end_ms\":1797585139981,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"06caa427ca44c93c5897c19a197d3477cb42ed24479aa0f0e6347c94edf4ae31\",\"reason\":\"missing_boundary\",\"start_ms\":1797585171974}]}",
+        "tlab.token_usage.input_tokens": "93630",
         "tlab.session_started_at": "2026-12-18T07:21:02Z"
       }
     },
@@ -41,13 +41,13 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "4440140",
         "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage.output_tokens": "18569",
-        "tlab.token_usage.input_tokens": "120946",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797472800,120946,18569,4440140,0]]}",
+        "tlab.session_started_at": "2026-12-17T01:59:58Z",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"cd20b05a3928c834021f758ecc53eda06f2b1c16bc44b3386cac9c8a625fd7a3\",\"start_ms\":1797472798691,\"end_ms\":1797472864182,\"method\":\"native_interval\"},{\"source_key\":\"4ec7948440ede10c8eee6e72d48cbec52b61dea2c3daf47faa6a3e2ba17ee088\",\"start_ms\":1797473028678,\"end_ms\":1797473193138,\"method\":\"native_interval\"},{\"source_key\":\"c96938d4c6ca081c974b6d9551d96fa4f33388e96393229d533dfc1541b5a574\",\"start_ms\":1797473471056,\"end_ms\":1797473766188,\"method\":\"native_interval\"},{\"source_key\":\"875add44c6d0b14fdbf601ba4cf74ac8e0effe661289a5ccaf2f7718a570d1fb\",\"start_ms\":1797474334598,\"end_ms\":1797474536002,\"method\":\"native_interval\"}]}",
-        "tlab.token_usage.cache_read_tokens": "4440140",
-        "tlab.session_started_at": "2026-12-17T01:59:58Z"
+        "tlab.token_usage.input_tokens": "120946",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797472800,120946,18569,4440140,0]]}"
       }
     }
   },
