@@ -6,11 +6,14 @@ const manifest = require('../outputs/PageHop/manifest.json');
 let click;
 const calls = [];
 const badges = [];
+const titles = [];
+const messages = require('../outputs/PageHop/_locales/en/messages.json');
 const chrome = {
+  i18n: {getMessage: key => messages[key].message},
   action: {
     onClicked: { addListener(fn) { click = fn; } },
     setBadgeText({text}) { badges.push(text); },
-    setTitle() {},
+    setTitle({title}) { titles.push(title); },
   },
   scripting: {
     executeScript({target, files}) {
@@ -27,6 +30,7 @@ async function test() {
   await click({id: 2});
   assert.deepEqual(calls, [[1, 'game.js', 'start.js']]);
   assert.deepEqual(badges, ['', '!']);
+  assert.match(titles[0], /regular web page/);
   console.log('toolbar launch and restricted page passed');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

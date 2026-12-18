@@ -13,9 +13,17 @@ const local = {
     for (const fn of listeners) fn({autoStart: {newValue: saved}});
   },
 };
-const chrome = {storage: {local}, runtime: {id: 'test'}};
-const controls = {autoStart: {disabled: true}, status: {}};
-run('options', {chrome, document: {getElementById: id => controls[id]}});
+function setupOptions(locale) {
+  const messages = require('../outputs/PageHop/_locales/' + locale + '/messages.json');
+  assert.equal(messages.extensionName.message, locale === 'zh_CN' ? 'PageHop · 路小跳' : 'PageHop');
+  const i18n = {getUILanguage: () => locale.replace('_','-'), getMessage: key => messages[key].message};
+  const chrome = {storage: {local}, runtime: {id: 'test'}, i18n};
+  const controls = {autoStart: {disabled: true}, status: {}, label: {}, hint: {}};
+  run('options', {chrome, document: {documentElement:{}, getElementById: id => controls[id]}});
+  return {chrome, controls};
+}
+const {chrome, controls} = setupOptions('zh_CN');
+const english = setupOptions('en').controls;
 function tab(location = {}) {
   const events = new Map();
   const target = {
@@ -40,6 +48,8 @@ async function test() {
   const toggle = controls.autoStart;
   assert.equal(toggle.checked, false);
   assert.equal(toggle.disabled, false);
+  assert.match(controls.label.textContent, /自动启动/);
+  assert.match(english.label.textContent, /60 seconds/);
   assert.equal(a.events.size, 0);
   toggle.checked = true;
   await toggle.onchange();
@@ -64,6 +74,8 @@ async function test() {
   await toggle.onchange();
   assert.equal(toggle.checked, false);
   assert.match(controls.status.textContent, /保存失败/);
+  await english.autoStart.onchange();
+  assert.match(english.status.textContent, /save changes/);
   console.log('options, cross-tab updates, startup race and failed save passed');
 }
 test().catch(error => {console.error(error); process.exitCode = 1;});

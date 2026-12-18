@@ -11,13 +11,14 @@ const element = () => ({
     assert.equal(this.tabIndex, -1);
     document.activeElement = this;
   },
+  style: {}, isConnected:true, children:[], append(...items) { this.children.push(...items); },
+  setAttribute() {}, attachShadow: element, getContext: () => ({setTransform(){}}),
   getBoundingClientRect: () => rect,
-  style: {}, append() {}, setAttribute() {}, attachShadow: element, getContext: () => ({}),
   setPointerCapture() {}, hasPointerCapture: () => false, remove() {removed = true;},
 });
 const rect = {left: 0, right: 16, top: 20, width: 16, height: 20};
 const document = {
-  documentElement: element(), createElement: element, adoptedStyleSheets: [],
+  documentElement: element(), createElement: element, createElementNS: element, adoptedStyleSheets: [],
   querySelectorAll: () => [],
   createRange: () => ({
     setStart() {}, setEnd() {}, getClientRects: () => [rect],
@@ -27,20 +28,77 @@ const document = {
 const CSS = {highlights: new Map()};
 // Run the real handlers with a fixed viewport in place of the animation loop.
 const setup = source.slice(0, source.indexOf("  on('keydown',input)"));
-document.activeElement = search;
-vm.runInNewContext(setup + `
+vm.runInNewContext(source,{window});
+window.navigator={language:'en-GB',systemLanguage:'zh-CN'};
+assert.equal(window.__pageHopLanguage(),'en');
+window.chrome={i18n:{getUILanguage:()=>'zh-TW'}};
+assert.equal(window.__pageHopLanguage(),'zh');
+delete window.chrome;
+window.navigator={language:'fr',languages:['fr','en-US'],systemLanguage:'zh'};
+assert.equal(window.__pageHopLanguage(),'en');
+window.navigator={systemLanguage:'en-US'};
+assert.equal(window.__pageHopLanguage(),'en');
+function testGame(lang, firstInput) {
+  now=0; removed=false; armed=false;
+  const listeners=new Map();
+  window.addEventListener=(type,fn,{signal})=>{
+    if(!listeners.has(type))listeners.set(type,[]);
+    listeners.get(type).push({fn,signal});
+  };
+  function dispatch(type,isTrusted) {
+    for(const {fn,signal} of listeners.get(type)||[]) {
+      if(!signal.aborted)fn({type,isTrusted});
+    }
+  }
+  window.navigator={language:lang,systemLanguage:lang==='en'?'zh':'en'};
+  document.activeElement = search;
+  vm.runInNewContext(setup + `
   assert.equal(document.activeElement, canvas);
+  if(idle){
+    assert.ok(greeting.textContent.includes(lang==='en'?'idle for a minute':'一分钟没动了，路小跳'));
+    tick(120000);
+    dispatch('mousemove',false);
+    assert.equal(activeMs(),0);
+    assert.equal(window.__pageHop_v1.seconds,'0');
+    assert.ok(greeting);
+    if(firstInput==='reset')window.__pageHopStart();
+    else dispatch(firstInput,true);
+    assert.equal(greeting,null);
+    assert.equal(activeMs(),0);
+    tick(1500);
+    dispatch('mousemove',true);
+    tick(10000);
+    assert.equal(activeMs(),11500);
+    stop();
+    return;
+  }
+  assert.equal(greeting,null);
   W=800; H=600; dirty=false; x=100; y=100;
+  assert.equal(card.hidden,true);
+  assert.ok(card.children.includes(repo));
+  assert.ok(!root.children.includes(repo));
+  assert.equal(card.children[0],lang==='en'?'Break time':'划水时间');
+  assert.equal(stopButton.textContent,lang==='en'?'Stop game':'停止游戏');
+  assert.equal(repo.title,lang==='en'?'View PageHop on GitHub':'在 GitHub 查看路小跳');
+  for (let s=0;s<=1801;s++) {
+    const joke=timeJoke(s*1000);
+    assert.equal(/[一-龥]/.test(joke),lang==='zh');
+    assert.doesNotMatch(joke,/[{}]|undefined/);
+  }
+  assert.equal(repo.href,'https://github.com/ritajie/PageHop');
+  assert.equal(repo.target,'_blank');
+  assert.equal(repo.rel,'noopener noreferrer');
   tick(12000);
-  assert.equal(activeMs(), 0);
-  control();
+  assert.equal(activeMs(),12000);
+  drown();
   tick(9000);
-  assert.equal(activeMs(), 5000);
-  control();
+  assert.equal(activeMs(),12000);
+  reset();
   tick(2000);
-  pauseClock();
-  tick(3000);
-  assert.equal(activeMs(), 7000);
+  assert.equal(activeMs(),14000);
+  reset();
+  assert.equal(activeMs(),14000);
+  x=100; y=100;
   assert.equal(timeJoke(1800001), timeJoke(3600000));
 
   // Returning to the search field hands the arrow keys back to the page.
@@ -64,13 +122,35 @@ vm.runInNewContext(setup + `
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(103));
   assert.equal(card.hidden,false);
-  assert.equal(duration.textContent,'00:07');
+  assert.equal(duration.textContent,'00:14');
+  tick(46000);
+  frame(performance.now());
+  assert.equal(duration.textContent,'01:00');
+  assert.equal(duration.dateTime,'PT60S');
+  tick(3541000);
+  frame(performance.now());
+  assert.equal(duration.textContent,'01:00:01');
   handle.onpointerdown(pointer(100));
   coin={x:180,y:84};
+  const coinFrame = time => {
+    age=time;
+    const frame=[];
+    Object.assign(ctx, {
+      save() {}, restore() {},
+      translate(cx,cy) {frame.push([cx,cy]);},
+      fillRect(...rect) {frame.push([this.fillStyle,...rect]);},
+    });
+    rewards();
+    return frame;
+  };
+  const initial=coinFrame(0);
+  assert.ok(initial.length>1);
+  assert.deepEqual(coinFrame(.3),initial);
   handle.onpointermove(pointer(280));
   assert.equal(coin,null);
   assert.equal(bursts.length,1);
-  assert.equal(quip.time,'划水 7 秒');
+  assert.equal(bursts[0].y,84);
+  assert.equal(quip.time,lang==='en'?'Break time · 3601s':'划水 3601 秒');
   handle.onpointerup(pointer(100));
   assert.equal(card.hidden,true);
   assert.equal(bursts.length,1);
@@ -90,15 +170,22 @@ vm.runInNewContext(setup + `
   stopButton.onclick();
   assert.equal(holes.size+cuts.size+bits.length,0);
 };
-window.__pageHopStart();`, {
-  assert, window, document, CSS, AbortController, Highlight: Set, search,
-  CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
-  scrollX:0, scrollY:0, location:{}, cancelAnimationFrame() {}, requestAnimationFrame() {},
-  getComputedStyle: () => ({display:'none'}),
-  performance:{now: () => now}, tick: ms => {now += ms;},
-}, {timeout: 2000});
-assert.equal(window.__pageHop_v1, undefined);
-assert.equal(CSS.highlights.size, 0);
-assert.equal(document.adoptedStyleSheets.length, 0);
-assert.ok(removed && armed);
-console.log('clock, click vs drag, coin sweep, text effects and cleanup passed');
+window.__pageHopStart(firstInput?{idle:true}:undefined);`, {
+    lang, firstInput, dispatch, assert, window, document, CSS, AbortController, Highlight: Set, search,
+    innerWidth:800, innerHeight:600, devicePixelRatio:1,
+    CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
+    scrollX:0, scrollY:0, location:{}, cancelAnimationFrame() {}, requestAnimationFrame() {},
+    getComputedStyle: () => ({display:'none'}),
+    performance:{now: () => now}, tick: ms => {now += ms;},
+  }, {timeout: 2000});
+  assert.equal(window.__pageHop_v1, undefined);
+  assert.equal(CSS.highlights.size, 0);
+  assert.equal(document.adoptedStyleSheets.length, 0);
+  assert.ok(removed && armed);
+}
+testGame('en');
+testGame('zh');
+for(const input of ['mousemove','pointerdown','keydown','wheel','reset']){
+  testGame(input==='keydown'?'en':'zh',input);
+}
+console.log('languages, card, clock, click vs drag, coin sweep, text effects and cleanup passed');

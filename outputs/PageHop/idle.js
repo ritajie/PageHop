@@ -18,7 +18,7 @@
     if(!enabled || !foreground() || window.__pageHop_v1)return;
     const remaining=deadline-performance.now();
     if(remaining>0)timer=setTimeout(check,remaining);
-    else window.__pageHopStart();
+    else window.__pageHopStart({idle:true});
   }
   function arm(){
     cancel();
