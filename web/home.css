@@ -1,0 +1,300 @@
+@font-face {
+  font-family: "Noto Title";
+  src: url("assets/title.ttf");
+  font-weight: 900;
+  font-display: swap;
+}
+
+* { box-sizing: border-box }
+
+body {
+  --ink: #1c2634;
+  --orange: #f45c25;
+  margin: 0;
+  min-height: 100svh;
+  padding-bottom: 52px;
+  position: relative;
+  isolation: isolate;
+  color: var(--ink);
+  background: radial-gradient(#ebdfcc .85px, transparent 1px) center top / 20px 20px, #fffbef;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:focus-visible {
+  outline: 3px solid #1363b1;
+  outline-offset: 6px;
+}
+
+svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+
+header, .brand, nav, a, .downloads, .toolbar, .lights, figcaption, figcaption span {
+  display: flex;
+  align-items: center;
+}
+
+header {
+  width: min(90%, 1200px);
+  margin: auto;
+  height: clamp(70px, 10svh, 112px);
+  justify-content: space-between;
+}
+
+.brand {
+  font: 900 27px/1 "Noto Title", sans-serif;
+  letter-spacing: .03em;
+  gap: 4px;
+  margin-left: -6px;
+}
+
+.brand img { image-rendering: pixelated }
+nav { gap: 32px }
+nav a { gap: 8px; font-weight: 600; font-size: 15px; padding: 9px 0 }
+nav a:hover { color: #be4217 }
+.github { fill: currentColor; stroke: none }
+
+main {
+  text-align: center;
+  width: min(92%, 840px);
+  margin: clamp(26px, 20svh - 120px, 88px) auto 0;
+}
+
+h1 {
+  position: relative;
+  width: fit-content;
+  margin: 0 auto;
+  font: 900 clamp(42px, min(5.65vw, 9.4svh), 80px)/1.2 "Noto Title", sans-serif;
+  letter-spacing: .01em;
+}
+
+h1 span { color: var(--orange) }
+
+.jumper, .coin, h1::before, h1::after {
+  position: absolute;
+  content: "";
+  image-rendering: pixelated;
+}
+
+.jumper {
+  width: 1.24em;
+  right: calc(100% + .31em);
+  top: -.14em;
+}
+
+h1::before {
+  width: .08em;
+  height: .08em;
+  background: #fea334;
+  right: calc(100% + 1.52em);
+  bottom: .23em;
+  box-shadow: -.19em .17em #ff7041, .13em .15em #ffba35, -.27em -.04em #f47c3c;
+}
+
+.coin {
+  left: calc(100% + .6em);
+  top: .26em;
+  width: .51em;
+}
+
+h1::after {
+  width: .27em;
+  height: .27em;
+  background: url("assets/spark.svg") center / contain no-repeat;
+  left: calc(100% + 1.07em);
+  top: .01em;
+}
+
+p {
+  margin: 20px auto 0;
+  color: #52565c;
+  font-size: clamp(16px, 1.4vw, 19px);
+  letter-spacing: .035em;
+  line-height: 1.7;
+}
+
+p strong {
+  font: 900 1.08em/1 "Noto Title", sans-serif;
+  color: var(--ink);
+  margin-left: .17em;
+  padding: 0 .12em;
+  box-shadow: inset 0 -.38em #ffcf56;
+}
+
+.downloads {
+  justify-content: center;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.downloads a {
+  padding: 0 16px;
+  height: 55px;
+  justify-content: center;
+  background: white;
+  gap: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 3px 4px var(--ink);
+  font: bold 16px Arial, sans-serif;
+  transition: transform .14s, box-shadow .14s;
+}
+
+.downloads img { width: 28px; height: 28px }
+.downloads svg { width: 17px; height: 17px; margin-left: 3px }
+.downloads a:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink); background: #fff5d4 }
+.downloads a:active { transform: translate(3px,4px); box-shadow: none }
+
+figure {
+  margin: clamp(48px, 7.5svh, 86px) auto 0;
+  width: min(100%, 96svh);
+  min-width: min(100%, 680px);
+}
+
+.window {
+  overflow: hidden;
+  background: white;
+  border-radius: 16px;
+  border: 2.5px solid var(--ink);
+  box-shadow: 5px 6px var(--ink);
+}
+
+.toolbar {
+  position: relative;
+  height: 43px;
+  gap: 6px;
+  justify-content: center;
+  background: #f4f1e9;
+  border-bottom: 2px solid var(--ink);
+  color: #53565b;
+  font: 500 14px ui-monospace, monospace;
+}
+
+.toolbar svg { width: 15px; height: 15px }
+.lights { position: absolute; left: 16px; gap: 7px }
+.lights i {
+  width: 13px;
+  height: 13px;
+  border: 1.6px solid var(--ink);
+  border-radius: 50%;
+  background: #ff7959;
+}
+
+.lights i:nth-child(2) { background: #ffcb49 }
+.lights i:nth-child(3) { background: #68d49e }
+.preview { width: 100%; height: auto; display: block }
+
+figcaption {
+  margin-top: 32px;
+  justify-content: center;
+  gap: 30px;
+  color: #4d5357;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+kbd {
+  font-size: 13px;
+  font-family: inherit;
+  line-height: 23px;
+  min-width: 27px;
+  margin-right: 8px;
+  padding: 0 8px;
+  border-radius: 5px;
+  background: #fffefa;
+  border: 1px solid #77766f;
+  box-shadow: 0 2px #999589;
+}
+
+kbd:has(+ kbd) { margin-right: 4px }
+.landscape {
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  z-index: -1;
+  background: url("assets/meadow.svg") center bottom / 100% auto no-repeat;
+}
+
+.landscape::before, .landscape::after {
+  content: "";
+  position: absolute;
+  width: min(12vw, 180px);
+  aspect-ratio: 3;
+  background: url("assets/cloud.svg") center / contain no-repeat;
+  left: 3.8%;
+  top: 34%;
+}
+
+.landscape::after { left: auto; right: 4%; top: 23%; transform: scaleX(-1) scale(.8) }
+
+@media (max-width: 900px) {
+  .downloads { gap: 12px }
+  .downloads a { padding: 0 12px; gap: 6px }
+  .downloads svg { display: none }
+}
+
+@media (max-width: 800px) {
+  .landscape::before, .landscape::after { display: none }
+  main { margin-top: 65px }
+  figure { margin-top: 70px }
+}
+
+@media (max-width: 640px) {
+  header { height: 70px }
+  .brand { font-size: 21px; gap: 2px }
+  .brand img { width: 42px; height: 42px }
+  nav { gap: 14px }
+  nav a { gap: 5px; font-size: 13px }
+  nav svg { width: 17px; height: 17px }
+  main { margin-top: clamp(102px, 28vw, 137px) }
+  h1 { font-size: min(10.5vw, 54px) }
+  .jumper { top: -1.9em; right: 49%; width: 1.6em }
+  .coin { top: -1.75em; left: 56%; width: .6em }
+  h1::after { top: -2em; left: 61% }
+  h1::before { bottom: 1.7em; right: calc(49% + 1.55em) }
+  .landscape {
+    background: url("assets/meadow.svg") left bottom / 155% auto no-repeat,
+                url("assets/meadow.svg") right bottom / 155% auto no-repeat;
+  }
+  .landscape::before, .landscape::after { display: block; width: 20vw; top: 120px }
+  .landscape::after { top: 150px }
+  p span { display: block }
+  p { font-size: clamp(13px, 4vw, 16px) }
+  .downloads { gap: 3vw; margin-top: 26px }
+  .downloads a { width: min(15vw, 64px); height: 50px; padding: 0; box-shadow: 2px 3px var(--ink) }
+  .downloads span { display: none }
+  figure { margin-top: 50px }
+  .window { border-radius: 11px; box-shadow: 3px 4px var(--ink) }
+  .toolbar { height: 32px; font-size: 11px; gap: 3px }
+  .toolbar svg { width: 12px }
+  .lights { left: 10px; gap: 4px }
+  .lights i { width: 9px; height: 9px; border-width: 1px }
+  figcaption { gap: 4vw; font-size: 12px; margin-top: 24px }
+  kbd { min-width: 18px; padding: 0 4px; line-height: 18px; margin-right: 4px }
+  body { padding-bottom: 100px }
+}
+
+@media (max-width: 374px) {
+  nav span { display: none }
+  nav .github { width: 21px; height: 21px }
+  figcaption { gap: 3vw }
+}
+
+@media (min-width: 801px) and (max-height: 800px) {
+  p { margin-top: 16px }
+  .downloads { margin-top: 24px }
+  figure { margin-top: 44px }
+  figcaption { margin-top: 26px }
+}
