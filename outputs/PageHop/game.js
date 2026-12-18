@@ -1,4 +1,12 @@
-window.__pageHopStart = () => {
+// Standalone demos and the injected game use the same browser preferences.
+window.__pageHopLanguage=()=>{
+  const nav=window.navigator;
+  const supported=tag=>/^(en|zh)(?:[-_]|$)/i.exec(tag)?.[1].toLowerCase();
+  const preferred=[window.chrome?.i18n?.getUILanguage?.(),nav?.language,...(nav?.languages||[])];
+  return preferred.map(supported).find(Boolean) || supported(nav?.systemLanguage) ||
+    supported(Intl.DateTimeFormat().resolvedOptions().locale) || 'zh';
+};
+window.__pageHopStart = ({idle=false}={}) => {
   const slot = '__pageHop_v1';
   if (window[slot]) return window[slot].reset();
 
@@ -232,6 +240,43 @@ window.__pageHopStart = () => {
   const probeLine=document.createElement('div');
   probeLine.style.cssText='all:initial;position:absolute;visibility:hidden;white-space:pre;line-height:normal';
   root.append(probeLine);
+  // A placeholder has no text node. Measure its visible run in the overlay,
+  // leaving the input and its value untouched.
+  const placeholderProbe=document.createElement('div');
+  placeholderProbe.style.cssText='all:initial;position:absolute;left:0;top:0;visibility:hidden;white-space:pre';
+  root.append(placeholderProbe);
+  function* placeholderRects(el,css,r,range){
+    const multiline=el.tagName==='TEXTAREA';
+    const text=multiline?el.placeholder:el.placeholder.replace(/[\r\n]/g,'');
+    if(!text.trim())return;
+    const hint=getComputedStyle(el,'::placeholder');
+    if(hint.opacity==='0'||hint.visibility==='hidden'||/^rgba\(.*, 0\)$/.test(hint.color))return;
+    const inset=side=>parseFloat(css['padding'+side])+parseFloat(css['border'+side+'Width'])+
+      (parseFloat(hint['padding'+side])||0);
+    const left=r.left+inset('Left'),right=r.right-inset('Right');
+    const top=r.top+inset('Top'),bottom=r.bottom-inset('Bottom');
+    if(right<=left||bottom<=top)return;
+    const style=placeholderProbe.style;
+    style.width=(right-left)+'px';
+    style.whiteSpace=multiline?css.whiteSpace:'pre';
+    style.overflowWrap=multiline?css.overflowWrap:'normal';
+    style.lineHeight=multiline?css.lineHeight:'normal';
+    for(const key of ['direction','textAlign','textIndent'])style[key]=css[key];
+    for(const key of ['fontFamily','fontSize','fontStyle','fontWeight','fontStretch','letterSpacing','wordSpacing','textTransform'])style[key]=hint[key];
+    placeholderProbe.textContent=text;
+    range.setStart(placeholderProbe.firstChild,text.length-text.trimStart().length);
+    range.setEnd(placeholderProbe.firstChild,text.trimEnd().length);
+    // Inputs center their single line. Textareas lay out from the top,
+    // even when the search box is taller than its first line.
+    const lines=multiline?range.getClientRects():[range.getBoundingClientRect()];
+    for(const line of lines){
+      const y=multiline?top+line.top:(top+bottom-Math.min(line.height,bottom-top))/2;
+      const end=Math.min(bottom,y+line.height);
+      if(y>=bottom||end<=top)continue;
+      yield {left:Math.max(left,left+line.left),right:Math.min(right,left+line.right),
+        top:Math.max(top,y),bottom:end,height:end-Math.max(top,y)};
+    }
+  }
   function paragraphHeight(){
     let paragraph=ground?.paragraph, distance=Infinity;
     if(!paragraph){
@@ -289,8 +334,11 @@ window.__pageHopStart = () => {
     }
     return surfaces.sort((a,b)=>a.h-b.h);
   }
+  const fields=new Map();
+  let lastFieldCheck=-Infinity;
   function scan(){
     dirty=false;
+    fields.clear();
     for(const [node,list] of cuts){
       if(!node.isConnected||list.some(r=>r.collapsed||r.startContainer!==node||r.endContainer!==node)){
         for(const r of list)holes.delete(r);
@@ -320,7 +368,15 @@ window.__pageHopStart = () => {
         }
         next.push({a,b,h,node,icon,fixed,flow,space,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
       }
-      if(visible && nearby && !el.matches('button,a,input,select,textarea')){
+      if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){
+        if(visible && nearby && el.placeholder){
+          const shown=el.matches(':placeholder-shown');
+          fields.set(el,shown);
+          if(shown)for(const line of placeholderRects(el,css,r,range))add(line,el);
+        }
+        return;
+      }
+      if(visible && nearby && !el.matches('button,a,select')){
         const named=/(icon|symbol|octicon|\bfa[srbld]?\b)/i.test(el.getAttribute('class')||'') || el.hasAttribute('data-icon');
         const picture=el.matches('svg,img');
         const graphic=picture || (!el.firstElementChild && !el.textContent.trim() &&
@@ -372,15 +428,32 @@ window.__pageHopStart = () => {
       }
     }
     visit(document.documentElement,0,0,W,H,false);
-    glyphs=next.filter(p=>!p.space);
+    // Placeholder ledges support walking but have no page text to shoot.
+    glyphs=next.filter(p=>!p.space && !fields.has(p.node));
     platforms=joinTextLines(next);
-    if(ground) ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) && overlaps(p) && Math.abs(p.h-y)<3) || null;
+    if(ground){
+      // A rescan can happen mid-stride, while neither side is under our centre.
+      const crossing=!overlaps(ground);
+      ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) &&
+        Math.abs(p.h-y)<3 && (overlaps(p) || (crossing && p.node===ground.node && p.a===ground.a && p.b===ground.b))) || null;
+    }
     if(ground)y=ground.h;
     syncCoin();
   }
   const gravity=1600;
+  const strideWidth=20, edgeGrace=.09;
   let jumpHeight=48;
   const overlaps=p=>x>=p.a && x<p.b;
+  // Keep walking over a short break in the same row. The gap stays open
+  // for jumps, deliberate drops and landings from above.
+  function walkAcross(from){
+    if(from.icon || !vx)return null;
+    const right=x>=from.b;
+    const next=platforms.find(p=>!p.icon && p.h>=33 && Math.abs(p.h-from.h)<3 &&
+      (right ? p.b>x && p.a<=from.b+strideWidth : p.a<=x && p.b>=from.a-strideWidth));
+    if(!next)return null;
+    return overlaps(next) ? next : from;
+  }
   function spawn(){
     const score=p=>Math.abs(p.h-H*.56)+Math.abs((p.a+p.b)/2-W*.42)*.35+Math.max(0,22-(p.b-p.a));
     const candidates=platforms.filter(p=>p.h>=33 && p.b>15 && p.a<=W-15);
@@ -390,25 +463,74 @@ window.__pageHopStart = () => {
     y=ground?ground.h:Math.max(33,H*.25);
     airJumpReady=true;vx=vy=drop=buffer=0;flash=ground ? .25 : 0;
   }
-  const idleMs=5000;
-  let elapsed=0,lastControl=null;
-  function activeMs(now=performance.now()){
-    return elapsed+(lastControl===null?0:Math.min(idleMs,now-lastControl));
+  const english=window.__pageHopLanguage()==='en';
+  let elapsed=0,startedAt=idle?null:performance.now();
+  function activeMs(){
+    return elapsed+(dead||startedAt===null?0:performance.now()-startedAt);
   }
-  function control(){
-    const now=performance.now();
-    elapsed=activeMs(now);
-    lastControl=now;
+  let greeting=null;
+  function positionGreeting(){
+    const w=greeting.offsetWidth,h=greeting.offsetHeight;
+    greeting.style.left=Math.max(6,Math.min(W-w-6,x-w/2))+'px';
+    greeting.style.top=(y-40-h>=6?y-40-h:y+7)+'px';
   }
-  function pauseClock(){
-    elapsed=activeMs();
-    lastControl=null;
+  function waitForActivity(){
+    greeting=document.createElement('div');
+    greeting.lang=english?'en':'zh-CN';
+    greeting.setAttribute('role','status');
+    greeting.style.cssText='position:absolute;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:6px 10px;border:1px solid #1724381f;border-radius:9px;background:#fff9eaf5;color:#465365;font:500 12px/1.5 system-ui,sans-serif;text-align:center;direction:ltr';
+    greeting.textContent=english?'You’ve been idle for a minute, so I hopped in!':'你有一分钟没动了，路小跳来啦！';
+    root.append(greeting);
+    positionGreeting();
+    const firstInput=new AbortController();
+    const wake=event=>{
+      if(event.isTrusted)startClock();
+    };
+    for(const type of ['keydown','keyup','pointermove','pointerdown','pointerup','mousemove','mousedown','mouseup','click','wheel']){
+      window.addEventListener(type,wake,{capture:true,passive:true,signal:firstInput.signal});
+    }
+    controller.signal.addEventListener('abort',()=>firstInput.abort(),{once:true});
+    function startClock(){
+      firstInput.abort();
+      greeting.remove();
+      greeting=null;
+      startedAt=performance.now();
+    }
+    return startClock;
   }
-  function seconds(){
-    const ms=activeMs();
-    return ms>0&&ms<1000?'不到 1':String(Math.floor(ms/1000));
+  function seconds(ms=activeMs()){
+    return ms>0&&ms<1000?(english?'<1':'不到 1'):String(Math.floor(ms/1000));
   }
-  const quips={
+  const quips=english?{
+    any:[
+      'That went faster than you thought.', 'Does this count as a coffee break?',
+      'Should we put that on the timesheet?', 'Just one more jump, right?',
+      'Want another ten seconds?', 'The clock caught you.',
+      'Let’s call it a loading screen.', 'Still waiting for that build?',
+      'You earned this break.', 'Another coin for the collection.',
+      'Time flies when you hop.', 'A little break never hurt.',
+      'Are we calling this a test run?', 'Nobody saw that, right?',
+      'Nice catch!', 'One coin closer to payday.', 'Your secret is safe with me.'
+    ],
+    start:['The clock just started!', 'That barely counts.', 'Still under ten seconds.', 'Already checking the time?'],
+    short:['So much for just ten seconds.', 'Still under half a minute.', 'Only {half}s to the 30s mark.', 'Still warming up?'],
+    half:['Half a minute gone already.', 'Just {next}s to a full minute.', 'That was the warm-up.', 'Still under a minute!'],
+    minute:['Did your one-minute trial renew?', 'Where did that minute go?', 'Only {next}s to two minutes.', 'That first minute flew by.'],
+    minutes:['Faster than a meeting, right?', 'Just {next}s to {more} minutes.', 'So “a moment” lasts {min} minutes.', 'That’s {min} minutes on the clock.'],
+    long:['Your five-minute break is up.', 'Wasn’t it just five minutes?', 'Another {next}s makes {more} minutes.', 'My turn for a break?'],
+    seven:['Your coffee should be cool now.', 'Five minutes plus a bonus round.', 'Only {ten}s to ten minutes.', 'Still warming up after {min} minutes?'],
+    nine:['Just {ten}s to double digits.', 'Nine minutes rounds up to ten.', 'The bell rings in {ten}s.', 'Nine minutes already?'],
+    ten:['Time for class again?', 'Who said “just a second”?', 'Two five-minute breaks in a row.', 'Did you drink that coffee yet?'],
+    twelve:['That’s about three songs.', 'Only {quarter}s to a quarter hour.', 'Did you snooze the timer?', 'That break got an extension.'],
+    fourteen:['Just {quarter}s to a quarter hour.', 'Still under fifteen minutes!', 'Fourteen minutes or fourteen seconds?', 'Almost three five-minute breaks.'],
+    fifteen:['Stand-up should be over by now.', 'That was enough time for a nap.', 'Three five-minute breaks!', 'A quarter of an hour flew by.'],
+    seventeen:['Is your tea still warm?', 'Only {twenty}s to twenty minutes.', 'That nap would be over by now.', 'A long fifteen minutes, huh?'],
+    nineteen:['Just {twenty}s to twenty minutes.', 'Still under twenty!', 'Remember the first second?', 'Ready for minute twenty?'],
+    twenty:['A third of an hour already.', 'That’s a whole sitcom episode.', 'Time to stretch your legs?', 'Four five-minute breaks!'],
+    twentyTwo:['Just {tomato}s to a Pomodoro.', 'Impressive focus for {min} minutes.', 'Enough time for a walk around the block.', 'Only {remaining} to half an hour.'],
+    twentyFive:['A whole Pomodoro spent hopping.', 'Time for a break from your break?', 'Just {remaining} to half an hour.', 'Give your eyes a rest.'],
+    almost:['Only {left}s to half an hour.', 'Still under thirty minutes!', 'Almost six five-minute breaks.', 'Another ten seconds?']
+  }:{
     any:[
       '你猜的时间比这短吧？','这段时间算带薪休息吗？','刚才这段，算工时吗？',
       '你管这叫「就玩一下」？','这段时间，咱俩平分？','要写进今天的工时表吗？',
@@ -479,8 +601,8 @@ window.__pageHopStart = () => {
   const recent=[];
   let quip=null;
   function timeJoke(ms){
-    if(ms>1800000)return '划水超过半小时了，给工作留点时间吧！';
-    if(ms===1800000)return '整整半小时，一秒都不差。';
+    if(ms>1800000)return english?'Over half an hour! Back to work?':'划水超过半小时了，给工作留点时间吧！';
+    if(ms===1800000)return english?'Exactly half an hour. Right on time.':'整整半小时，一秒都不差。';
     const s=Math.floor(ms/1000), min=Math.floor(s/60);
     const stage=stages.find(([end])=>s<end)[1];
     const fresh=list=>list.filter(line=>!recent.includes(line));
@@ -490,14 +612,16 @@ window.__pageHopStart = () => {
     recent.push(line);
     if(recent.length>16)recent.shift();
     const left=1800-s;
-    const remaining=Math.floor(left/60)+'分'+(left%60?left%60+'秒':'钟');
+    const remaining=english?Math.floor(left/60)+'m'+(left%60?' '+left%60+'s':''):
+      Math.floor(left/60)+'分'+(left%60?left%60+'秒':'钟');
     const values={half:30-s,next:60-s%60,min,more:min+1,ten:600-s,quarter:900-s,
       twenty:1200-s,tomato:1500-s,left,remaining};
     return line.replace(/\{(\w+)\}/g,(_,key)=>values[key]);
   }
   function celebrate(){
-    const ms=activeMs(),s=Math.floor(ms/1000);
-    quip={time:'划水 '+(ms>0&&ms<1000?'不到 1':s)+' 秒',text:timeJoke(ms),at:performance.now()};
+    const ms=activeMs(),s=seconds(ms);
+    const time=english?'Break time · '+s+'s':'划水 '+s+' 秒';
+    quip={time,text:timeJoke(ms),at:performance.now()};
   }
   const quipHeight=42;
   function quipTop(){
@@ -540,7 +664,6 @@ window.__pageHopStart = () => {
       if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing|| (action!=='exit' && (target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))))return;
       keys.add(e.code);
       if(!e.repeat){
-        if(['left','right','jump','down','shoot'].includes(action))control();
         if(action==='exit')stop();
         if(action==='jump')buffer=.13;
         if(action==='down'&&ground){jumpHeight=2*paragraphHeight();ground=null;grace=0;drop=.07;vy=105}
@@ -557,8 +680,13 @@ window.__pageHopStart = () => {
     if(move)dir=move;
     vx+=Math.max(-2100*dt,Math.min(2100*dt,move*255-vx));
     x=Math.max(15,Math.min(W-15,x+vx*dt));
-    if(ground&&!overlaps(ground)){jumpHeight=2*paragraphHeight();ground=null}
-    grace=ground ? .09 : grace-dt;
+    if(ground&&!overlaps(ground)){
+      const support=walkAcross(ground);
+      if(support)y=support.h;
+      else {jumpHeight=2*paragraphHeight();grace=edgeGrace}
+      ground=support;
+    }
+    grace=ground ? edgeGrace : grace-dt;
     if(buffer>0 && (grace>0 || airJumpReady)){
       if(ground)jumpHeight=2*paragraphHeight();
       // A subpixel allowance covers the time step straddling the apex.
@@ -572,7 +700,10 @@ window.__pageHopStart = () => {
     }
     if(ground)return;
     const old=y,initial=vy;
-    vy=Math.min(950,vy+gravity*dt);
+    // Ease into gravity only after walking off an edge. Jumping and
+    // pressing Down clear grace, so their trajectories stay unchanged.
+    const acceleration=gravity*(1-Math.max(0,grace)/edgeGrace);
+    vy=Math.min(950,vy+acceleration*dt);
     y+=(initial+vy)*.5*dt;
     if(y<33){y=33;vy=Math.max(0,vy)}
     if(vy>=0){
@@ -584,7 +715,7 @@ window.__pageHopStart = () => {
   let dead=false,waterTime=0;
   const drops=[];
   function drown(){
-    pauseClock();quip=null;
+    elapsed=activeMs();quip=null;
     dead=true;waterTime=0;ground=null;
     keys.clear();shots.length=bits.length=0;
     for(let i=0;i<66;i++){
@@ -624,16 +755,35 @@ window.__pageHopStart = () => {
     }
     ctx.globalAlpha=1;
   }
-  // Only the sprite accepts pointer events. Capture keeps fast drags on target.
   const handle=document.createElement('div');
   handle.style.cssText='position:absolute;top:0;left:0;width:40px;height:36px;pointer-events:auto;touch-action:none;user-select:none;cursor:grab';
   root.append(handle);
+  const repo=document.createElement('a');
+  repo.id='repo';
+  repo.href='https://github.com/ritajie/PageHop';
+  repo.target='_blank';
+  repo.rel='noopener noreferrer';
+  repo.title=english?'View PageHop on GitHub':'在 GitHub 查看路小跳';
+  repo.setAttribute('aria-label',repo.title);
+  repo.draggable=false;
+  const svgNS='http://www.w3.org/2000/svg';
+  const mark=document.createElementNS(svgNS,'svg');
+  mark.setAttribute('viewBox','0 0 24 24');
+  mark.setAttribute('aria-hidden','true');
+  const path=document.createElementNS(svgNS,'path');
+  path.setAttribute('d','M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12');
+  mark.append(path);
+  repo.append(mark);
   const card=document.createElement('section');
   card.id='hop';
   card.hidden=true;
-  card.setAttribute('aria-label','PageHop 游戏信息');
+  card.lang=english?'en':'zh-CN';
+  card.setAttribute('aria-label',english?'PageHop game info':'路小跳游戏信息');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
+    #repo{position:absolute;top:9px;right:8px;padding:7px;color:#7b8085;border-radius:50%}
+    #repo svg{display:block;width:13px;height:13px;fill:currentColor}
+    #repo:hover,#repo:focus-visible{color:#172438}
     #hop{position:absolute;box-sizing:border-box;width:164px;padding:14px;
       max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
       background:#fff9ea;color:#172438;pointer-events:auto;border-radius:14px;
@@ -650,9 +800,9 @@ window.__pageHopStart = () => {
   const duration=document.createElement('time');
   const stopButton=document.createElement('button');
   stopButton.type='button';
-  stopButton.textContent='停止游戏';
+  stopButton.textContent=english?'Stop game':'停止游戏';
   stopButton.onclick=stop;
-  card.append('划水时间',duration,stopButton);
+  card.append(english?'Break time':'划水时间',repo,duration,stopButton);
   function positionCard(){
     const w=card.offsetWidth,h=card.offsetHeight;
     const side=x+30+w<=W-8?x+30:x-30-w>=8?x-30-w:null;
@@ -660,19 +810,23 @@ window.__pageHopStart = () => {
     card.style.left=Math.max(8,Math.min(W-w-8,side??x-w/2))+'px';
     card.style.top=Math.max(8,Math.min(H-h-8,top))+'px';
   }
-  function toggleCard(){
-    card.hidden=!card.hidden;
-    if(card.hidden)return;
-    pauseClock();keys.clear();buffer=0;
+  function updateDuration(){
     const total=Math.floor(activeMs()/1000);
+    if(duration.dateTime==='PT'+total+'S')return;
     const fields=[Math.floor(total/60)%60,total%60];
     if(total>=3600)fields.unshift(Math.floor(total/3600));
     duration.dateTime='PT'+total+'S';
     duration.textContent=fields.map(v=>String(v).padStart(2,'0')).join(':');
+  }
+  function toggleCard(){
+    card.hidden=!card.hidden;
+    if(card.hidden)return;
+    keys.clear();buffer=0;
+    updateDuration();
     positionCard();
   }
   on('pointerdown',e=>{
-    if(!card.hidden&&!e.composedPath().includes(card)&&!e.composedPath().includes(handle))card.hidden=true;
+    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle))card.hidden=true;
   });
   on('resize',()=>{if(!card.hidden)positionCard()});
   let drag=null,press=null;
@@ -682,7 +836,7 @@ window.__pageHopStart = () => {
       // Once the pointer crosses the threshold, returning to the start is still a drag.
       drag={id:press.id,ox:x-press.x,oy:y-press.y};
       press=null;card.hidden=true;
-      control();handle.style.cursor='grabbing';
+      handle.style.cursor='grabbing';
       ground=null;keys.clear();airJumpReady=true;
       vx=vy=grace=drop=buffer=flash=0;
     }
@@ -693,7 +847,6 @@ window.__pageHopStart = () => {
     const oldX=x,oldY=y;
     x=next;
     y=Math.max(33,Math.min(H-1,e.clientY+drag.oy));
-    if(x!==oldX||y!==oldY)control();
     collect(oldX,oldY);
   }
   function release(e){
@@ -775,17 +928,16 @@ window.__pageHopStart = () => {
       q.h>=39 && q.a<W-14 && q.b>14 && Math.abs(q.h-prev.h)<36);
     coin=p?{p,x:Math.max(14,Math.min(W-14,(p.a+p.b)/2)),y:p.h-17}:null;
   }
-  function coinY(){return coin.y+3*Math.sin(age*5)}
   function collect(fromX=x,fromY=y){
     if(!coin||dead)return;
     // Sweep the sprite centre along fast mouse movements.
-    const dx=x-fromX,dy=y-fromY,ax=coin.x-fromX,ay=coinY()-fromY+16;
+    const dx=x-fromX,dy=y-fromY,ax=coin.x-fromX,ay=coin.y-fromY+16;
     const t=Math.min(1,Math.max(0,(ax*dx+ay*dy)/(dx*dx+dy*dy||1)));
     if(Math.abs(ax-dx*t)>21||Math.abs(ay-dy*t)>25)return;
     chain=age-lastPickup<=5?Math.min(5,chain+1):1;
     score+=10*chain;
     celebrate();
-    bursts.push({x:coin.x,y:coinY(),at:age});
+    bursts.push({x:coin.x,y:coin.y,at:age});
     coin=null;lastPickup=age;nextCoin=age+.65;
   }
   function star(x,y,r,color){
@@ -797,27 +949,17 @@ window.__pageHopStart = () => {
     if(!coin&&age>=nextCoin)rollCoin();
     collect();
     if(coin){
-      const cx=Math.round(coin.x),cy=Math.round(coinY());
+      const cx=Math.round(coin.x),cy=Math.round(coin.y);
       ctx.save();ctx.translate(cx,cy);
-      const width=2+Math.round(8*Math.abs(Math.cos(age*3)));
-      ctx.shadowColor='#ffad00';ctx.shadowBlur=9;
-      ctx.fillStyle='#763705';ctx.fillRect(-width,-7,2*width,14);
-      ctx.shadowBlur=0;
-      for(let j=-5;j<=5;j++){
-        const half=Math.max(1,width-[0,0,0,1,2,5][Math.abs(j)]);
-        ctx.fillStyle='#6b360c';ctx.fillRect(-half,j*2-1,half*2,2);
-        if(Math.abs(j)<5){
-          ctx.fillStyle=j<0?'#ffe75a':'#ffae12';
-          ctx.fillRect(1-half,j*2-1,half*2-2,2);
-        }
-      }
-      if(width>=6){
-        ctx.fillStyle='#df7100';ctx.fillRect(-3,-5,6,11);
-        ctx.fillStyle='#fff6ab';ctx.fillRect(-2,-6,3,10);
-        ctx.fillRect(-width+3,-5,2,4);
-      }
-      star(10,-8,3+Math.round(Math.sin(age*8)*2),'#ffad00');
-      star(10,-8,2,'#fffde0');
+      ctx.fillStyle='#ba9048';
+      ctx.fillRect(-3,-8,6,16);
+      ctx.fillRect(-5,-6,10,12);
+      ctx.fillRect(-7,-4,14,8);
+      ctx.fillStyle='#efd080';
+      ctx.fillRect(-3,-6,6,12);
+      ctx.fillRect(-5,-4,10,8);
+      ctx.fillStyle='#c99d4b';ctx.fillRect(0,-3,2,7);
+      ctx.fillStyle='#fff0bc';ctx.fillRect(-2,-4,2,7);
       ctx.restore();
     }
     while(bursts.length&&age-bursts[0].at>=.65)bursts.shift();
@@ -835,7 +977,9 @@ window.__pageHopStart = () => {
   function reset(){
     card.hidden=true;release();
     canvas.focus({preventScroll:true});
-    pauseClock();quip=null;
+    if(greeting)startAfterIdle();
+    else if(dead)startedAt=performance.now();
+    quip=null;
     coin=null;score=chain=nextCoin=bursts.length=0;lastPickup=-Infinity;
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
     sx=scrollX;sy=scrollY;
@@ -879,17 +1023,29 @@ window.__pageHopStart = () => {
   function frame(now){
     if(!host.isConnected)return stop();
     if(!card.hidden||press){
+      if(!card.hidden)updateDuration();
       last=now;raf=requestAnimationFrame(frame);return;
     }
-    if(!dead&&!drag&&(keys.has('KeyJ')||keys.has('ArrowLeft')||keys.has('ArrowRight')||keys.has('KeyA')||keys.has('KeyD')))control();
+    // Scripted value changes can toggle the hint without an input event.
+    if(!dead&&!dirty&&fields.size&&now-lastFieldCheck>150){
+      lastFieldCheck=now;
+      for(const [el,shown] of fields){
+        if(el.matches(':placeholder-shown')!==shown){dirty=true;break}
+      }
+    }
     if(!dead&&dirty&&now-lastScan>65){
       if(ground&&!ground.fixed){x+=sx-scrollX;y+=sy-scrollY}
       sx=scrollX;sy=scrollY;
       scan();lastScan=now;
-      if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
+      if(greeting){
+        if(!ground||y>=H||y<33||x<15||x>W-15)spawn();
+        positionGreeting();
+      }else if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
       else if(y>=H)drown();else if(y<32)spawn();
     }
     let dt=Math.min(.05,(now-last)/1000);last=now;
+    // Keep the robot in view even on pages without a platform to stand on.
+    if(greeting){age+=dt;flash=0;dt=0}
     while(dt>0){const t=Math.min(dt,1/120);if(dead)splash(t);else{if(drag)age+=t;else step(t);if(!dead)effects(t)}dt-=t}
     draw();if(!dead||waterTime<1.1)raf=requestAnimationFrame(frame);
   }
@@ -907,12 +1063,19 @@ window.__pageHopStart = () => {
     window.__pageHopArm?.();
   }
   window[slot]={reset,stop,get seconds(){return seconds()},get score(){return score},get state(){return dead?'dead':'playing'}};
-  on('keydown',input);on('keyup',input);const suspend=()=>{pauseClock();keys.clear();release()};
+  resize();scan();spawn();
+  const startAfterIdle=idle?waitForActivity():null;
+  on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();release()};
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});
   on('scroll',()=>dirty=true);on('resize',resize);on('load',()=>dirty=true);
-  changes.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open']});
+  for(const type of ['focusin','focusout','input','transitionend']){
+    on(type,({target})=>{
+      if(fields.has(target) && (type!=='input'||target.matches(':placeholder-shown')!==fields.get(target)))dirty=true;
+    });
+  }
+  changes.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open','placeholder','type']});
   size.observe(document.documentElement);size.observe(host);
-  resize();scan();spawn();raf=requestAnimationFrame(frame);
+  raf=requestAnimationFrame(frame);
 };
 void 0;

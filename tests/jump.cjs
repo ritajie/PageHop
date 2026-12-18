@@ -13,7 +13,8 @@ function part(start, end) {
 const physics = [
   part('  let raf', '  const colors'),
   part('  function paragraphHeight', '  function scan'),
-  part('  const gravity', '  // Only the sprite'),
+  part('  const gravity', '  const english='),
+  part('  const actions=', '  let dead='),
 ].join('\n');
 
 vm.runInNewContext(physics + `
@@ -44,5 +45,62 @@ vm.runInNewContext(physics + `
   platforms = [];
   ground = null;
   assert.equal(paragraphHeight(), 24);
-`, {assert, scrollX: 0, scrollY: 0, getComputedStyle: el => el}, {timeout: 2000});
-console.log('jump heights and platform landings passed');
+
+  function walk(gap, direction, speed, offset=0) {
+    const left={a:100,b:300,h:400};
+    const right={a:300+gap,b:600,h:400+offset};
+    platforms=[left,right];
+    ground=direction===1 ? left : right;
+    x=direction===1 ? left.b-.5 : right.a+.5;
+    y=ground.h; vx=direction*speed; vy=buffer=drop=grace=flash=0;
+    keys.clear();
+    keys.add(direction===1 ? 'ArrowRight' : 'ArrowLeft');
+    return direction===1 ? right : left;
+  }
+  for(const direction of [-1,1]){
+    for(const speed of [0,255]){
+      const next=walk(20,direction,speed);
+      for(let i=0;i<24;i++){
+        step(1/120);
+        assert.equal(y,400);
+        assert.equal(vy,0);
+      }
+      assert.equal(ground,next);
+      assert.ok(flash<=0);
+    }
+    const next=walk(12,direction,255,2);
+    for(let i=0;i<10;i++)step(1/120);
+    assert.equal(ground,next);
+    assert.equal(y,next.h);
+  }
+  // A stride must not create a solid platform in empty space.
+  walk(20,1,0);
+  for(let i=0;i<5;i++)step(1/120);
+  keys.clear();
+  for(let i=0;i<15;i++)step(1/120);
+  assert.ok(x>300 && x<320 && !ground && y>400);
+  walk(20,1,255);
+  step(1/120);
+  const card={hidden:true}, dead=false;
+  input({type:'keydown',code:'ArrowDown',composedPath:()=>[{}],
+    preventDefault(){},stopImmediatePropagation(){}});
+  step(1/120);
+  assert.equal(ground,null);
+  assert.ok(vy>115);
+  walk(20,1,255);
+  step(1/120);
+  assert.ok(Math.abs(400-hop()-48)<.1);
+  walk(50,1,255);
+  for(let i=0;i<6;i++)step(1/120);
+  assert.equal(ground,null);
+  assert.ok(y>400 && y<401);
+  const earlySpeed=vy;
+  for(let i=0;i<12;i++)step(1/120);
+  assert.ok(vy>earlySpeed && y>405);
+  assert.equal(ground,null);
+  walk(8,1,255,24);
+  for(let i=0;i<40;i++)step(1/120);
+  assert.equal(ground,platforms[1]);
+  assert.equal(y,424);
+`, {assert, performance, scrollX: 0, scrollY: 0, getComputedStyle: el => el}, {timeout: 2000});
+console.log('jump heights, short gaps, walk-off acceleration and landings passed');

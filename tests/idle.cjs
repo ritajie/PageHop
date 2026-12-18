@@ -8,7 +8,8 @@ const addEventListener = (event, fn) => { events[event] = fn; };
 const document = {hasFocus: () => focused, hidden: false, addEventListener};
 const window = {
   addEventListener,
-  __pageHopStart() {
+  __pageHopStart(options) {
+    assert.equal(options.idle,true);
     starts++;
     window.__pageHop_v1 = {state: 'playing'};
   },
