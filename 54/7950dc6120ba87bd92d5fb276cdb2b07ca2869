@@ -49,12 +49,12 @@ web/assets/spark.svg
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-18T09:22:18Z",
-        "tlab.token_usage.output_tokens": "23730",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797584400,118030,23730,6563207,0]]}",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.cache_read_tokens": "6563207",
-        "tlab.token_usage.input_tokens": "118030",
+        "tlab.token_usage.cache_read_tokens": "6690511",
+        "tlab.token_usage.output_tokens": "23787",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797584400,118976,23787,6690511,0]]}",
+        "tlab.token_usage.input_tokens": "118976",
+        "tlab.session_started_at": "2026-12-18T09:22:18Z",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":8,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"dcba5f70257418072ec115c3fd0a629a5c4f4708338df0f3443ab759be2f81ba\",\"start_ms\":1797585738506,\"end_ms\":1797586346244,\"method\":\"native_interval\"},{\"source_key\":\"310a0132539b9db0a587ad0ec7495b368e57f562a3093315107b5d397ad5d6a3\",\"start_ms\":1797586399274,\"end_ms\":1797586535561,\"method\":\"native_interval\"},{\"source_key\":\"4640c015c4782b408c79b143f0ec4488a73d114411454d9dbbebf6cbf6511759\",\"start_ms\":1797586641886,\"end_ms\":1797586650430,\"method\":\"native_interval\"},{\"source_key\":\"ea530994fc5655882da4b0e2b2e6b6fb767a4c79a4c32e6bb0c9f501360aec7f\",\"start_ms\":1797586707286,\"end_ms\":1797586775858,\"method\":\"native_interval\"},{\"source_key\":\"b4dc0c85885a205ed0f3233221692e48e6d297554d7af062ddd54f4f3b8cc65e\",\"start_ms\":1797586807648,\"end_ms\":1797586858018,\"method\":\"native_interval\"},{\"source_key\":\"c64fdf09cbadc29e85ca9a28cec2110887af73a8ed57d23193c100980f2cdbf2\",\"start_ms\":1797587003809,\"end_ms\":1797587135805,\"method\":\"native_interval\"},{\"source_key\":\"d48fa6fc2a7a9628d3217ae83a0f3f93ad3a6c199ce24527b6f908e61f8fb1d1\",\"start_ms\":1797587197521,\"end_ms\":1797587220135,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"a499ddcccd886323e62e6bcb3dcf643bd40289d38ead641df5f8f5c82a1f3cde\",\"reason\":\"missing_boundary\",\"start_ms\":1797587332235}]}"
       }
     }
