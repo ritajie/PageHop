@@ -6,10 +6,12 @@ window.__pageHopStart = () => {
   host.style.cssText = 'all:initial!important;display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important;overflow:hidden!important';
   const root = host.attachShadow({mode:'open'});
   const canvas = document.createElement('canvas');
-  canvas.style.cssText = 'display:block;width:100%;height:100%';
+  canvas.tabIndex = -1;
+  canvas.style.cssText = 'display:block;width:100%;height:100%;outline:none';
   const ctx = canvas.getContext('2d');
   root.append(canvas);
   document.documentElement.append(host);
+  canvas.focus({preventScroll:true});
   const controller = new AbortController();
   const on = (type, fn) => window.addEventListener(type, fn, {capture:true,signal:controller.signal});
   let raf, show=false, dirty=true, lastScan=-Infinity, W,H, platforms=[], glyphs=[], ground=null;
@@ -832,6 +834,7 @@ window.__pageHopStart = () => {
   }
   function reset(){
     card.hidden=true;release();
+    canvas.focus({preventScroll:true});
     pauseClock();quip=null;
     coin=null;score=chain=nextCoin=bursts.length=0;lastPickup=-Infinity;
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
