@@ -10,6 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 OUT = Path(__file__).resolve().parents[1] / 'outputs'
 EXT = OUT / 'PageHop'
 FILES = ('manifest.json', 'game.js', 'idle.js', 'worker.js', 'start.js',
+         '_locales/zh_CN/messages.json', '_locales/en/messages.json',
          'options.html', 'options.js', '16.png', '32.png', '48.png', '128.png')
 
 
@@ -27,8 +28,16 @@ def validate():
     version = m['version']
     require(re.fullmatch(r'(0|[1-9]\d*)(\.(0|[1-9]\d*)){0,3}', version)
             and 0 < max(map(int, version.split('.'))) <= 65535, 'Invalid version')
-    require(0 < len(m['name']) <= 75 and 0 < len(m['description']) <= 132,
-            'Check store name and description')
+    require(m['default_locale'] == 'zh_CN', 'Check default locale')
+    keys = None
+    for locale in ('zh_CN', 'en'):
+        messages = json.loads((EXT / '_locales' / locale / 'messages.json').read_text(encoding='utf-8'))
+        require(keys is None or keys == messages.keys(), 'Mismatched locale keys')
+        keys = messages.keys()
+        require(all(entry['message'].strip() for entry in messages.values()), 'Empty translation')
+        for field, limit in [(m['name'], 75), (m['description'], 132), (m['action']['default_title'], 132)]:
+            match = re.fullmatch(r'__MSG_(\w+)__', field)
+            require(match and len(messages[match[1]]['message']) <= limit, f'Check {locale} {field}')
     require(set(m['permissions']) == {'activeTab', 'scripting', 'storage'} and not m.get('host_permissions'),
             'Review permission changes and privacy disclosures')
     require(m['options_ui']['page'] == 'options.html', 'Missing options page')

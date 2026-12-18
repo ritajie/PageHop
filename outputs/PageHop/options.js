@@ -1,3 +1,8 @@
+const message = key => chrome.i18n.getMessage(key);
+document.documentElement.lang = chrome.i18n.getUILanguage();
+document.title = message('optionsTitle');
+document.getElementById('label').textContent = message('autoStartLabel');
+document.getElementById('hint').textContent = message('autoStartHint');
 const toggle = document.getElementById('autoStart');
 const statusLine = document.getElementById('status');
 const storage = chrome.storage.local;
@@ -12,7 +17,7 @@ async function load() {
     toggle.checked = autoStart;
     toggle.disabled = false;
   } catch {
-    statusLine.textContent = '读取失败，请重新打开选项。';
+    statusLine.textContent = message('loadError');
   }
 }
 
@@ -20,10 +25,10 @@ toggle.onchange = async () => {
   toggle.disabled = true;
   try {
     await storage.set({autoStart: toggle.checked});
-    statusLine.textContent = '已保存';
+    statusLine.textContent = message('saved');
     toggle.disabled = false;
   } catch {
-    statusLine.textContent = '保存失败，请重试。';
+    statusLine.textContent = message('saveError');
     await load();
   }
 };

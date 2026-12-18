@@ -5,6 +5,6 @@ chrome.action.onClicked.addListener(async ({id:tabId})=>{
     await chrome.action.setBadgeText({tabId,text:''});
   }catch{
     await chrome.action.setBadgeText({tabId,text:'!'});
-    await chrome.action.setTitle({tabId,title:'此页面无法运行 PageHop，请在普通网页重试'});
+    await chrome.action.setTitle({tabId,title:chrome.i18n.getMessage('restricted')});
   }
 });

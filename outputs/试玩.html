@@ -1,19 +1,30 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff6737'/%3E%3Cpath d='M8 29L14 18H6L17 3H26L17 14H26Z' fill='%23fff09a'/%3E%3C/svg%3E">
-<title>PageHop · 跳跃练习场</title>
+<title data-en="PageHop · Playground">路小跳 · 跳跃练习场</title>
 <style>
 body{margin:auto;width:min(90%,940px);color:#172438;background:radial-gradient(#17243815 1px, transparent 1px) 0 0/22px 22px,#fff9e9;font:600 16px system-ui}
 header,footer{display:flex;align-items:center;justify-content:space-between;padding:24px 0;border-bottom:2px solid}button{color:white;background:#172438;padding:10px 18px;border:none;border-radius:10px;font:inherit;cursor:pointer}
-h1{font:1000 clamp(60px,12vw,128px)/1 Arial;letter-spacing:-.08em;margin:6vh 0 0}span{color:#ee582b}p{line-height:36px;margin:14px 0;font-size:clamp(15px,2vw,21px)}
+h1{font:1000 clamp(60px,12vw,128px)/1 Arial;letter-spacing:-.08em;margin:6vh 0 0}h1:lang(zh){letter-spacing:normal}h1 span+span{color:#ee582b}p{line-height:36px;margin:14px 0;font-size:clamp(15px,2vw,21px)}
 main{display:flex;flex-direction:column;gap:36px;margin:20px 0 7vh}
 b{line-height:36px;width:fit-content;font-size:clamp(16px,2.6vw,26px);box-shadow:inset 0 -.45em #ffcf55}
 b:nth-child(1){margin-left:40%}b:nth-child(2){margin-left:27%;box-shadow:inset 0 -.45em #65e2c6}b:nth-child(3){margin-left:14%}
 aside{position:absolute;left:70%;bottom:34px;color:#d9451e;font-size:22px}main{position:relative}footer{border-top:2px solid;border-bottom:none;font-size:14px;flex-wrap:wrap;gap:14px;padding-bottom:100px}
 nav{display:flex;gap:18px;align-items:center}nav a{color:inherit;font-size:14px;text-underline-offset:4px}
-@media(max-width:560px){header{font-size:13px}nav{gap:9px}nav a{font-size:12px}}
+@media(max-width:560px){header{font-size:13px;flex-wrap:wrap;gap:8px}aside{font-size:16px}nav{gap:9px}nav a{font-size:12px}}
 </style>
-<header>PAGEHOP　/　练习场 01<nav><a href="https://github.com/ritajie/PageHop/releases/latest">下载扩展</a><a href="https://github.com/ritajie/PageHop">GitHub</a><button id="restart" title="启动 / 重置 / 复活" aria-label="启动或复活小人" style="padding:4px 8px"><img alt="复活" src="PageHop/48.png" width="32" style="display:block"></button></nav></header>
-<h1>Page<span>Hop.</span></h1>
-<p>试试看，每跳一次，刚好升高两行。</p>
-<main><b>03　试试二段跳</b><b>02　站稳，向右跳</b><b data-pagehop-start>01　从这里起跳</b><aside>击碎这些字！</aside></main>
-<footer>← → 移动　↑ 或空格跳跃，空中再按一次可二段跳　↓ 穿过脚下平台　J 向前发射　P 查看平台　R 重置 / 复活　Esc 退出</footer>
-<script src="PageHop/game.js"></script><script src="PageHop/idle.js"></script><script src="PageHop/start.js"></script><script>document.getElementById('restart').onclick=()=>window.__pageHopStart()</script></html>
+<header><span data-en="PAGEHOP / Playground 01">PageHop · 路小跳　/　练习场 01</span><nav><a href="https://github.com/ritajie/PageHop/releases/latest" data-en="Get extension">下载扩展</a><a href="https://github.com/ritajie/PageHop">GitHub</a><button id="restart" title="启动 / 重置 / 复活" data-en-title="Start / Reset / Revive" aria-label="启动、重置或复活路小跳" data-en-aria-label="Start, reset or revive the character" style="padding:4px 8px"><img alt="" src="PageHop/48.png" width="32" style="display:block"></button></nav></header>
+<h1><span data-en="Page">路</span><span data-en="Hop.">小跳</span></h1>
+<p data-en="Give it a try. Each jump takes you up two lines.">试试看，每跳一次，刚好升高两行。</p>
+<main><b data-en="03　Double jump">03　试试二段跳</b><b data-en="02　Jump right">02　站稳，向右跳</b><b data-pagehop-start data-en="01　Start here">01　从这里起跳</b><aside data-en="Break this!">击碎这些字！</aside></main>
+<footer data-en="← → Move　↑ / Space Jump, press again to double jump　↓ Drop through　J Shoot　P Show platforms　R Reset / Revive　Esc Exit">← → 移动　↑ 或空格跳跃，空中再按一次可二段跳　↓ 穿过脚下平台　J 向前发射　P 查看平台　R 重置 / 复活　Esc 退出</footer>
+<script src="PageHop/game.js"></script>
+<script>
+if(window.__pageHopLanguage()==='en'){
+  document.documentElement.lang='en';
+  for(const el of document.querySelectorAll('[data-en]'))el.textContent=el.dataset.en;
+  for(const attr of ['title','aria-label']){
+    const key='data-en-'+attr;
+    for(const el of document.querySelectorAll('['+key+']'))el.setAttribute(attr,el.getAttribute(key));
+  }
+}
+</script>
+<script src="PageHop/idle.js"></script><script src="PageHop/start.js"></script><script>document.getElementById('restart').onclick=()=>window.__pageHopStart()</script></html>

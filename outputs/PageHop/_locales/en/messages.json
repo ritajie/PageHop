@@ -1,0 +1,32 @@
+{
+  "extensionName": {
+    "message": "PageHop"
+  },
+  "extensionDescription": {
+    "message": "Jump across web pages, collect coins and time your breaks. Start with a click or after 60 seconds of inactivity."
+  },
+  "actionTitle": {
+    "message": "PageHop · Start / Reset / Revive"
+  },
+  "restricted": {
+    "message": "PageHop can’t run on this page. Try a regular web page."
+  },
+  "optionsTitle": {
+    "message": "PageHop · Auto-start"
+  },
+  "autoStartLabel": {
+    "message": "Start automatically after 60 seconds of inactivity"
+  },
+  "autoStartHint": {
+    "message": "Only applies to the active tab in the foreground. You can always start the game from the toolbar."
+  },
+  "loadError": {
+    "message": "Couldn’t load settings. Reopen the options page."
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "saveError": {
+    "message": "Couldn’t save changes. Please try again."
+  }
+}
