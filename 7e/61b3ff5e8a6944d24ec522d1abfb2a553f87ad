@@ -19,12 +19,12 @@ outputs/PageHop/game.js
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"buckets\":[[1797699600,67655,7972,1998328,0]]}",
-        "tlab.token_usage.output_tokens": "7972",
         "tlab.token_usage.input_tokens": "67655",
-        "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage.cache_read_tokens": "1998328",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"141708c1f851bf9353b707705d3376b9e499f58ed1e787b807976afb5cf419a3\",\"start_ms\":1797700871472,\"end_ms\":1797700966777,\"method\":\"native_interval\"},{\"source_key\":\"92e4b692d8754a7d9040a36aec5f0127380bba32432abb14051c41c20d1476a1\",\"start_ms\":1797700999766,\"end_ms\":1797701217161,\"method\":\"native_interval\"},{\"source_key\":\"0785ad388d8cecca9247395cc468cd25170ffa9fa54dc6c48ed410192702822b\",\"start_ms\":1797701336161,\"end_ms\":1797701346158,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7dae1d178ed3ece9742222ba226b8146f752637abcaad24beb3880eb2a2dcbb6\",\"reason\":\"missing_boundary\",\"start_ms\":1797701590887}]}",
-        "tlab.session_started_at": "2026-12-19T17:21:11Z"
+        "tlab.session_started_at": "2026-12-19T17:21:11Z",
+        "tlab.token_usage.output_tokens": "7972",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"141708c1f851bf9353b707705d3376b9e499f58ed1e787b807976afb5cf419a3\",\"start_ms\":1797700871472,\"end_ms\":1797700966777,\"method\":\"native_interval\"},{\"source_key\":\"92e4b692d8754a7d9040a36aec5f0127380bba32432abb14051c41c20d1476a1\",\"start_ms\":1797700999766,\"end_ms\":1797701217161,\"method\":\"native_interval\"},{\"source_key\":\"0785ad388d8cecca9247395cc468cd25170ffa9fa54dc6c48ed410192702822b\",\"start_ms\":1797701336161,\"end_ms\":1797701346158,\"method\":\"native_interval\"},{\"source_key\":\"7dae1d178ed3ece9742222ba226b8146f752637abcaad24beb3880eb2a2dcbb6\",\"start_ms\":1797701590887,\"end_ms\":1797701663431,\"method\":\"native_interval\"}]}"
       }
     }
   },
