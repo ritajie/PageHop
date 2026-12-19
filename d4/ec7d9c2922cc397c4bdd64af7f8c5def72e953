@@ -125,13 +125,13 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.cache_read_tokens": "559981",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.session_started_at": "2026-12-19T15:05:47Z",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"a7a38e15afb9e30420f7c924104b73c374516a2645b560d9b644c5b070bc2281\",\"start_ms\":1797692747428,\"end_ms\":1797692791490,\"method\":\"native_interval\"},{\"source_key\":\"d9b2fb87e87c3e2e4bcdc7372943f625c321100925d9f1dd32583b353478cf30\",\"start_ms\":1797692840954,\"end_ms\":1797692919793,\"method\":\"native_interval\"},{\"source_key\":\"a4aa6bf71254f1f413833f9d85dba5dd8e45b7904e5d3c556d0eb4eec14bc889\",\"start_ms\":1797692933489,\"end_ms\":1797692939834,\"method\":\"native_interval\"},{\"source_key\":\"bf01d92253cdd83df90eaf9faef237b7e21ff357e4b882a49159d0c90152b276\",\"start_ms\":1797692987918,\"end_ms\":1797693047407,\"method\":\"native_interval\"}]}",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797692400,38518,4902,559981,0]]}",
+        "tlab.token_usage.cache_read_tokens": "559981",
+        "tlab.session_started_at": "2026-12-19T15:05:47Z",
+        "tlab.token_usage.input_tokens": "38518",
         "tlab.token_usage.output_tokens": "4902",
-        "tlab.token_usage.input_tokens": "38518"
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"a7a38e15afb9e30420f7c924104b73c374516a2645b560d9b644c5b070bc2281\",\"start_ms\":1797692747428,\"end_ms\":1797692791490,\"method\":\"native_interval\"},{\"source_key\":\"d9b2fb87e87c3e2e4bcdc7372943f625c321100925d9f1dd32583b353478cf30\",\"start_ms\":1797692840954,\"end_ms\":1797692919793,\"method\":\"native_interval\"},{\"source_key\":\"a4aa6bf71254f1f413833f9d85dba5dd8e45b7904e5d3c556d0eb4eec14bc889\",\"start_ms\":1797692933489,\"end_ms\":1797692939834,\"method\":\"native_interval\"},{\"source_key\":\"bf01d92253cdd83df90eaf9faef237b7e21ff357e4b882a49159d0c90152b276\",\"start_ms\":1797692987918,\"end_ms\":1797693047407,\"method\":\"native_interval\"}]}"
       }
     },
     "s_211f5faca509a8": {
@@ -142,13 +142,13 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.input_tokens": "157043",
-        "tlab.token_usage.cache_read_tokens": "8556840",
         "tlab.token_usage.output_tokens": "32515",
-        "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797706800,157043,32515,8556840,0]]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.session_started_at": "2026-12-19T19:07:24Z",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"7326dea8d60364bee9431ed5bbfa1e03f80a2028d39fc66f49f8020b2ea4f340\",\"start_ms\":1797707244010,\"end_ms\":1797707792049,\"method\":\"native_interval\"},{\"source_key\":\"a65bb3b6935b0ebf345fbffe8a28dbe07b7cda52e7b5732429d2b0068977ef84\",\"start_ms\":1797708016895,\"end_ms\":1797708283151,\"method\":\"native_interval\"},{\"source_key\":\"de78b073060f8310c12158d9ec9e3ab0249db76241cf5fedb48f05ecf26d8c29\",\"start_ms\":1797708408896,\"end_ms\":1797708886841,\"method\":\"native_interval\"}]}"
+        "tlab.token_usage.input_tokens": "157043",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"7326dea8d60364bee9431ed5bbfa1e03f80a2028d39fc66f49f8020b2ea4f340\",\"start_ms\":1797707244010,\"end_ms\":1797707792049,\"method\":\"native_interval\"},{\"source_key\":\"a65bb3b6935b0ebf345fbffe8a28dbe07b7cda52e7b5732429d2b0068977ef84\",\"start_ms\":1797708016895,\"end_ms\":1797708283151,\"method\":\"native_interval\"},{\"source_key\":\"de78b073060f8310c12158d9ec9e3ab0249db76241cf5fedb48f05ecf26d8c29\",\"start_ms\":1797708408896,\"end_ms\":1797708886841,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.cache_read_tokens": "8556840"
       }
     },
     "s_69e08eff308ab2": {
@@ -159,12 +159,12 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797584400,30624,5663,343489,0]]}",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"runtime\":[{\"source_key\":\"62bc41264ff660f19739c5966dea7cfc7e1cba7f6510a28227bb07bdbe51f112\",\"start_ms\":1797586097074,\"end_ms\":1797586264404,\"method\":\"native_interval\"},{\"source_key\":\"c11bd80359a1ba718ed341d6d5effbdb1199dab854bf966ed28e3b483b2249b7\",\"start_ms\":1797586264419,\"end_ms\":1797586306414,\"method\":\"native_interval\"}]}",
         "tlab.token_usage.output_tokens": "5663",
-        "tlab.token_usage.cache_read_tokens": "343489",
         "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.session_started_at": "2026-12-18T09:28:17Z",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797584400,30624,5663,343489,0]]}",
+        "tlab.token_usage.cache_read_tokens": "343489",
         "tlab.token_usage.input_tokens": "30624"
       }
     },
@@ -176,12 +176,12 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.cache_read_tokens": "352596",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797688800,47794,2423,352596,0]]}",
-        "tlab.token_usage.output_tokens": "2423",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"40de4100d57bb5804860406a4a2d0b289030c5c3b2ce845f16af6c465ff56032\",\"start_ms\":1797692230898,\"end_ms\":1797692345037,\"method\":\"native_interval\"}]}",
         "tlab.session_started_at": "2026-12-19T14:57:10Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797688800,47794,2423,352596,0]]}",
+        "tlab.token_usage.output_tokens": "2423",
+        "tlab.token_usage.cache_read_tokens": "352596",
         "tlab.token_usage.input_tokens": "47794"
       }
     },
@@ -193,10 +193,10 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-19T19:35:31Z",
-        "tlab.token_usage.cache_read_tokens": "3314079",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"823a932fe340dc66cd414d0eced8ad0d878a8fe6766429e783317778baa63585\",\"start_ms\":1797708931404,\"end_ms\":1797709316765,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"4dda59a3ef3294c1a1fdbcfa68fa3a9a58558d485de7c72b330c4c67506c1446\",\"reason\":\"missing_boundary\",\"start_ms\":1797709422237}]}",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"buckets\":[[1797706800,110677,9163,3314079,0]]}",
+        "tlab.token_usage.cache_read_tokens": "3314079",
+        "tlab.session_started_at": "2026-12-19T19:35:31Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"runtime\":[{\"source_key\":\"823a932fe340dc66cd414d0eced8ad0d878a8fe6766429e783317778baa63585\",\"start_ms\":1797708931404,\"end_ms\":1797709316765,\"method\":\"native_interval\"},{\"source_key\":\"4dda59a3ef3294c1a1fdbcfa68fa3a9a58558d485de7c72b330c4c67506c1446\",\"start_ms\":1797709422237,\"end_ms\":1797709552441,\"method\":\"native_interval\"}]}",
         "tlab.token_usage.input_tokens": "110677",
         "tlab.token_usage.output_tokens": "9163",
         "tlab.token_usage.cache_creation_tokens": "0"
@@ -211,12 +211,12 @@ outputs/store/360.txt
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
         "tlab.session_started_at": "2026-12-18T09:50:06Z",
-        "tlab.token_usage.cache_read_tokens": "5510613",
         "tlab.token_usage.output_tokens": "17785",
-        "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.input_tokens": "105971",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":7,\"state\":\"available\",\"runtime\":[{\"source_key\":\"a8cc025291d08739df18b62f260c805e0189d318cd23432556e81ea18f6b6378\",\"start_ms\":1797587406305,\"end_ms\":1797587942497,\"method\":\"native_interval\"},{\"source_key\":\"d70eb27cb069f88d1bab41d64f9af8d58377eac4000f0e372ae77948f9457e85\",\"start_ms\":1797588139029,\"end_ms\":1797588160983,\"method\":\"native_interval\"},{\"source_key\":\"a9adf1f8f38327aba9db1f9be1c6665d567ae03c302f94956fdda5a90ed8585f\",\"start_ms\":1797588314366,\"end_ms\":1797588315418,\"method\":\"native_interval\"},{\"source_key\":\"678a4f5d05a23624ca3f03c1763e59ac01ea8410d2ff9ead6911cd1b700ec916\",\"start_ms\":1797588373313,\"end_ms\":1797588405494,\"method\":\"native_interval\"},{\"source_key\":\"e935624daa3645329837382f184f6f7410d0c0dd4490096a913d03bd539ce60e\",\"start_ms\":1797588969732,\"end_ms\":1797589056611,\"method\":\"native_interval\"},{\"source_key\":\"81399b62234c47cbf1e5f0ae8a0b9bb15cd0b29c12b880ece4c87db6cdeefe2a\",\"start_ms\":1797589190280,\"end_ms\":1797589220386,\"method\":\"native_interval\"},{\"source_key\":\"735ea53480f65035825d1e4f50ca1c18167b7ad7f9a13db05a0e076167d9ed2f\",\"start_ms\":1797589388147,\"end_ms\":1797589448765,\"method\":\"native_interval\"}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797584400,85675,14321,2829370,0],[1797588000,20296,3464,2681243,0]]}"
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797584400,85675,14321,2829370,0],[1797588000,20296,3464,2681243,0]]}",
+        "tlab.token_usage.cache_read_tokens": "5510613",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.input_tokens": "105971"
       }
     },
     "s_9371eaa0fb2581": {
@@ -227,13 +227,13 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "354252",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"facdd14186676133faca17695418013812ea347b008a9638e7e10d5eecf55201\",\"start_ms\":1797613823391,\"end_ms\":1797613963649,\"method\":\"native_interval\"}]}",
         "tlab.session_started_at": "2026-12-18T17:10:23Z",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797613200,38433,4256,354252,0]]}",
-        "tlab.token_usage.cache_read_tokens": "354252",
         "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage.output_tokens": "4256",
-        "tlab.token_usage.input_tokens": "38433"
+        "tlab.token_usage.input_tokens": "38433",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797613200,38433,4256,354252,0]]}"
       }
     },
     "s_a1b283bd30e63d": {
@@ -244,13 +244,13 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
+        "tlab.token_usage.input_tokens": "650262",
         "tlab.token_usage.output_tokens": "120877",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":161,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,212024,33732,15927437,0]]}",
-        "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage.cache_read_tokens": "44894996",
-        "tlab.token_usage.input_tokens": "650262",
-        "tlab.session_started_at": "2026-12-19T15:10:30Z",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":12,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"248f3599b4835601a5f4853e9e1121cc495b79f369cf772a34e91cfd3816876d\",\"start_ms\":1797699973253,\"end_ms\":1797700100242,\"method\":\"native_interval\"},{\"source_key\":\"2f2c04894223b211409a5ffd43825b307a5078ebcfa7c435bbdbab50acf52e51\",\"start_ms\":1797700395851,\"end_ms\":1797700536385,\"method\":\"native_interval\"},{\"source_key\":\"dbdefcc7b567f91b3744dd8af0b3f577a146573627a497d5d8582d89465154fc\",\"start_ms\":1797702636469,\"end_ms\":1797702868922,\"method\":\"native_interval\"},{\"source_key\":\"30b78533210db5dd2cad1d61615286c6c9d15fd4910716f75abe4df01b9377ae\",\"start_ms\":1797703790213,\"end_ms\":1797704085505,\"method\":\"native_interval\"},{\"source_key\":\"79fe5ccca0eb05e4457e0ac4b996daf983dd4f186d3d9c805f4cbca8a0d9af2a\",\"start_ms\":1797704841020,\"end_ms\":1797704931068,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}"
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":12,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"248f3599b4835601a5f4853e9e1121cc495b79f369cf772a34e91cfd3816876d\",\"start_ms\":1797699973253,\"end_ms\":1797700100242,\"method\":\"native_interval\"},{\"source_key\":\"2f2c04894223b211409a5ffd43825b307a5078ebcfa7c435bbdbab50acf52e51\",\"start_ms\":1797700395851,\"end_ms\":1797700536385,\"method\":\"native_interval\"},{\"source_key\":\"dbdefcc7b567f91b3744dd8af0b3f577a146573627a497d5d8582d89465154fc\",\"start_ms\":1797702636469,\"end_ms\":1797702868922,\"method\":\"native_interval\"},{\"source_key\":\"30b78533210db5dd2cad1d61615286c6c9d15fd4910716f75abe4df01b9377ae\",\"start_ms\":1797703790213,\"end_ms\":1797704085505,\"method\":\"native_interval\"},{\"source_key\":\"79fe5ccca0eb05e4457e0ac4b996daf983dd4f186d3d9c805f4cbca8a0d9af2a\",\"start_ms\":1797704841020,\"end_ms\":1797704931068,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.session_started_at": "2026-12-19T15:10:30Z"
       }
     },
     "s_adeaa4ab50fd53": {
@@ -261,8 +261,8 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:inherited_boundary_missing\",\"reason\":\"inherited_boundary_missing\"}]}",
-        "tlab.session_started_at": "2026-12-19T19:30:18Z"
+        "tlab.session_started_at": "2026-12-19T19:30:18Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:inherited_boundary_missing\",\"reason\":\"inherited_boundary_missing\"}]}"
       }
     },
     "s_db0f7f2e94d422": {
@@ -274,12 +274,12 @@ outputs/store/360.txt
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
         "tlab.token_usage.input_tokens": "94509",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"2f53c2920bb2516fdb60fc928831172c6a3c1663267b6e1c5ebd2d938c20209f\",\"start_ms\":1797657090313,\"end_ms\":1797657121754,\"method\":\"native_interval\"},{\"source_key\":\"bf5d5a7f9c97d72b0adbd0540b3c9015d48f6f0b716e726605e07739b82a8625\",\"start_ms\":1797657819480,\"end_ms\":1797657862381,\"method\":\"native_interval\"},{\"source_key\":\"0679a33a3b77732d2379b6d386349789447e0659d7bf83de24bd2c9c050bf629\",\"start_ms\":1797657958970,\"end_ms\":1797658935667,\"method\":\"native_interval\"},{\"source_key\":\"5b766d12396043636cc9750ccf5c3a73c700330922112cae8c56a279a17f27f9\",\"start_ms\":1797659523554,\"end_ms\":1797659692518,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797656400,94509,31332,3653484,0]]}",
         "tlab.token_usage.cache_read_tokens": "3653484",
-        "tlab.session_started_at": "2026-12-19T05:11:30Z",
         "tlab.token_usage.output_tokens": "31332",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797656400,94509,31332,3653484,0]]}"
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"2f53c2920bb2516fdb60fc928831172c6a3c1663267b6e1c5ebd2d938c20209f\",\"start_ms\":1797657090313,\"end_ms\":1797657121754,\"method\":\"native_interval\"},{\"source_key\":\"bf5d5a7f9c97d72b0adbd0540b3c9015d48f6f0b716e726605e07739b82a8625\",\"start_ms\":1797657819480,\"end_ms\":1797657862381,\"method\":\"native_interval\"},{\"source_key\":\"0679a33a3b77732d2379b6d386349789447e0659d7bf83de24bd2c9c050bf629\",\"start_ms\":1797657958970,\"end_ms\":1797658935667,\"method\":\"native_interval\"},{\"source_key\":\"5b766d12396043636cc9750ccf5c3a73c700330922112cae8c56a279a17f27f9\",\"start_ms\":1797659523554,\"end_ms\":1797659692518,\"method\":\"native_interval\"}]}",
+        "tlab.session_started_at": "2026-12-19T05:11:30Z"
       }
     }
   },
