@@ -166,37 +166,37 @@ function testGame(lang, firstInput) {
   assert.equal(duration.textContent,'01:00:01');
   handle.onpointerdown(pointer(100));
   // Drag completely through the bug in one event. First contact sets the direction.
-  bug={x:180,y:84,kind:'worm',facing:-1};
+  bugs[0]={x:180,y:84,kind:'worm',facing:-1};
   handle.onpointermove(pointer(280));
-  assert.equal(bug,null);
-  assert.equal(fallen.kind,'worm');
-  assert.equal(fallen.y,84);
-  assert.ok(fallen.vx>0);
+  assert.equal(bugs.length,0);
+  assert.equal(knockouts[0].kind,'worm');
+  assert.equal(knockouts[0].y,84);
+  assert.ok(knockouts[0].vx>0);
   assert.equal(window.__pageHop_v1.score,1);
   assert.equal(quip.time,lang==='en'?'Break time · 3601s':'划水 3601 秒');
   handle.onpointerup(pointer(100));
   assert.equal(card.hidden,true);
   reset();
-  assert.equal(fallen,null);
+  assert.equal(knockouts.length,0);
   assert.equal(score,0);
   x=100;y=100;
-  bug={x:300,y:84,kind:'fly',facing:1};
-  touchBug(x,y);
-  assert.ok(bug);
+  bugs[0]={x:300,y:84,kind:'fly',facing:1};
+  touchBug(bugs[0],x,y);
+  assert.ok(bugs[0]);
   fire();
   for(let i=0;i<40;i++)effects(1/120);
   assert.equal(shots.length,0);
-  assert.equal(bug,null);
-  assert.equal(fallen.kind,'fly');
-  assert.ok(fallen.vx>0);
+  assert.equal(bugs.length,0);
+  assert.equal(knockouts[0].kind,'fly');
+  assert.ok(knockouts[0].vx>0);
   assert.equal(score,1);
 
   // The blast must actually carry the robot away even with Right held down.
   reset();
   ground={a:0,b:800,h:260};platforms=[ground];
   x=220;y=260;
-  bug={x:380,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
-  wander();keys.add('ArrowRight');
+  bugs[0]={x:380,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  wander(bugs[0]);keys.add('ArrowRight');
   function simulate(){
     const oldX=x,oldY=y;
     step(1/120);advanceBug(oldX,oldY,1/120);
@@ -207,28 +207,28 @@ function testGame(lang, firstInput) {
   for(let i=0;i<24;i++)simulate();
   assert.ok(x<launchX-65 && y<240 && score===0);
   reset();
-  assert.equal(knockback,0);assert.equal(gas,null);assert.equal(bug,null);
+  assert.equal(knockback,0);assert.equal(gas,null);assert.equal(bugs.length,0);
 
   // A single pointer move can cross the whole warning zone between frames.
   ground={a:0,b:800,h:260};platforms=[ground];
   x=560;y=260;
-  bug={x:380,y:y-foot,kind:'bombardier',facing:1,ledge:ground};
-  wander();
+  bugs[0]={x:380,y:y-foot,kind:'bombardier',facing:1,ledge:ground};
+  wander(bugs[0]);
   handle.onpointerdown(pointer(x,y-16));
   handle.onpointermove(pointer(180,y-16));
   handle.onpointerup(pointer(180,y-16));
-  for(let i=0;i<48 && bug && !knockback;i++)simulate();
-  assert.ok(bug && !score && x>bug.x && vx>0 && vy<0 && !drag,'fast frontal drag');
+  for(let i=0;i<48 && bugs[0] && !knockback;i++)simulate();
+  assert.ok(bugs[0] && !score && x>bugs[0].x && vx>0 && vy<0 && !drag,'fast frontal drag');
   reset();
 
   // A wall can block horizontal knockback. The robot must still rise clear.
   ground={a:0,b:800,h:260};platforms=[ground];
   x=15;y=260;vx=255;
-  bug={x:34,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
-  wander();keys.add('ArrowRight');simulate();
+  bugs[0]={x:34,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  wander(bugs[0]);keys.add('ArrowRight');simulate();
   const firstBurst=gas;
   for(let i=0;i<15;i++)simulate();
-  assert.ok(firstBurst && gas===firstBurst && y<245 && bug && !score);
+  assert.ok(firstBurst && gas===firstBurst && y<245 && bugs[0] && !score);
   reset();
 
   const html=document.documentElement;
@@ -239,91 +239,118 @@ function testGame(lang, firstInput) {
   // A feeding beetle turns back to its food after each burst. Holding Right
   // must not sneak through, even starting one step away at full speed.
   ground=platforms[0];x=588;y=ground.h;vx=255;
-  const defender=bug={x:612,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
-  startMeal(foodAt(food[0],bug.x-11));keys.add('ArrowRight');
+  const defender=bugs[0]={x:612,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  startMeal(bugs[0],foodAt(food[0],bugs[0].x-11));keys.add('ArrowRight');
   let repels=0;
-  for(let i=0;i<480 && bug;i++){
+  for(let i=0;i<480 && bugs[0];i++){
     const incoming=vx>0;
     simulate();
     if(incoming && vx<0)repels++;
   }
-  assert.ok(bug===defender && score===0 && repels>=3,'consecutive frontal rushes');
+  assert.ok(bugs[0]===defender && score===0 && repels>=3,'consecutive frontal rushes');
   reset();
+
+  // Removing a sibling must not interrupt a drag or redirect it to another bug.
+  const mother=bugs[0]={kind:'aphid',x:420,y:ledges[0].h-foot,facing:1,ledge:ledges[0],birthAt:age};
+  breed(mother);
+  const nymph=bugs[1];
+  draw();
+  assert.notEqual(nymph.handle,mother.handle);
+  nymph.handle.onpointerdown(pointer(nymph.x,nymph.y));
+  nymph.handle.onpointermove(pointer(390,nymph.y));
+  shots.push({x:365,y:mother.y,dx:680});
+  effects(.1);
+  assert.equal(bugs.length,1);
+  assert.equal(bugs[0],nymph);
+  assert.equal(heldBug,nymph);
+  assert.equal(knockouts.length,1);
+  nymph.handle.onpointerup(pointer(410,nymph.y));
+  assert.ok(!heldBug && nymph.ledge && nymph.x===410);
+  // A shot during a press must release capture before the handle is removed.
+  nymph.handle.onpointerdown(pointer(nymph.x,nymph.y));
+  shots.push({x:400,y:nymph.y,dx:680});
+  effects(.02);
+  assert.ok(!press && !nymph.handle.hasPointerCapture(1));
+  assert.equal(knockouts.length,2);
+  assert.equal(knockouts[1].young,true);
+  reset();
+  assert.equal(bugs.length+knockouts.length+score,0);
 
   // Drowning pauses the clock but the same bug keeps eating on the page.
   const row=ledges[0];
-  const crawler=bug={kind:'ant',x:628,y:row.h-foot,facing:1,ledge:row,scrollX:0,scrollY:0};
+  const crawler=bugs[0]={kind:'ant',x:628,y:row.h-foot,facing:1,ledge:row,scrollX:0,scrollY:0};
   const previous=foodAt(food[0],328);
-  startMeal(previous);previous.arrival-=biteTime+1;bite(previous);scan();
-  const meal=foodAt(food[0],bug.x+11);
-  startMeal(meal);
+  startMeal(bugs[0],previous);previous.arrival-=biteTime+1;bite(bugs[0],previous);scan();
+  const meal=foodAt(food[0],bugs[0].x+11);
+  startMeal(bugs[0],meal);
   score=3;x=100;y=H-1;vy=200;ground=null;
   runFrames(1);
-  assert.ok(dead && handle.hidden && !bugHandle.hidden);
+  assert.ok(dead && handle.hidden && !bugs[0].handle.hidden);
   const paused=activeMs();
   dirty=true;
   runFrames(44);
   assert.equal(activeMs(),paused);
-  assert.equal(bug.target,meal);
+  assert.equal(bugs[0].target,meal);
   assert.ok(meal.stage>=2 && holes.has(meal.range));
 
   // A tiny movement opens the shared card beside the bug, even after drowning.
   card.offsetWidth=164;card.offsetHeight=120;
-  bugHandle.onpointerdown(pointer(bug.x,bug.y));
-  bugHandle.onpointerup(pointer(bug.x+4,bug.y));
+  bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
+  bugs[0].handle.onpointerup(pointer(bugs[0].x+4,bugs[0].y));
   assert.equal(card.hidden,false);
   assert.equal(duration.dateTime,'PT'+Math.floor(paused/1000)+'S');
-  assert.ok(parseFloat(card.style.left)>400 && Math.abs(parseFloat(card.style.top)+60-bug.y)<5);
+  assert.ok(parseFloat(card.style.left)>400 && Math.abs(parseFloat(card.style.top)+60-bugs[0].y)<5);
   closeButton.onclick();
   assert.ok(card.hidden && activeMs()===paused);
   assert.equal(window.__pageHop_v1.state,'dead');
-  bugHandle.onpointerdown(pointer(bug.x,bug.y));
-  bugHandle.onpointerup(pointer(bug.x,bug.y));
+  bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
+  bugs[0].handle.onpointerup(pointer(bugs[0].x,bugs[0].y));
   assert.equal(card.hidden,false);
-  assert.equal(bug.target,meal);
+  assert.equal(bugs[0].target,meal);
   document.activeElement=search;
   toolbarClick();
   assert.ok(!dead && card.hidden && document.activeElement===canvas);
-  assert.equal(bug,crawler);assert.equal(bug.target,meal);
+  assert.equal(bugs[0],crawler);assert.equal(bugs[0].target,meal);
   assert.ok(holes.has(previous.range) && holes.has(meal.range) && score===3 && eaten===1);
   runFrames(2);
   assert.ok(!handle.hidden && activeMs()===paused+100);
 
   // Only crossing the threshold releases the partial bite. Transport is safe
   // even across the robot, and putting the bug down must not open the card.
-  bugHandle.onpointerdown(pointer(bug.x,bug.y));
-  bugHandle.onpointermove(pointer(bug.x-5,bug.y));
-  assert.ok(bug.held && !bug.target && !holes.has(meal.range));
-  bugHandle.onpointermove(pointer(x,y-16));
+  bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
+  bugs[0].handle.onpointermove(pointer(bugs[0].x-5,bugs[0].y));
+  assert.ok(bugs[0].held && !bugs[0].target && !holes.has(meal.range));
+  bugs[0].handle.onpointermove(pointer(x,y-16));
   dirty=true;
   runFrames(1);
-  assert.equal(bug,crawler);assert.equal(score,3);
-  bugHandle.onpointerup(pointer(370,row.h-foot));
-  assert.ok(!bug.held && !bug.falling && card.hidden && !bugHandle.hasPointerCapture(1));
-  assert.equal(bug.x,370);assert.equal(bug.y,bug.ledge.h-foot);
-  bugHandle.onpointerdown(pointer(bug.x,bug.y));
-  bugHandle.onpointermove(pointer(200,150));
-  bugHandle.onpointercancel(pointer(200,150));
-  assert.ok(!bug.held && bug.falling && !bugHandle.hasPointerCapture(1) && card.hidden);
+  assert.equal(bugs[0],crawler);assert.equal(score,3);
+  bugs[0].handle.onpointerup(pointer(370,row.h-foot));
+  assert.ok(!bugs[0].held && !bugs[0].falling && card.hidden && !bugs[0].handle.hasPointerCapture(1));
+  assert.equal(bugs[0].x,370);assert.equal(bugs[0].y,bugs[0].ledge.h-foot);
+  bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
+  bugs[0].handle.onpointermove(pointer(200,150));
+  bugs[0].handle.onpointercancel(pointer(200,150));
+  assert.ok(!bugs[0].held && bugs[0].falling && !bugs[0].handle.hasPointerCapture(1) && card.hidden);
 
   // A fly can still be moved after drowning and must abandon its old curve.
-  bug={kind:'fly',x:200,y:150,facing:1};
-  setFlight(260,200,null);
-  const oldFlight=bug.flight;
+  bugs[0]={kind:'fly',x:200,y:150,facing:1};
+  setFlight(bugs[0],260,200,null);
+  draw();
+  const oldFlight=bugs[0].flight;
   drown();
-  bugHandle.onpointerdown(pointer(200,150));
-  bugHandle.onpointermove(pointer(430,130));
-  bugHandle.onpointerup(pointer(430,130));
-  assert.ok(!bug.held && !bug.falling && card.hidden && bug.flight!==oldFlight);
-  assert.equal(bug.x,430);
+  bugs[0].handle.onpointerdown(pointer(200,150));
+  bugs[0].handle.onpointermove(pointer(430,130));
+  bugs[0].handle.onpointerup(pointer(430,130));
+  assert.ok(!bugs[0].held && !bugs[0].falling && card.hidden && bugs[0].flight!==oldFlight);
+  assert.equal(bugs[0].x,430);
   // If the only line is occupied, revive beside the bug, without a free kill.
   const only=platforms[0];
-  bug.x=(only.a+only.b)/2;bug.y=only.h-foot;
+  bugs[0].x=(only.a+only.b)/2;bugs[0].y=only.h-foot;
   toolbarClick();
   assert.equal(ground,only);
-  assert.ok(Math.abs(x-bug.x)>45);
+  assert.ok(Math.abs(x-bugs[0].x)>45);
   runFrames(1);
-  assert.equal(score,3);assert.equal(bug.kind,'fly');
+  assert.equal(score,3);assert.equal(bugs[0].kind,'fly');
   html.firstChild=null;
   reset();
 
