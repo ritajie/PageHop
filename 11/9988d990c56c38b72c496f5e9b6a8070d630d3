@@ -28,12 +28,12 @@ tests/game.cjs
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "31269405",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":81,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,101106,12292,2194896,0]]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":82,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,102422,12359,2301846,0]]}",
         "tlab.session_started_at": "2026-12-19T15:10:30Z",
-        "tlab.token_usage.input_tokens": "539344",
-        "tlab.token_usage.cache_read_tokens": "31162455",
-        "tlab.token_usage.output_tokens": "99437",
+        "tlab.token_usage.output_tokens": "99504",
+        "tlab.token_usage.input_tokens": "540660",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":9,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"248f3599b4835601a5f4853e9e1121cc495b79f369cf772a34e91cfd3816876d\",\"start_ms\":1797699973253,\"end_ms\":1797700100242,\"method\":\"native_interval\"},{\"source_key\":\"2f2c04894223b211409a5ffd43825b307a5078ebcfa7c435bbdbab50acf52e51\",\"start_ms\":1797700395851,\"end_ms\":1797700536385,\"method\":\"native_interval\"},{\"source_key\":\"dbdefcc7b567f91b3744dd8af0b3f577a146573627a497d5d8582d89465154fc\",\"start_ms\":1797702636469,\"end_ms\":1797702868922,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"30b78533210db5dd2cad1d61615286c6c9d15fd4910716f75abe4df01b9377ae\",\"reason\":\"missing_boundary\",\"start_ms\":1797703790213},{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}"
       }
     }
