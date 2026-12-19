@@ -8,7 +8,7 @@ window.__pageHopLanguage=()=>{
 };
 window.__pageHopStart = ({idle=false}={}) => {
   const slot = '__pageHop_v1';
-  if (window[slot]) return window[slot].reset();
+  if (window[slot]) return window[slot].restart();
 
   const host = document.createElement('div');
   host.style.cssText = 'all:initial!important;display:block!important;position:fixed!important;inset:0!important;pointer-events:none!important;z-index:2147483647!important;overflow:hidden!important';
@@ -214,7 +214,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       const s=shots[i];
       const from=s.x;
       s.x+=s.dx*dt;
-      if(bug && Math.abs(s.y-bug.y)<=12 && bug.x>=Math.min(from,s.x)-14 && bug.x<=Math.max(from,s.x)+14){
+      if(bug && !bug.held && Math.abs(s.y-bug.y)<=12 && bug.x>=Math.min(from,s.x)-14 && bug.x<=Math.max(from,s.x)+14){
         hitBug(null,Math.sign(s.dx));
         shots.splice(i,1);
         continue;
@@ -475,13 +475,29 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(!next)return null;
     return overlaps(next) ? next : from;
   }
-  function spawn(){
+  function spawn(avoid=null){
     const score=p=>Math.abs(p.h-H*.56)+Math.abs((p.a+p.b)/2-W*.42)*.35+Math.max(0,22-(p.b-p.a));
-    const candidates=platforms.filter(p=>p.h>=33 && p.b>15 && p.a<=W-15);
+    // If a bug occupies the middle, try the far end of the same line.
+    function startX(p){
+      const mid=Math.max(15,Math.min(W-15,(p.a+p.b)/2));
+      if(!avoid)return mid;
+      const safe=cx=>Math.hypot(cx-avoid.x,p.h-16-avoid.y)>45 &&
+        !(avoid.kind==='bombardier' && Math.abs(p.h-avoid.y-foot)<18 &&
+          (cx-avoid.x)*avoid.facing>0 && Math.abs(cx-avoid.x)<=sight);
+      if(safe(mid))return mid;
+      const left=Math.max(15,p.a+8),right=Math.min(W-15,p.b-8);
+      if(left>right)return null;
+      const far=mid>avoid.x?right:left;
+      if(safe(far))return far;
+      const other=far===right?left:right;
+      return safe(other)?other:null;
+    }
+    const candidates=platforms.filter(p=>p.h>=33 && p.b>15 && p.a<=W-15 && startX(p)!==null);
     const marked=candidates.filter(p=>p.node?.parentElement?.hasAttribute("data-pagehop-start"));
     ground=marked.sort((a,b)=>(b.b-b.a)-(a.b-a.a))[0] || candidates.sort((a,b)=>score(a)-score(b))[0] || null;
-    x=ground?Math.max(15,Math.min(W-15,(ground.a+ground.b)/2)):W/2;
+    x=ground?startX(ground):W/2;
     y=ground?ground.h:Math.max(33,H*.25);
+    if(!ground && avoid && Math.abs(x-avoid.x)<45)x=avoid.x<W/2?W*.75:W*.25;
     airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
   const english=window.__pageHopLanguage()==='en';
@@ -692,7 +708,7 @@ window.__pageHopStart = ({idle=false}={}) => {
         if(action==='down'&&ground){jumpHeight=2*paragraphHeight();ground=null;grace=0;drop=.07;vy=105}
         if(action==='platform'){show=!show}
         if(action==='shoot')fire();
-        if(action==='reset')reset();
+        if(action==='reset')restart();
       }
     }
     e.preventDefault();e.stopImmediatePropagation();
@@ -741,9 +757,13 @@ window.__pageHopStart = ({idle=false}={}) => {
   const drops=[];
   function drown(){
     elapsed=activeMs();quip=null;
-    releaseBite();bug=fallen=impact=gas=null;
+    impact=null;
+    if(bug?.alert){
+      if(bug.target)bug.facing=bug.alert.side;
+      bug.alert=null;
+    }
     dead=true;waterTime=0;ground=null;
-    keys.clear();shots.length=bits.length=0;
+    keys.clear();shots.length=0;
     for(let i=0;i<66;i++){
       const side=i%2?1:-1;
       const speed=Math.random();
@@ -781,9 +801,15 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     ctx.globalAlpha=1;
   }
-  const handle=document.createElement('div');
-  handle.style.cssText='position:absolute;top:0;left:0;width:40px;height:36px;pointer-events:auto;touch-action:none;user-select:none;cursor:grab';
-  root.append(handle);
+  function makeHandle(width,height){
+    const el=document.createElement('div');
+    el.style.cssText='position:absolute;top:0;left:0;pointer-events:auto;touch-action:none;user-select:none;cursor:grab';
+    el.style.width=width+'px';el.style.height=height+'px';
+    el.hidden=true;
+    root.append(el);
+    return el;
+  }
+  const handle=makeHandle(40,36),bugHandle=makeHandle(36,26);
   const repo=document.createElement('a');
   repo.id='repo';
   repo.href='https://github.com/ritajie/PageHop';
@@ -800,6 +826,17 @@ window.__pageHopStart = ({idle=false}={}) => {
   path.setAttribute('d','M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12');
   mark.append(path);
   repo.append(mark);
+  const closeButton=document.createElement('button');
+  closeButton.id='dismiss';
+  closeButton.type='button';
+  closeButton.setAttribute('aria-label',english?'Dismiss card':'收起卡片');
+  const cross=document.createElementNS(svgNS,'svg');
+  cross.setAttribute('viewBox','0 0 18 18');
+  cross.setAttribute('aria-hidden','true');
+  const strokes=document.createElementNS(svgNS,'path');
+  strokes.setAttribute('d','M4 4L14 14M14 4L4 14');
+  cross.append(strokes);
+  closeButton.append(cross);
   const card=document.createElement('section');
   card.id='hop';
   card.hidden=true;
@@ -807,9 +844,13 @@ window.__pageHopStart = ({idle=false}={}) => {
   card.setAttribute('aria-label',english?'PageHop game info':'路小跳游戏信息');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
-    #repo{position:absolute;top:9px;right:8px;padding:7px;color:#7b8085;border-radius:50%}
-    #repo svg{display:block;width:13px;height:13px;fill:currentColor}
-    #repo:hover,#repo:focus-visible{color:#172438}
+    #repo,#dismiss{position:absolute;top:8px;display:grid;place-items:center;width:30px;height:30px;
+      padding:0;border:0;border-radius:50%;background:transparent;color:#616c77;cursor:pointer}
+    #repo{left:7px}
+    #repo svg{width:14px;height:14px;fill:currentColor}
+    #dismiss{right:7px}
+    #dismiss svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+    :is(#repo,#dismiss):is(:hover,:focus-visible){color:#172438;background:#17243810}
     #hop{position:absolute;box-sizing:border-box;width:164px;padding:14px;
       max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
       background:#fff9ea;color:#172438;pointer-events:auto;border-radius:14px;
@@ -817,23 +858,31 @@ window.__pageHopStart = ({idle=false}={}) => {
       text-align:center;font:500 12px/1.5 system-ui,sans-serif}
     #hop time{display:block;font:700 25px/1.3 system-ui,sans-serif;
       font-variant-numeric:tabular-nums;margin:1px 0 12px}
-    #hop button{width:100%;padding:8px;background:#172438;color:white;border:0;
+    #stop{width:100%;padding:8px;background:#172438;color:white;border:0;
       border-radius:9px;font:600 14px system-ui;cursor:pointer}
-    #hop button:hover{background:#29405e}
+    #stop:hover{background:#29405e}
   `);
   root.adoptedStyleSheets=[cardSheet];
   root.append(card);
   const duration=document.createElement('time');
   const stopButton=document.createElement('button');
+  stopButton.id='stop';
   stopButton.type='button';
   stopButton.textContent=english?'Stop game':'停止游戏';
   stopButton.onclick=stop;
-  card.append(english?'Break time':'划水时间',repo,duration,stopButton);
+  closeButton.onclick=()=>{
+    card.hidden=true;
+    canvas.focus({preventScroll:true});
+  };
+  card.append(english?'Break time':'划水时间',repo,closeButton,duration,stopButton);
+  let cardAnchor=handle;
   function positionCard(){
+    const insect=cardAnchor===bugHandle && bug;
+    const cx=insect?bug.x:x,cy=insect?bug.y:y-16;
     const w=card.offsetWidth,h=card.offsetHeight;
-    const side=x+30+w<=W-8?x+30:x-30-w>=8?x-30-w:null;
-    const top=side!==null?y-16-h/2:y-42-h>=8?y-42-h:y+10;
-    card.style.left=Math.max(8,Math.min(W-w-8,side??x-w/2))+'px';
+    const side=cx+30+w<=W-8?cx+30:cx-30-w>=8?cx-30-w:null;
+    const top=side!==null?cy-h/2:cy-26-h>=8?cy-26-h:cy+26;
+    card.style.left=Math.max(8,Math.min(W-w-8,side??cx-w/2))+'px';
     card.style.top=Math.max(8,Math.min(H-h-8,top))+'px';
   }
   function updateDuration(){
@@ -844,27 +893,47 @@ window.__pageHopStart = ({idle=false}={}) => {
     duration.dateTime='PT'+total+'S';
     duration.textContent=fields.map(v=>String(v).padStart(2,'0')).join(':');
   }
-  function toggleCard(){
-    card.hidden=!card.hidden;
+  function toggleCard(anchor){
+    card.hidden=!card.hidden && cardAnchor===anchor;
+    cardAnchor=anchor;
     if(card.hidden)return;
     keys.clear();buffer=0;
     updateDuration();
     positionCard();
   }
   on('pointerdown',e=>{
-    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle))card.hidden=true;
+    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle||el===bugHandle))card.hidden=true;
   });
   on('resize',()=>{if(!card.hidden)positionCard()});
   let drag=null,press=null;
   function moveDrag(e){
-    if(press && press.id===e.pointerId){
+    if(press?.id===e.pointerId){
       if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return;
-      // Once the pointer crosses the threshold, returning to the start is still a drag.
-      drag={id:press.id,ox:x-press.x,oy:y-press.y};
+      // A click must never disturb a partially eaten character.
+      const pointer=press;
       press=null;card.hidden=true;
-      handle.style.cursor='grabbing';
-      ground=null;keys.clear();airJumpReady=true;
-      vx=vy=grace=drop=buffer=flash=knockback=0;
+      pointer.el.style.cursor='grabbing';
+      if(pointer.el===bugHandle){
+        releaseBite();
+        bug.held=pointer;
+        bug.alert=bug.flight=bug.ledge=null;
+        bug.falling=false;
+      }else{
+        drag=pointer;
+        ground=null;keys.clear();airJumpReady=true;
+        vx=vy=grace=drop=buffer=flash=knockback=0;
+      }
+    }
+    if(bug?.held?.id===e.pointerId){
+      e.stopPropagation();
+      const hold=bug.held;
+      const next=clamp(e.clientX+hold.ox,15,W-15);
+      hold.tilt=clamp((next-bug.x)*.025,-.32,.32);
+      hold.movedAt=age;
+      bug.x=next;
+      bug.y=clamp(e.clientY+hold.oy,16,H-foot);
+      hold.landing=bugLanding();
+      return;
     }
     if(!drag||e.pointerId!==drag.id)return;
     e.stopPropagation();
@@ -876,39 +945,50 @@ window.__pageHopStart = ({idle=false}={}) => {
     touchBug(oldX,oldY);
   }
   function release(e){
-    if(press&&(!e||e.pointerId===press.id)){
-      const id=press.id;
-      press=null;
-      if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
-      return;
-    }
-    if(!drag||(e&&e.pointerId!==drag.id))return;
-    const id=drag.id;
-    drag=null;
-    if(handle.hasPointerCapture(id))handle.releasePointerCapture(id);
-    handle.style.cursor='grab';
+    const pointer=press||drag||bug?.held;
+    if(!pointer || (e && e.pointerId!==pointer.id))return;
+    const {el,id}=pointer,click=!!press;
+    press=drag=null;
+    if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+    el.style.cursor='grab';
+    if(click)return;
     buffer=0;
-    jumpHeight=2*paragraphHeight();
     // A drop just inside a line should land on its top edge.
     if(dirty){sx=scrollX;sy=scrollY;scan()}
+    if(el===bugHandle){
+      bug.held=null;
+      bug.scrollX=sx;bug.scrollY=sy;
+      wander();
+      if(bug.kind!=='fly'){
+        bug.ledge=bugLanding();
+        if(bug.ledge)bug.y=bug.ledge.h-foot;
+        else{fall();bug.waitUntil=age}
+      }
+      return;
+    }
+    jumpHeight=2*paragraphHeight();
     const ledge=platforms.filter(p=>p.h>=33&&overlaps(p)&&p.h<=y+4&&p.h>=y-18).sort((a,b)=>Math.abs(a.h-y)-Math.abs(b.h-y))[0];
     if(ledge){ground=ledge;y=ledge.h;flash=.14}
   }
-  handle.onpointerdown=e=>{
-    if(dead||drag||press||e.button!==0||!e.isPrimary)return;
-    e.preventDefault();e.stopPropagation();
-    handle.setPointerCapture(e.pointerId);
-    press={id:e.pointerId,x:e.clientX,y:e.clientY};
-  };
-  handle.onpointermove=moveDrag;
-  handle.onpointerup=e=>{
-    moveDrag(e);
-    const click=press?.id===e.pointerId;
-    release(e);
-    if(click)toggleCard();
-  };
-  handle.onpointercancel=handle.onlostpointercapture=release;
-  handle.onclick=e=>{e.preventDefault();e.stopPropagation()};
+  for(const el of [handle,bugHandle]){
+    el.onpointerdown=e=>{
+      const insect=el===bugHandle;
+      if((insect?!bug:dead)||drag||press||bug?.held||e.button!==0||!e.isPrimary)return;
+      e.preventDefault();e.stopPropagation();
+      el.setPointerCapture(e.pointerId);
+      press={el,id:e.pointerId,x:e.clientX,y:e.clientY,
+        ox:(insect?bug.x:x)-e.clientX,oy:(insect?bug.y:y)-e.clientY};
+    };
+    el.onpointermove=moveDrag;
+    el.onpointerup=e=>{
+      moveDrag(e);
+      const click=press?.id===e.pointerId;
+      release(e);
+      if(click)toggleCard(el);
+    };
+    el.onpointercancel=el.onlostpointercapture=release;
+    el.onclick=e=>{e.preventDefault();e.stopPropagation()};
+  }
   function paintJets(){
     const tick=Math.floor(age*30);
     ctx.shadowColor='#ff7b27';ctx.shadowBlur=6;
@@ -938,6 +1018,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   const choose=list=>list[Math.floor(Math.random()*list.length)];
   const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
+  const contactRadius=23, urgentRange=36;
   const biteTime=30, respawn=.72, dropChance=.1, foot=9;
   const knockoutGravity=1120;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -945,6 +1026,16 @@ window.__pageHopStart = ({idle=false}={}) => {
   const sameLine=(a,b)=>a.icon||b.icon ? a.node===b.node :
     a.flow===b.flow && Math.abs(a.h-b.h)<3;
 
+  function bugLanding(){
+    if(bug.kind==='fly')return null;
+    const feet=bug.y+foot;
+    let best=null;
+    for(const p of ledges){
+      if(!covers(p,bug.x) || p.h>feet+10 || bug.y>p.bottom)continue;
+      if(!best || Math.abs(p.h-feet)<Math.abs(best.h-feet))best=p;
+    }
+    return best;
+  }
   function wander(){
     bug.hungryAt=age+4+Math.random()*4;
     bug.waitUntil=age+.25;
@@ -1009,6 +1100,10 @@ window.__pageHopStart = ({idle=false}={}) => {
     food=paths.filter(p=>!p.space);
     ledges=joinTextLines(paths);
     if(!bug)return;
+    if(bug.held){
+      bug.held.landing=bugLanding();
+      return;
+    }
     if(bug.target){
       const t=bug.target,oldX=t.x,oldY=t.y;
       if(refreshTarget(t)){
@@ -1031,15 +1126,15 @@ window.__pageHopStart = ({idle=false}={}) => {
     else bug.ledge=old; // Finish the current bite even when a neighbouring character disappears.
   }
   function spawnBug(){
-    const options=ledges.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>45);
-    const near=options.filter(p=>Math.abs(p.h-y)<jumpHeight*2.2&&p.b>x-300&&p.a<x+300);
+    const options=dead?ledges:ledges.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>45);
+    const near=dead?[]:options.filter(p=>Math.abs(p.h-y)<jumpHeight*2.2&&p.b>x-300&&p.a<x+300);
     const ledge=choose(near.length&&Math.random()<.75?near:options);
     if(!ledge){nextBug=age+.4;return}
     const kind=choose(types);
     bug={kind,x:(ledge.a+ledge.b)/2,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
       ledge:kind==='fly'?null:ledge,scrollX:sx,scrollY:sy,target:null};
     // Avoid an unavoidable shot from a newly spawned neighbour.
-    if(kind==='bombardier' && Math.abs(bug.x-x)<=sight && Math.abs(bug.y-y+16)<33)
+    if(!dead && kind==='bombardier' && Math.abs(bug.x-x)<=sight && Math.abs(bug.y-y+16)<33)
       bug.facing=Math.sign(bug.x-x)||bug.facing;
     wander();
   }
@@ -1048,38 +1143,44 @@ window.__pageHopStart = ({idle=false}={}) => {
     bug.target=t;
     bug.flight=null;
   }
+  function spray(side,hit){
+    bug.facing=-side;
+    bug.alert={at:age,side,fired:true};
+    gas={x:bug.x+14*side,y:bug.y-5,side,at:age};
+    if(!hit)return;
+    if(drag)release();
+    ground=null;grace=drop=buffer=0;
+    vx=side*370;vy=-290;knockback=.21;
+    airJumpReady=true;
+  }
   function defend(){
+    if(bug.alert?.fired){
+      if(age-bug.alert.at<.2)return;
+      bug.facing=bug.alert.side;
+      bug.alert=null;
+    }
     const dx=x-bug.x,dy=y-16-bug.y;
     const level=ground?Math.abs(y-bug.y-foot)<18:Math.abs(dy)<23;
     if(!bug.alert){
-      if(age<(bug.readyAt||0) || !level || dx*bug.facing<=0 || Math.abs(dx)>sight)return;
+      if(!level || dx*bug.facing<=0 || Math.abs(dx)>sight)return;
       // Remember the side we saw the robot on. Turning our back must not
       // retarget the burst if the player jumps over us during the warning.
       bug.alert={at:age,side:bug.facing,fired:false};
     }
-    const a=bug.alert,elapsed=age-a.at;
+    const a=bug.alert,elapsed=age-a.at,ahead=dx*a.side;
     if(elapsed>=turnTime)bug.facing=-a.side;
-    if(elapsed>=sprayTime && !a.fired){
-      a.fired=true;
-      bug.readyAt=age+3;
-      gas={x:bug.x+14*a.side,y:bug.y-5,side:a.side,at:age};
-      if(level && dx*a.side>0 && dx*a.side<=sight+6 && Math.hypot(dx,dy)>23){
-        if(drag)release();
-        ground=null;grace=drop=buffer=0;
-        vx=a.side*370;vy=-290;knockback=.21;
-        airJumpReady=true;
-      }
-    }
-    if(elapsed>=sprayTime+.2){
-      if(bug.target)bug.facing=a.side;
-      bug.alert=null;
-    }
+    // Keep the full jump warning at range, but never wait out a point-blank rush.
+    const urgent=level && ahead>contactRadius && ahead<=urgentRange;
+    if(urgent || elapsed>=sprayTime)
+      spray(a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
   function crawl(dt){
     const p=bug.ledge,width=p.b-p.a;
     const dxToPlayer=bug.x-x;
     const distance=bug.kind==='bombardier'?sight:avoidRadius;
-    const flee=Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33;
+    const flee=!dead && Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33;
+    // Keep facing the previous attacker while it is airborne from the blast.
+    if(flee && bug.kind==='bombardier' && dxToPlayer*bug.facing<0)return;
     if(flee && dxToPlayer)bug.facing=Math.sign(dxToPlayer);
     const edge=bug.facing>0?p.b-.01:p.a;
     // At a dead end, wait instead of turning towards the player or
@@ -1166,11 +1267,11 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   function planFlight(){
     if(age>=bug.hungryAt && food.length){
-      const safe=food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
+      const safe=dead?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
       const near=safe.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
       const p=choose(near.length?near:safe);
       const t=p&&foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
-      if(t && Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8){
+      if(t && (dead || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
         const aim=t.x>W-24?-1:t.x<24?1:t.x>=bug.x?1:-1;
         setFlight(t.x-aim*8,t.y,t);
         return;
@@ -1183,7 +1284,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   function flyStep(){
     const dx=bug.x-x,dy=bug.y-y+16;
     const route=bug.flight;
-    if(Math.hypot(dx,dy)<avoidRadius && (!route?.evading ||
+    if(!dead && Math.hypot(dx,dy)<avoidRadius && (!route?.evading ||
         dx*(route.ex-bug.x)+dy*(route.ey-bug.y)<-.01)){
       dodgeFlight(dx,dy);
       if(!bug.flight)return;
@@ -1240,9 +1341,11 @@ window.__pageHopStart = ({idle=false}={}) => {
       fallen=null;
     }
     if(!bug && !dirty && age>=nextBug)spawnBug();
-    if(!bug)return;
+    if(!bug||bug.held)return;
     const prevX=bug.x,prevY=bug.y,t=bug.target;
-    if(!dirty && !bug.falling && bug.kind==='bombardier')defend();
+    // A pending page rescan pauses roaming, never the response to a rush.
+    if(!dead && !bug.falling && bug.kind==='bombardier')defend();
+    if(!bug)return;
     if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
       if(bug.falling)fallStep(dt);
       else if(bug.kind==='fly')flyStep();
@@ -1256,7 +1359,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   // the nearest point, so crossing a bug never flips the direction of attack.
   function firstTouch(ax,ay,bx,by){
     const dx=bx-ax,dy=by-ay;
-    const radius=23;
+    const radius=contactRadius;
     const a=dx*dx+dy*dy,b=ax*dx+ay*dy,c=ax*ax+ay*ay-radius*radius;
     let time=0;
     if(c>0){
@@ -1273,9 +1376,25 @@ window.__pageHopStart = ({idle=false}={}) => {
     return {time,angle,move,hand:Math.sign(hx)||dir};
   }
   function touchBug(fromX,fromY,bx=bug?.x,by=bug?.y){
-    if(!bug||dead)return;
+    if(!bug||bug.held||dead)return;
     const touch=firstTouch(bx-fromX,by-fromY+16,bug.x-x,bug.y-y+16);
-    if(touch)hitBug(touch);
+    if(!touch)return;
+    if(bug.kind==='bombardier' && !bug.falling){
+      // A pointer move can cross the entire bug in one event. Use the side at
+      // first contact and the original facing, even halfway through the turn.
+      const front=bug.alert?.side??bug.facing;
+      // At a viewport edge the launch can take several steps to clear the bug.
+      if(bug.alert?.fired && knockback>0 && (fromX-bx)*front>0)return;
+      const horizontal=touch.move==='side' ||
+        (touch.move==='diagonal' && Math.abs(x-fromX)>Math.abs(y-fromY));
+      if(horizontal && touch.hand===-front){
+        x=clamp(bug.x+front*(contactRadius+1),15,W-15);
+        y=fromY+(y-fromY)*touch.time;
+        spray(front,true);
+        return;
+      }
+    }
+    hitBug(touch);
   }
   function hitBug(touch,shotDir=0){
     if(!bug||dead)return;
@@ -1296,6 +1415,38 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   function drawBug(){
     if(!bug)return;
+    if(bug.held){
+      const {tilt,movedAt,landing}=bug.held;
+      const cx=Math.round(bug.x),cy=Math.round(bug.y);
+      if(landing){
+        const left=Math.round(Math.max(landing.a,cx-15));
+        const width=Math.round(Math.min(landing.b,cx+15))-left;
+        ctx.fillStyle=colors.k;
+        ctx.fillRect(left-1,Math.round(landing.h)-2,width+2,4);
+        ctx.fillStyle=colors.b;
+        ctx.fillRect(left,Math.round(landing.h)-1,width,2);
+      }
+      // A tiny grabber grips the shell. Let it swing back under the pointer.
+      ctx.save();
+      ctx.translate(cx,cy-10);
+      ctx.rotate(tilt*Math.exp(-10*(age-movedAt))+.09*Math.sin(age*10));
+      paintBug(bug.kind,0,9+Math.round(Math.sin(age*8)),bug.facing,age*2,false);
+      ctx.restore();
+      ctx.fillStyle=colors.k;
+      ctx.fillRect(cx-5,cy-20,10,8);
+      ctx.fillStyle=colors.o;
+      ctx.fillRect(cx-3,cy-18,6,4);
+      for(const side of [-1,1]){
+        const a=cx+side*7;
+        ctx.fillStyle=colors.k;
+        ctx.fillRect(a-3,cy-16,6,10);
+        ctx.fillRect(a-3-side*2,cy-9,6,5);
+        ctx.fillStyle=colors.l;
+        ctx.fillRect(a-1,cy-14,2,7);
+        ctx.fillRect(a-1-side*2,cy-8,2,2);
+      }
+      return;
+    }
     const t=bug.target;
     if(t?.range&&t.stage){
       const {left,top,width,height,stage}=t;
@@ -1490,7 +1641,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       box(10 + bite, 5 + bite, 3, 1 + bite);
     } else if (kind === 'bombardier') {
       const elapsed=alert?tick-alert.at:0;
-      const braced=alert && elapsed>=turnTime;
+      const braced=alert && (alert.fired || elapsed>=turnTime);
       if(alert && !alert.fired){
         // A small, outlined exclamation mark and a quick foreshortened turn.
         box(-3,-26,6,9);
@@ -1552,28 +1703,36 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.restore();
   }
   function reset(){
+    restart(true);
+  }
+  function restart(fresh=!dead){
     card.hidden=true;release();
     canvas.focus({preventScroll:true});
     if(greeting)startAfterIdle();
     else if(dead)startedAt=performance.now();
     quip=null;
-    restore();
-    bug=fallen=impact=gas=null;score=eaten=nextBug=0;lastAttack='';
+    if(fresh){
+      restore();
+      bug=fallen=impact=gas=null;score=eaten=nextBug=0;lastAttack='';
+    }
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
-    sx=scrollX;sy=scrollY;
-    scan();spawn();
+    if(dirty){sx=scrollX;sy=scrollY;scan()}
+    spawn(bug);
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);
   }
   function draw(){
     ctx.clearRect(0,0,W,H);
     handle.hidden=dead;
-    if(dead){paintWater();return}
+    bugHandle.hidden=!bug;
+    if(bug)bugHandle.style.transform='translate('+Math.round(bug.x-18)+'px,'+Math.round(bug.y-13)+'px)';
+    if(dead && waterTime<1.1)paintWater();
+    paintEffects();paintGas();drawBug();
+    if(dead){paintFallen();return}
     handle.style.transform='translate('+Math.round(x-20)+'px,'+Math.round(y-34)+'px)';
     if(show){
       ctx.fillStyle='#0ac7b785';
       for(const p of platforms)if(p!==ground)ctx.fillRect(p.a,p.h-2,p.b-p.a,2);
     }
-    paintEffects();paintGas();drawBug();
     ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir,1);
     if(drag)paintJets();
     const run=ground&&Math.abs(vx)>10, stride=run?Math.round(Math.sin(age*24)*3):0;
@@ -1607,39 +1766,37 @@ window.__pageHopStart = ({idle=false}={}) => {
       last=now;raf=requestAnimationFrame(frame);return;
     }
     // Scripted value changes can toggle the hint without an input event.
-    if(!dead&&!dirty&&fields.size&&now-lastFieldCheck>150){
+    if(!dirty&&fields.size&&now-lastFieldCheck>150){
       lastFieldCheck=now;
       for(const [el,shown] of fields){
         if(el.matches(':placeholder-shown')!==shown){dirty=true;break}
       }
     }
-    if(!dead&&dirty&&now-lastScan>65){
+    if(dirty&&now-lastScan>65){
       if(ground&&!ground.fixed){x+=sx-scrollX;y+=sy-scrollY}
       sx=scrollX;sy=scrollY;
       scan();lastScan=now;
       if(greeting){
         if(!ground||y>=H||y<33||x<15||x>W-15)spawn();
         positionGreeting();
-      }else if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
-      else if(y>=H)drown();else if(y<32)spawn();
+      }else if(!dead){
+        if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
+        else if(y>=H)drown();else if(y<32)spawn(bug);
+      }
     }
     let dt=Math.min(.05,(now-last)/1000);last=now;
     // Keep the robot in view even on pages without a platform to stand on.
     if(greeting){age+=dt;flash=0;dt=0}
     while(dt>0){
       const t=Math.min(dt,1/120);
-      if(dead)splash(t);
-      else{
-        const oldX=x,oldY=y;
-        if(drag)age+=t;else step(t);
-        if(!dead){
-          advanceBug(oldX,oldY,t);
-          effects(t);
-        }
-      }
+      const oldX=x,oldY=y;
+      if(dead||drag)age+=t;else step(t);
+      if(dead && waterTime<1.1)splash(t);
+      advanceBug(oldX,oldY,t);
+      effects(t);
       dt-=t;
     }
-    draw();if(!dead||waterTime<1.1)raf=requestAnimationFrame(frame);
+    draw();raf=requestAnimationFrame(frame);
   }
   const changes=new MutationObserver(()=>dirty=true);
   const size=new ResizeObserver(()=>{
@@ -1654,7 +1811,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     controller.abort();changes.disconnect();size.disconnect();cancelAnimationFrame(raf);host.remove();delete window[slot];
     window.__pageHopArm?.();
   }
-  window[slot]={reset,stop,get seconds(){return seconds()},get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
+  window[slot]={reset,restart,stop,get seconds(){return seconds()},get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
   const startAfterIdle=idle?waitForActivity():null;
   on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();release()};

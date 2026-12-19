@@ -36,7 +36,7 @@ function part(start, end) {
 }
 vm.runInNewContext([
   part('  let raf', '  const colors'),
-  part('  const placeholderProbe=', '  function spawn()'),
+  part('  const placeholderProbe=', '  function spawn('),
   part('  function step(dt)', '  let dead='),
 ].join('\n') + `
   const cuts=new Map();
