@@ -39,6 +39,8 @@ function countCrosses(pixels){
 const {firstTouch,test}=new Function('assert','ctx','render','countCrosses',`
 let dir=1,x=120,y=120,age=0,dirty=false,dead=false,W=1000,H=500,jumpHeight=72;
 let bits=[],cuts=new Map(),holes=new Set(),colors={},sx=0,sy=0,fields=new Map();
+let vx=0,vy=0,ground=null,grace=0,buffer=0,drop=0,airJumpReady=true,flash=0,drag=null,knockback=0;
+function release(){drag=null}
 let celebrations=0;
 function celebrate(){celebrations++}
 let sample=.45;
@@ -228,6 +230,90 @@ return {firstTouch,test(){
   assert(knock(0,1).travelY>0);
   knock(1,-1);knock(-1,1);
   knock(1,0,1);knock(-1,0,-1);
+  // Move the robot explicitly so collision detection sees the entire approach.
+  function robotAt(px,py=150){
+    x=px;y=py;vx=vy=knockback=flash=0;
+    ground=py===150?ledges[0]:null;
+  }
+  function moveTo(px,py=150){
+    const oldX=x,oldY=y;
+    x=px;y=py;age+=1/120;advanceBug(oldX,oldY,1/120);
+  }
+  bug=null;syncBug(row);
+  assert(types.includes('bombardier'));
+  place('bombardier',280);robotAt(420);advance(.4);
+  assert.equal(bug.facing,1);assert.equal(knockback,0);assert.equal(gas,null);
+  for(const side of [1,-1]){
+    gas=null;
+    if(side>0){
+      place('bombardier',320,side);robotAt(417);
+    }else{
+      place('bombardier',335,side);robotAt(210);vx=120;
+    }
+    // An approaching robot and a stationary one both trigger the warning turn.
+    for(let i=0;i<20;i++)moveTo(x+vx/120);
+    assert.equal(bug.facing,-side);
+    assert.equal(vy,0);assert.equal(knockback,0);assert.equal(gas,null);
+    for(let i=0;i<24&&!knockback;i++)moveTo(x+vx/120);
+    assert(vx*side>0 && vy<0 && knockback>0,'the blast pushes out and up');
+    assert.equal(ground,null);assert.equal(gas.side,side);
+  }
+  // Escaping the original line of fire during the wind-up avoids the blast.
+  for(const [px,py] of [[417,70],[235,150]]){
+    gas=null;place('bombardier',320);
+    robotAt(417);advance(.13);
+    assert.equal(bug.facing,-1);
+    robotAt(px,py);advance(.35);
+    assert.equal(gas.side,1,'a missed blast stays on the original side');
+    assert.equal(knockback,0);assert.equal(vx,0);assert.equal(vy,0);
+  }
+  // Turning to defend must not abandon the partially eaten letter.
+  place('bombardier',310);
+  robotAt(10,490);
+  startMeal(foodAt(food[0],321));
+  advance(3.1);
+  const current=bug.target,stage=current.stage;
+  assert(stage>0 && holes.has(current.range));
+  robotAt(407);advance(.35);
+  assert(knockback>0);assert.equal(bug.target,current);
+  assert(current.stage>=stage && holes.has(current.range));
+  robotAt(10,490);advance(2);
+  assert.equal(bug.target,current);assert(current.stage>stage);
+  releaseBite();
+  // Approaches from the rear and direct jumps still score on first contact.
+  for(const [px,py,move] of [[240,150,'side'],[320,235,'up']]){
+    const points=score;
+    gas=null;place('bombardier',320);robotAt(px,py);advance(.4);
+    assert.equal(gas,null);
+    assert.equal(knockback,0);assert.equal(bug.facing,1);
+    moveTo(bug.x,bug.y+16);
+    assert.equal(bug,null);assert.equal(score,points+1);assert.equal(lastAttack,move);
+    robotAt(10,490);finishFall();
+  }
+  // Ordinary crawlers escape on foot and do not oscillate when cornered.
+  for(const kind of types.filter(k=>k!=='bombardier'&&k!=='fly')){
+    place(kind,320);robotAt(375);advance(.6);
+    assert.equal(bug.facing,-1);assert(bug.x<320);assert.equal(bug.y,141);
+  }
+  place('ant',439.99);robotAt(385);
+  let reversals=0;
+  for(let i=0;i<144;i++){
+    const before=bug.facing;tick();
+    if(before!==bug.facing)reversals++;
+    assert.equal(bug.y,141);
+  }
+  assert(reversals<=2,'a cornered crawler must not flip every frame');
+  // A collision course bends away, and safer food wins when both are in reach.
+  place('fly',320);bug.ledge=null;robotAt(380,157);
+  setFlight(400,141,null);tick();
+  const dodge=bug.flight;
+  assert(dodge.ex<320);
+  assert(Math.abs((dodge.cx-dodge.ax)*(dodge.ey-dodge.ay)-(dodge.cy-dodge.ay)*(dodge.ex-dodge.ax))>100);
+  advance(.6);assert(Math.hypot(bug.x-x,bug.y-y+16)>60);
+  bug=null;syncBug([line(200,240),line(400,440)]);
+  sample=.05;robotAt(220);place('fly',340);bug.ledge=null;
+  bug.hungryAt=age;tick();
+  assert(bug.flight.meal.x>=400,'prefer the unguarded food');
   assert.equal(celebrations,score);
 }}
 `)(assert,ctx,render,countCrosses);
@@ -240,4 +326,4 @@ for(const [ax,ay,bx,by,move,rad] of [
  const hit=firstTouch(ax,ay,bx,by);assert.equal(hit.move,move);assert.ok(Math.abs(hit.angle-rad)<1e-6);
 }
 assert.equal(firstTouch(-90,24,100,24),null);assert.equal(firstTouch(-40,0,-100,0),null);
-test();console.log('Bug contact, knockout arcs and sprites, respawn, feeding, roaming, ledges, scrolling and curved flight passed');
+test();console.log('Bug contact, knockout arcs and sprites, respawn, feeding, roaming, ledges, scrolling, curved flight, avoidance and bombardier defense passed');

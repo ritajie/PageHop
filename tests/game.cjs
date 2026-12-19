@@ -157,6 +157,24 @@ function testGame(lang, firstInput) {
   assert.ok(fallen.vx>0);
   assert.equal(score,1);
 
+  // The blast must actually carry the robot away even with Right held down.
+  reset();
+  ground={a:0,b:800,h:260};platforms=[ground];
+  x=220;y=260;
+  bug={x:380,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  wander();keys.add('ArrowRight');
+  function simulate(){
+    const oldX=x,oldY=y;
+    step(1/120);advanceBug(oldX,oldY,1/120);
+  }
+  for(let i=0;i<80&&!gas;i++)simulate();
+  assert.ok(gas && knockback>0 && !ground);
+  const launchX=x;
+  for(let i=0;i<24;i++)simulate();
+  assert.ok(x<launchX-65 && y<240 && score===0);
+  reset();
+  assert.equal(knockback,0);assert.equal(gas,null);assert.equal(bug,null);
+
   const node={isConnected:true,data:'跳',parentElement:{isContentEditable:true}};
   const line={node,start:0,end:1,top:20,a:0,b:16};
   const shot={x:8,dx:680};

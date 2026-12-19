@@ -133,7 +133,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.imageSmoothingQuality='high';
     ctx.drawImage(avatar,Math.round(m.e-pw/2),Math.round(m.f-ph/2),pw,ph);
     ctx.restore();
-    const blink=age%3.7>3.585;
+    const blink=knockback>0||age%3.7>3.585;
     for(const side of [-1,1]){
       const ex=2+side*4,ey=-17+bob;
       if(blink){box(ex-3,ey,6,2,1,ink);continue}
@@ -463,7 +463,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   const gravity=1600;
   const strideWidth=20, edgeGrace=.09;
-  let jumpHeight=48;
+  let jumpHeight=48,knockback=0;
   const overlaps=p=>x>=p.a && x<p.b;
   // Keep walking over a short break in the same row. The gap stays open
   // for jumps, deliberate drops and landings from above.
@@ -482,7 +482,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     ground=marked.sort((a,b)=>(b.b-b.a)-(a.b-a.a))[0] || candidates.sort((a,b)=>score(a)-score(b))[0] || null;
     x=ground?Math.max(15,Math.min(W-15,(ground.a+ground.b)/2)):W/2;
     y=ground?ground.h:Math.max(33,H*.25);
-    airJumpReady=true;vx=vy=drop=buffer=0;flash=ground ? .25 : 0;
+    airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
   const english=window.__pageHopLanguage()==='en';
   let elapsed=0,startedAt=idle?null:performance.now();
@@ -701,7 +701,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     age+=dt;drop-=dt;flash-=dt;buffer-=dt;
     const move=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
     if(move)dir=move;
-    vx+=Math.max(-2100*dt,Math.min(2100*dt,move*255-vx));
+    // Preserve the first part of a blast even if the player holds forward.
+    if(knockback>0)knockback=Math.max(0,knockback-dt);
+    else vx+=Math.max(-2100*dt,Math.min(2100*dt,move*255-vx));
     x=Math.max(15,Math.min(W-15,x+vx*dt));
     if(ground&&!overlaps(ground)){
       const support=walkAcross(ground);
@@ -739,7 +741,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   const drops=[];
   function drown(){
     elapsed=activeMs();quip=null;
-    releaseBite();bug=fallen=impact=null;
+    releaseBite();bug=fallen=impact=gas=null;
     dead=true;waterTime=0;ground=null;
     keys.clear();shots.length=bits.length=0;
     for(let i=0;i<66;i++){
@@ -862,7 +864,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       press=null;card.hidden=true;
       handle.style.cursor='grabbing';
       ground=null;keys.clear();airJumpReady=true;
-      vx=vy=grace=drop=buffer=flash=0;
+      vx=vy=grace=drop=buffer=flash=knockback=0;
     }
     if(!drag||e.pointerId!==drag.id)return;
     e.stopPropagation();
@@ -929,12 +931,13 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     ctx.shadowBlur=0;
   }
-  const types=['worm','ant','snail','beetle','fly'];
+  const types=['worm','ant','snail','beetle','fly','bombardier'];
   const eatenIcons=new Map();
-  let bug=null, fallen=null, impact=null, score=0, eaten=0, nextBug=0, lastAttack='';
+  let bug=null, fallen=null, impact=null, gas=null, score=0, eaten=0, nextBug=0, lastAttack='';
   let food=[], ledges=[];
   const choose=list=>list[Math.floor(Math.random()*list.length)];
-  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42};
+  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17};
+  const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const biteTime=30, respawn=.72, dropChance=.1, foot=9;
   const knockoutGravity=1120;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -947,9 +950,11 @@ window.__pageHopStart = ({idle=false}={}) => {
     bug.waitUntil=age+.25;
     bug.flight=null;
     bug.falling=false;
+    bug.corner=0;
   }
   function fall(){
     bug.ledge=null;
+    bug.alert=null;
     bug.falling=true;
     bug.vy=0;
   }
@@ -1033,6 +1038,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     const kind=choose(types);
     bug={kind,x:(ledge.a+ledge.b)/2,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
       ledge:kind==='fly'?null:ledge,scrollX:sx,scrollY:sy,target:null};
+    // Avoid an unavoidable shot from a newly spawned neighbour.
+    if(kind==='bombardier' && Math.abs(bug.x-x)<=sight && Math.abs(bug.y-y+16)<33)
+      bug.facing=Math.sign(bug.x-x)||bug.facing;
     wander();
   }
   function startMeal(t){
@@ -1040,11 +1048,48 @@ window.__pageHopStart = ({idle=false}={}) => {
     bug.target=t;
     bug.flight=null;
   }
+  function defend(){
+    const dx=x-bug.x,dy=y-16-bug.y;
+    const level=ground?Math.abs(y-bug.y-foot)<18:Math.abs(dy)<23;
+    if(!bug.alert){
+      if(age<(bug.readyAt||0) || !level || dx*bug.facing<=0 || Math.abs(dx)>sight)return;
+      // Remember the side we saw the robot on. Turning our back must not
+      // retarget the burst if the player jumps over us during the warning.
+      bug.alert={at:age,side:bug.facing,fired:false};
+    }
+    const a=bug.alert,elapsed=age-a.at;
+    if(elapsed>=turnTime)bug.facing=-a.side;
+    if(elapsed>=sprayTime && !a.fired){
+      a.fired=true;
+      bug.readyAt=age+3;
+      gas={x:bug.x+14*a.side,y:bug.y-5,side:a.side,at:age};
+      if(level && dx*a.side>0 && dx*a.side<=sight+6 && Math.hypot(dx,dy)>23){
+        if(drag)release();
+        ground=null;grace=drop=buffer=0;
+        vx=a.side*370;vy=-290;knockback=.21;
+        airJumpReady=true;
+      }
+    }
+    if(elapsed>=sprayTime+.2){
+      if(bug.target)bug.facing=a.side;
+      bug.alert=null;
+    }
+  }
   function crawl(dt){
     const p=bug.ledge,width=p.b-p.a;
+    const dxToPlayer=bug.x-x;
+    const distance=bug.kind==='bombardier'?sight:avoidRadius;
+    const flee=Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33;
+    if(flee && dxToPlayer)bug.facing=Math.sign(dxToPlayer);
     const edge=bug.facing>0?p.b-.01:p.a;
+    // At a dead end, wait instead of turning towards the player or
+    // re-rolling the drop chance every frame.
+    if(bug.corner===bug.facing && Math.abs(edge-bug.x)<.1){
+      if(!flee)bug.facing*=-1;
+      return;
+    }
     // Inspect only the glyph at the mouth, never one across an empty gap.
-    if(age>=bug.hungryAt){
+    if(!flee && age>=bug.hungryAt){
       const at=clamp(bug.x+bug.facing*11,p.a, p.b-.01);
       const part=food.find(g=>sameLine(g,p)&&covers(g,at));
       const t=part&&foodAt(part,at);
@@ -1056,8 +1101,9 @@ window.__pageHopStart = ({idle=false}={}) => {
       }
       bug.hungryAt=age+.18;
     }
-    const dx=pace[bug.kind]*dt;
+    const dx=pace[bug.kind]*(flee?1.65:1)*dt;
     if(Math.abs(edge-bug.x)>dx){
+      bug.corner=0;
       bug.x+=bug.facing*dx;
       return;
     }
@@ -1067,7 +1113,8 @@ window.__pageHopStart = ({idle=false}={}) => {
       bug.x+=bug.facing*.5;
       fall();
     }else{
-      bug.facing*=-1;
+      bug.corner=bug.facing;
+      if(!flee)bug.facing*=-1;
       bug.waitUntil=age+.25+Math.random()*.35;
     }
   }
@@ -1084,22 +1131,46 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   // An eased quadratic Bézier bows away from the direct line even when
   // travelling almost vertically. Duration scales with length, not a fixed cap.
-  function setFlight(ex,ey,meal){
+  function setFlight(ex,ey,meal,evading=false){
     const ax=bug.x,ay=bug.y,dx=ex-ax,dy=ey-ay,len=Math.hypot(dx,dy)||1;
     const bend=clamp(len*.58,30,120)*(Math.random()<.5?-1:1);
     const mx=ax+dx/2,my=ay+dy/2;
     let cx=mx-bend*dy/len,cy=my+bend*dx/len;
     if(cx<16||cx>W-16||cy<20||cy>H-16){cx=2*mx-cx;cy=2*my-cy}
     cx=clamp(cx,14,W-14);cy=clamp(cy,16,H-12);
+    if(evading && (cx-ax)*(ax-x)+(cy-ay)*(ay-y+16)<0){
+      // When pinned against an edge, bow outwards instead of diving
+      // back towards the player on the first half of the curve.
+      cx=clamp(2*mx-cx,12,W-12);
+      cy=clamp(2*my-cy,12,H-12);
+    }
     const length=(Math.hypot(cx-ax,cy-ay)+Math.hypot(ex-cx,ey-cy)+len)/2;
-    bug.flight={ax,ay,cx,cy,ex,ey,meal,begin:age,duration:Math.max(1,length/pace.fly)};
+    const speed=evading?pace.fly*1.65:pace.fly;
+    bug.flight={ax,ay,cx,cy,ex,ey,meal,evading,begin:age,duration:Math.max(1,length/speed)};
+  }
+  function dodgeFlight(dx,dy){
+    // Try the direction away from the player first, then either side.
+    // At a screen edge, fly along it instead of getting stuck against it.
+    const heading=Math.atan2(dy,dx);
+    let best=-Infinity,ex=bug.x,ey=bug.y;
+    for(const offset of [0,1,-1,2,-2]){
+      const angle=heading+offset*Math.PI/4;
+      const px=clamp(bug.x+Math.cos(angle)*112,18,W-18);
+      const py=clamp(bug.y+Math.sin(angle)*112,30,H-20);
+      if(dx*(px-bug.x)+dy*(py-bug.y)<-.01)continue;
+      const clearance=Math.hypot(px-x,py-y+16);
+      if(clearance>best){best=clearance;ex=px;ey=py}
+    }
+    if(best>0)setFlight(ex,ey,null,true);
+    else bug.flight=null;
   }
   function planFlight(){
     if(age>=bug.hungryAt && food.length){
-      const near=food.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
-      const p=choose(near.length?near:food);
-      const t=foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
-      if(t){
+      const safe=food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
+      const near=safe.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
+      const p=choose(near.length?near:safe);
+      const t=p&&foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
+      if(t && Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8){
         const aim=t.x>W-24?-1:t.x<24?1:t.x>=bug.x?1:-1;
         setFlight(t.x-aim*8,t.y,t);
         return;
@@ -1110,6 +1181,13 @@ window.__pageHopStart = ({idle=false}={}) => {
       clamp(bug.y+Math.random()*114-76,42,H-32),null);
   }
   function flyStep(){
+    const dx=bug.x-x,dy=bug.y-y+16;
+    const route=bug.flight;
+    if(Math.hypot(dx,dy)<avoidRadius && (!route?.evading ||
+        dx*(route.ex-bug.x)+dy*(route.ey-bug.y)<-.01)){
+      dodgeFlight(dx,dy);
+      if(!bug.flight)return;
+    }
     if(!bug.flight)planFlight();
     const f=bug.flight;
     const u=clamp((age-f.begin)/f.duration,0,1),v=u*u*(3-2*u),w=1-v;
@@ -1164,7 +1242,8 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(!bug && !dirty && age>=nextBug)spawnBug();
     if(!bug)return;
     const prevX=bug.x,prevY=bug.y,t=bug.target;
-    if(!t&&!dirty&&age>=bug.waitUntil){
+    if(!dirty && !bug.falling && bug.kind==='bombardier')defend();
+    if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
       if(bug.falling)fallStep(dt);
       else if(bug.kind==='fly')flyStep();
       else crawl(dt);
@@ -1231,7 +1310,44 @@ window.__pageHopStart = ({idle=false}={}) => {
       ctx.fillStyle=t.ink;ctx.fillText(t.letter,t.x,top+height*.53,width);
       ctx.restore();
     }
-    paintBug(bug.kind,bug.x,bug.y,bug.facing,age,!!t);
+    paintBug(bug.kind,bug.x,bug.y,bug.facing,age,!!t&&!bug.alert,false,bug.alert);
+  }
+  function paintGas(){
+    if(!gas)return;
+    const t=(age-gas.at)/.46;
+    if(t>=1){gas=null;return}
+    ctx.save();
+    ctx.translate(Math.round(gas.x),Math.round(gas.y));
+    ctx.scale(gas.side,1);
+    // The jet spreads in a fan, then separates into little drifting puffs.
+    const spread=1-(1-t)**6;
+    const puffs=[[104,1,8],[88,-6,12],[77,5,10],[64,-1,9],[52,4,6],[36,-2,5],[24,2,3]];
+    ctx.globalAlpha=.91*(1-t*t);
+    for(const [extra,color] of [[2,'#527837'],[0,'#b2dc5a']]){
+      ctx.fillStyle=color;
+      ctx.beginPath();
+      for(const [length,rise,size] of puffs){
+        const cx=Math.round(length*spread),cy=Math.round(rise*(spread+t)-15*t*t);
+        const r=Math.round(size*(.4+spread*.7))+extra;
+        // Two-pixel steps keep the cloud's scalloped outline crisp.
+        for(let j=-r;j<r;j+=2){
+          const half=Math.round(Math.sqrt(r*r-(j+1)**2));
+          ctx.rect(cx-half,cy+j,2*half,2);
+        }
+      }
+      ctx.fill();
+    }
+    ctx.fillStyle='#f4ffb9';
+    for(const [length,rise,size] of puffs){
+      const cx=Math.round(length*spread),cy=Math.round(rise*(spread+t)-15*t*t);
+      const top=cy-Math.round(size*(.4+spread*.7))+2;
+      ctx.fillRect(cx-2,top,4,2);
+      if(size>6)ctx.fillRect(cx+2,top+2,2,2);
+    }
+    ctx.globalAlpha=Math.max(0,1-t*3);
+    ctx.fillStyle='#719635';
+    for(const i of [-1,0,1])ctx.fillRect(2,5*i,8+Math.round(38*spread),2);
+    ctx.restore();
   }
   // A brief flick of the existing hand, independent of avatar facing.
   function handFlick(side){
@@ -1266,11 +1382,11 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     ctx.restore();
   }
-  function paintBug(kind, cx, cy, facing, tick, feeding, knockedOut=false) {
+  function paintBug(kind, cx, cy, facing, tick, feeding, knockedOut=false, alert=null) {
     const ink = '#172438', white = '#fffdf0';
     // One relaxed stride per 14px. The head dips and rises in single pixel steps.
     const phase = tick * 2 * Math.PI * pace[kind] / 14;
-    const still = feeding || knockedOut;
+    const still = feeding || knockedOut || alert;
     const step = still ? 0 : Math.round(Math.sin(phase));
     const dip = feeding ? Math.round(1 - Math.cos(tick * 6.5)) : 0;
     const bite = dip === 2 ? 1 : 0;
@@ -1372,6 +1488,30 @@ window.__pageHopStart = ({idle=false}={}) => {
       box(3 + bite, 3 + bite, 8, 4, '#65e8bc');
       box(5 + bite, 4 + bite, 3, 2, '#ff9977');
       box(10 + bite, 5 + bite, 3, 1 + bite);
+    } else if (kind === 'bombardier') {
+      const elapsed=alert?tick-alert.at:0;
+      const braced=alert && elapsed>=turnTime;
+      if(alert && !alert.fired){
+        // A small, outlined exclamation mark and a quick foreshortened turn.
+        box(-3,-26,6,9);
+        box(-3,-16,6,5);
+        box(-1,-25,2,7,'#ffcc38');
+        box(-1,-15,2,3,'#ffcc38');
+        ctx.scale(.35+.65*Math.min(1,Math.abs(elapsed-turnTime)/.06),1);
+      }
+      legs(-9,6);
+      const shell=braced?-10:-7+Math.abs(step);
+      box(-15,shell+4,5,5);
+      box(-14,shell+5,3,3,braced?'#f6ff9a':'#92d477');
+      lobe(-13,shell,18,14,'#28726c','#154356','#83e9b4');
+      for(const stripe of [-10,-5]){
+        box(stripe,shell+3,2,4,'#ffe765');
+        box(stripe+1,shell+7,2,4,'#ffa63a');
+      }
+      box(5+bite,-9+dip,2,6);
+      box(6+bite,-10+dip,4,2);
+      box(9+bite,-10+dip,2,2,'#ff8c36');
+      head(-5, '#ff963b','#b6412c','#ffde88');
     } else if (kind === 'beetle') {
       legs(-10, 6);
       const y = -8 + Math.abs(step);
@@ -1418,7 +1558,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     else if(dead)startedAt=performance.now();
     quip=null;
     restore();
-    bug=fallen=impact=null;score=eaten=nextBug=0;lastAttack='';
+    bug=fallen=impact=gas=null;score=eaten=nextBug=0;lastAttack='';
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
     sx=scrollX;sy=scrollY;
     scan();spawn();
@@ -1433,7 +1573,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       ctx.fillStyle='#0ac7b785';
       for(const p of platforms)if(p!==ground)ctx.fillRect(p.a,p.h-2,p.b-p.a,2);
     }
-    paintEffects();drawBug();
+    paintEffects();paintGas();drawBug();
     ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.scale(dir,1);
     if(drag)paintJets();
     const run=ground&&Math.abs(vx)>10, stride=run?Math.round(Math.sin(age*24)*3):0;
