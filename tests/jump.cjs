@@ -12,7 +12,7 @@ function part(start, end) {
 
 const physics = [
   part('  let raf', '  const colors'),
-  part('  function paragraphHeight', '  function scan'),
+  part('  function pageLineHeight', '  function scan'),
   part('  const gravity', '  const english='),
   part('  const actions=', '  let dead='),
 ].join('\n');
@@ -30,6 +30,9 @@ vm.runInNewContext(physics + `
     return min;
   }
   for (const height of [16, 19.2, 22, 24, 28, 32, 36, 40]) {
+    // A new document gets its own initial height.
+    delete window.__pageHopJumpHeight;
+    document.body = {lineHeight: height + 'px'};
     const paragraph = {lineHeight: height + 'px'};
     const line = i => ({h: 500 - height * i, a: 0, b: 900, paragraph});
     platforms = [line(0)];
@@ -41,14 +44,45 @@ vm.runInNewContext(physics + `
     hop();
     for (let i = 0; i < 50; i++) step(1 / 120);
     assert.equal(ground.h, 500 - 2 * height);
+    // Moving to differently styled text or respawning must keep that height.
+    paragraph.lineHeight = '72px';
+    ground = line(0); y = ground.h; grace = 0; airJumpReady = true;
+    assert.ok(Math.abs(500 - hop() - 2 * height) < .1);
+    spawn();
+    const startY = y;
+    assert.ok(Math.abs(startY - hop() - 2 * height) < .1);
   }
   platforms = [];
   ground = null;
-  assert.equal(paragraphHeight(), 24);
+  document.body = {};
+  assert.equal(pageLineHeight(), 24);
+  document.body = {lineHeight:'normal',fontSize:'20px'};
+  assert.equal(pageLineHeight(), 30);
+  document.body = null;
+  document.documentElement = {lineHeight:'28px'};
+  assert.equal(pageLineHeight(), 28);
+  document.body = {lineHeight:'24px'};
+  // Fresh runs must agree even when their spawn text and visible platforms differ.
+  for(const [height,top] of [[18,500],[72,650]]){
+    delete window.__pageHopJumpHeight;
+    platforms=[{a:100,b:600,h:top,paragraph:{lineHeight:height+'px'}}];
+    spawn();
+    assert.ok(Math.abs(top-hop()-48)<.1);
+  }
+  // Once initialized, later page style changes also cannot change jump height.
+  document.body.lineHeight='40px';
+  spawn();
+  assert.equal(jumpHeight,48);
+  document.body = {};
+  platforms = [];
+  delete window.__pageHopJumpHeight;
+  spawn();
+  assert.equal(jumpHeight, 48);
 
   function walk(gap, direction, speed, offset=0) {
-    const left={a:100,b:300,h:400};
-    const right={a:300+gap,b:600,h:400+offset};
+    const paragraph={lineHeight:'72px'};
+    const left={a:100,b:300,h:400,paragraph};
+    const right={a:300+gap,b:600,h:400+offset,paragraph};
     platforms=[left,right];
     ground=direction===1 ? left : right;
     x=direction===1 ? left.b-.5 : right.a+.5;
@@ -84,6 +118,7 @@ vm.runInNewContext(physics + `
   const card={hidden:true}, dead=false;
   input({type:'keydown',code:'ArrowDown',composedPath:()=>[{}],
     preventDefault(){},stopImmediatePropagation(){}});
+  assert.equal(jumpHeight,48);
   step(1/120);
   assert.equal(ground,null);
   assert.ok(vy>115);
@@ -102,5 +137,5 @@ vm.runInNewContext(physics + `
   for(let i=0;i<40;i++)step(1/120);
   assert.equal(ground,platforms[1]);
   assert.equal(y,424);
-`, {assert, performance, scrollX: 0, scrollY: 0, getComputedStyle: el => el}, {timeout: 2000});
+`, {assert, performance, window: {}, document: {}, scrollX: 0, scrollY: 0, getComputedStyle: el => el}, {timeout: 2000});
 console.log('jump heights, short gaps, walk-off acceleration and landings passed');

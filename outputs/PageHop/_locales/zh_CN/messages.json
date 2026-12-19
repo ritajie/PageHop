@@ -3,30 +3,12 @@
     "message": "PageHop · 路小跳"
   },
   "extensionDescription": {
-    "message": "把网页文字变成跳台，让网站图标跑跳、捉住啃字的小虫。点击扩展图标立即开始，或在前台网页空闲 60 秒后自动出现（可关闭）。点击路小跳可查看划水时间或停止游戏。"
+    "message": "点击扩展图标，把网页文字变成跳台。操控网站图标在字里行间跳跃，捉住啃字的小虫。"
   },
   "actionTitle": {
     "message": "路小跳 · 启动 / 重置 / 复活"
   },
   "restricted": {
     "message": "此页面无法运行路小跳，请在普通网页重试"
-  },
-  "optionsTitle": {
-    "message": "路小跳 · 自动启动"
-  },
-  "autoStartLabel": {
-    "message": "空闲 60 秒后自动启动"
-  },
-  "autoStartHint": {
-    "message": "仅在前台网页生效。关闭后仍可点击工具栏图标开始游戏。"
-  },
-  "loadError": {
-    "message": "读取失败，请重新打开选项。"
-  },
-  "saved": {
-    "message": "已保存"
-  },
-  "saveError": {
-    "message": "保存失败，请重试。"
   }
 }

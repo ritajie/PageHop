@@ -1,11 +1,15 @@
-.PHONY: check package
+.PHONY: check package stores
 check:
 	@for file in outputs/PageHop/*.js; do node --check "$$file" || exit 1; done
 	@for test in tests/*.cjs; do node "$$test" || exit 1; done
 	@python3 scripts/package.py --check
+	@PYTHONPATH=. python3 tests/stores.py
 
 package: check
 	@python3 scripts/package.py
+
+stores: check
+	@python3 scripts/package.py --with-360
 
 # Standalone homepage review, separate from the published playground.
 .PHONY: preview
