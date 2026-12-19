@@ -28,13 +28,13 @@ tests/game.cjs
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.output_tokens": "109030",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":116,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,158688,21885,7049501,0]]}",
-        "tlab.session_started_at": "2026-12-19T15:10:30Z",
-        "tlab.token_usage.input_tokens": "596926",
-        "tlab.token_usage.cache_read_tokens": "36017060",
+        "tlab.token_usage.input_tokens": "597979",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":10,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"248f3599b4835601a5f4853e9e1121cc495b79f369cf772a34e91cfd3816876d\",\"start_ms\":1797699973253,\"end_ms\":1797700100242,\"method\":\"native_interval\"},{\"source_key\":\"2f2c04894223b211409a5ffd43825b307a5078ebcfa7c435bbdbab50acf52e51\",\"start_ms\":1797700395851,\"end_ms\":1797700536385,\"method\":\"native_interval\"},{\"source_key\":\"dbdefcc7b567f91b3744dd8af0b3f577a146573627a497d5d8582d89465154fc\",\"start_ms\":1797702636469,\"end_ms\":1797702868922,\"method\":\"native_interval\"},{\"source_key\":\"30b78533210db5dd2cad1d61615286c6c9d15fd4910716f75abe4df01b9377ae\",\"start_ms\":1797703790213,\"end_ms\":1797704085505,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.token_usage.cache_read_tokens": "36185353",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.session_started_at": "2026-12-19T15:10:30Z",
+        "tlab.token_usage.output_tokens": "109087",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":117,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,159741,21942,7217794,0]]}"
       }
     }
   },
