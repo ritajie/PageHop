@@ -1124,7 +1124,8 @@ window.__pageHopStart = () => {
   }
   const types=['worm','ant','snail','beetle','fly','bombardier','aphid','hornet'];
   const isFlier=kind=>kind==='fly'||kind==='hornet';
-  const needles=[], hornetRange=350, aimTime=.8, needleGravity=180, stingerReach=30;
+  const needles=[], hornetRange=350, aimTime=.8, shotInterval=.4, burstSize=5, hornetCooldown=3;
+  const needleGravity=180, stingerReach=30;
   const eatenIcons=new Map();
   const bugs=[], knockouts=[], impacts=[], blasts=[];
   const impactDuration=.19, blastDuration=.46;
@@ -1138,7 +1139,8 @@ window.__pageHopStart = () => {
   const carryChance=.5, liftTime=3, carryTime=5, lowerTime=.9;
   const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
   const nextBirth=()=>age+18+Math.random()*6;
-  const canBreed=bug=>bug.kind==='aphid' && !bug.young && bug.ledge && !bug.target && !bug.departure;
+  const isAdultAphid=bug=>bug.kind==='aphid' && !bug.young;
+  const canBreed=bug=>isAdultAphid(bug) && bug.ledge && !bug.target && !bug.departure;
   const preparingBirth=bug=>canBreed(bug) && bugs.length<colonyLimit && age>=bug.birthAt-birthPose;
   const knockoutGravity=1120;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -1158,7 +1160,7 @@ window.__pageHopStart = () => {
   }
   function wander(bug){
     // Leave a short walk and the full birth animation after an overdue meal.
-    if(bug.kind==='aphid' && !bug.young)bug.birthAt=Math.max(bug.birthAt,age+3+birthPose);
+    if(isAdultAphid(bug))bug.birthAt=Math.max(bug.birthAt,age+3+birthPose);
     bug.hungryAt=age+4+Math.random()*4;
     bug.waitUntil=age+.25;
     bug.flight=null;
@@ -1353,7 +1355,7 @@ window.__pageHopStart = () => {
     bug.ledge=null;
     bug.waitUntil=age;
     if(ex===undefined){
-      // No other landing site in view. Leave this patch to the newborn.
+      // No other landing site in view. Fly off the page.
       ex=bug.x<W/2?-20:W+20;
       ey=Math.max(20,bug.y-100);
     }
@@ -1522,32 +1524,58 @@ window.__pageHopStart = () => {
     vx=side*370;vy=-290;knockback=.21;
     airJumpReady=true;
   }
-  function aimHornet(bug){
-    const dx=x-bug.x,dy=y-16-bug.y;
+  function hornetCharge(alert,tick){
+    const progress=alert.lastShot==null ? (tick-alert.at)/aimTime : (tick-alert.lastShot)/shotInterval;
+    return Math.min(1,progress);
+  }
+  function aimHornet(bug,dt){
+    if(age<(bug.readyAt??0))return;
+    // Check once behind us after retreating. Normal patrols only look ahead.
+    const returning=bug.readyAt!=null && !bug.target;
+    bug.readyAt=null;
+    const distance=Math.hypot(x-bug.x,y-16-bug.y);
+    const ahead=(x-bug.x)*bug.facing;
+    if(distance>hornetRange || (!returning && (bug.alert?ahead<0:ahead<=0))){
+      bug.alert=null;
+      return;
+    }
     if(!bug.alert){
-      if(age<(bug.readyAt??0) || Math.hypot(dx,dy)>hornetRange)return;
+      if(returning)bug.facing=Math.sign(x-bug.x)||bug.facing;
+      bug.alert={at:age,count:0,returning};
       bug.flight=null;
-      bug.alert={at:age};
+      if(bug.target){
+        bug.alert.takeoffY=bug.y;
+        releaseBite(bug);
+      }
+    }
+    const a=bug.alert;
+    if(a.takeoffY!=null)bug.y=Math.max(16,a.takeoffY-18*ease((age-a.at)/.2));
+    // Close some of the gap during the warning, then hover for the burst.
+    if(a.returning && !a.count && distance>avoidRadius){
+      const fraction=pace.hornet*dt/distance;
+      bug.x+=(x-bug.x)*fraction;
+      bug.y+=(y-16-bug.y)*fraction;
     }
     // Aim the abdomen along the initial tangent of a shallow ballistic arc.
-    const side=Math.sign(dx)||-bug.facing;
-    bug.facing=-side;
+    const dx=x-bug.x,dy=y-16-bug.y,side=bug.facing;
     const time=clamp(Math.hypot(dx,dy)/420+.1,.34,.95);
     const g=Math.min(needleGravity,8*Math.max(0,Math.min(bug.y,y-16)-8)/(time*time));
     const rise=dy-g*time*time/2;
-    bug.alert.tilt=-Math.atan2(rise,Math.abs(dx));
-    if(age-bug.alert.at<aimTime)return;
-    bug.alert=null;
-    bug.readyAt=age+4+Math.random()*2;
-    bug.hungryAt=bug.readyAt;
+    a.tilt=-Math.atan2(rise,Math.abs(dx));
+    // A close rush can cut short the first warning, never the reload.
+    const urgent=a.lastShot==null && distance<=2*stingerReach;
+    if(!urgent && hornetCharge(a,age)<1)return;
+    a.lastShot=age;
     // Launch from the extended tip. Never shoot through a close target.
     const offset=Math.min(.95,stingerReach/(Math.hypot(dx,rise)||1));
     needles.push({x:bug.x+dx*offset,y:bug.y+rise*offset,
       dx:dx*(1-offset)/time,dy:rise*(1-offset)/time,g,side});
-    // Break off along a fresh curve after firing, even if the player stands still.
-    const ex=clamp(bug.x-side*85,18,W-18);
-    const ey=clamp(bug.y+(bug.y<100?68:-62),32,H-24);
-    setFlight(bug,ex,ey,null,true);
+    if(++a.count===burstSize){
+      bug.alert=null;
+      bug.readyAt=age+hornetCooldown;
+      bug.hungryAt=Math.max(bug.hungryAt??0,bug.readyAt);
+      dodgeFlight(bug,-dx,-dy);
+    }
   }
   function advanceNeedles(oldX,oldY,dt){
     for(let i=needles.length-1;i>=0;i--){
@@ -1628,6 +1656,7 @@ window.__pageHopStart = () => {
     bug.x=edge;
     // Exactly one roll per edge encounter, regardless of frame rate.
     if(!bug.load && Math.random()<dropChance){
+      if(isAdultAphid(bug))return relocate(bug);
       bug.x+=bug.facing*.5;
       fall(bug);
     }else{
@@ -1773,10 +1802,11 @@ window.__pageHopStart = () => {
   }
   function advanceOne(bug,oldX,oldY,dt){
     if(bug.held)return;
-    const prevX=bug.x,prevY=bug.y,t=bug.target;
+    const prevX=bug.x,prevY=bug.y;
     // A pending page rescan pauses roaming, never the response to a rush.
     if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
-    if(!dead && !t && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug);
+    if(!dead && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug,dt);
+    const t=bug.target;
     if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
       if(bug.falling){
         if(fallStep(bug,dt))return;
@@ -2038,6 +2068,8 @@ window.__pageHopStart = () => {
     }
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy));
+    // Turn the tail toward the robot without flipping the hornet's field of view.
+    if(kind==='hornet' && alert)facing=-facing;
     ctx.scale(facing < 0 ? -1 : 1, 1);
     if (kind === 'aphid') {
       if(state.young){
@@ -2169,7 +2201,7 @@ window.__pageHopStart = () => {
       head(-4, '#586083', '#36314e', '#929ac9');
     } else if (kind === 'hornet') {
       const black='#181a26',red='#f73623',shade='#ac1624',shine='#ff9464';
-      const charge=alert?Math.min(1,(tick-alert.at)/aimTime):0;
+      const charge=alert?hornetCharge(alert,tick):0;
       if(alert){
         // Keep the warning upright even when aiming straight up or down.
         const top=cy<36?17:-35;
@@ -2178,7 +2210,7 @@ window.__pageHopStart = () => {
         box(offset-3,top,7,11);box(offset-3,top+12,7,6);
         box(offset-2,top+1,5,9,red);box(offset-2,top+13,5,4,red);
         box(offset-1,top+1,2,4,shine);
-        ctx.rotate(alert.tilt*Math.min(1,charge*3));
+        ctx.rotate(alert.tilt*ease((tick-alert.at)/.2));
       }
       // The needle slides out through a tapered, red-and-black abdomen.
       paintStinger(-stingerReach+Math.round(7*(1-charge)));

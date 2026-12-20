@@ -195,6 +195,23 @@ return {firstTouch,test(){
   sample=.1;place('ant',299.99);tick();
   assert.equal(bugs[0].facing,-1);assert(!bugs[0].falling);
   sample=.01;advance(.6);assert(!bugs[0].falling);assert(bugs[0].x<300);
+  // Only winged adults take off when stepping off either end of a row.
+  for(const [edge,side] of [[200,-1],[299.99,1]]){
+    place('aphid',edge,side);
+    const adult=bugs[0];
+    tick();
+    const route=adult.flight;
+    assert(route && !adult.falling && !adult.ledge);
+    assert.equal(route.ax,edge);
+    tick();
+    assert(adult.y<route.ay);
+    advance(route.duration);
+    assert(adult.ledge && !adult.flight && !adult.falling);
+    place('aphid',edge,side);
+    bugs[0].young=true;
+    tick();
+    assert(bugs[0].falling && !bugs[0].flight);
+  }
   place('worm',299.99);tick();assert(bugs[0].falling);
   const fallX=bugs[0].x;
   for(let i=0;i<90&&bugs[0].falling;i++){

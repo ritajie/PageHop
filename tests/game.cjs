@@ -222,7 +222,7 @@ function testGame(lang) {
     wander(h);h.waitUntil=age;
     simulate();
     assert.ok(!h.alert && h.flight);
-    h.x=x-side*270;h.y=y-16;
+    h.x=x-side*270;h.y=y-16;h.facing=side;
     simulate();
     assert.ok(h.alert && !h.flight);
     const at=h.alert.at;
@@ -240,28 +240,36 @@ function testGame(lang) {
     for(let i=0;i<4 && !needles.length;i++)simulate();
     assert.equal(needles.length,1);
     assert(age-at>=.8 && age-at<.82);
-    assert(h.flight && !h.alert && h.readyAt-age>=4 && h.readyAt-age<=6);
+    assert(h.alert && !h.flight);
     assert.equal(Math.sign(needles[0].dx),side);
     const tip=needles[0];
     assert(Math.abs(Math.hypot(tip.x-h.x,tip.y-h.y)-stingerReach)<.001);
     assert(Math.abs((tip.x-h.x)*tip.dy-(tip.y-h.y)*tip.dx)<.001);
-    const startY=needles[0].y;
+    const startY=tip.y,launchDy=tip.dy;
+    assert(Math.abs((x-tip.x)/tip.dx-.6)<1e-9);
+    const fired=age;
     for(let i=0;i<20;i++)simulate();
     assert(needles[0].y<startY-3);
+    for(let i=0;i<32 && needles.length===1;i++)simulate();
+    assert.equal(needles.length,2);
+    assert(age-fired>=.4-1e-9 && age-fired<.41);
+    assert.equal(needles[1].dx,tip.dx);
+    assert.equal(needles[1].dy,launchDy);
     const beforeHit=x;
     for(let i=0;i<80 && !knockback;i++)simulate();
-    assert.equal(needles.length,0);
+    assert(!needles.includes(tip));
     assert(knockback>0 && !ground && vy<0 && vx*side>0);
     keys.add(side>0?'ArrowLeft':'ArrowRight');
     for(let i=0;i<20;i++)simulate();
     assert((x-beforeHit)*side>50 && y<280 && !score);
-    assert.equal(h.alert,null);
+    assert(h.alert);
   }
   // Jump after the launch. The projectile must fly through the former spot.
   const duel=encounter();
   for(let i=0;i<4 && !needles.length;i++)simulate();
   const needle=needles[0];
   const speed=needle.dx;
+  hitBug(duel.h,null);
   for(let i=0;i<50;i++)simulate();
   buffer=.13;
   for(let i=0;i<48;i++)simulate();
@@ -269,19 +277,73 @@ function testGame(lang) {
   assert(needle.x>x+18 && y<245 && !knockback);
   for(let i=0;i<200;i++)simulate();
   assert.equal(needles.length,0);
-  assert(!duel.h.alert && !knockback);
-  // Returning to range before the cooldown ends cannot trigger a second shot.
-  const again=duel.h;
-  again.x=x-180;again.y=y-16;again.flight=null;
-  age=again.readyAt-.05;
+  assert(!knockback);
+  // Crossing to the blind side during a warning cancels the attack.
+  const {h:flanked}=encounter();
+  x=flanked.x-100;
   simulate();
-  assert.ok(!again.alert);
-  age=again.readyAt;
-  simulate();
-  assert.ok(again.alert);
-  hitBug(again,null);
-  for(let i=0;i<120;i++)simulate();
-  assert.equal(needles.length,0);
+  assert(!flanked.alert && flanked.flight && !needles.length);
+  // Holding forward at full speed should lead to repeated hits, even up close.
+  for(const side of [-1,1]){
+    for(const distance of [100,350]){
+      reset();
+      ground={a:0,b:800,h:300};platforms=[ground];
+      x=400+side*distance;y=ground.h;vx=-side*255;
+      const h=placeBug({kind:'hornet',x:400,y:y-16,facing:side,waitUntil:age});
+      keys.add(side>0?'ArrowLeft':'ArrowRight');
+      let hits=0;
+      for(let i=0;i<320 && !h.flight;i++){
+        const incoming=vx*side<0;
+        simulate();
+        if(incoming && knockback>0)hits++;
+        assert.equal(bugs[0],h);
+        assert((x-h.x)*side>contactRadius);
+      }
+      assert(hits>=2 && h.flight?.evading);
+    }
+  }
+  // Count launches independently of hits. A retreat must last three seconds
+  // even if the robot stays nearby, and only an in-range target draws it back.
+  for(const nearby of [true,false]){
+    reset();
+    ground={a:0,b:800,h:300};platforms=[ground];
+    x=530;y=ground.h;
+    const h=placeBug({kind:'hornet',x:400,y:y-16,facing:1,waitUntil:age});
+    function burst(){
+      let fired=0;
+      for(let i=0;i<320 && !h.flight;i++){
+        simulate();
+        fired+=needles.length;
+        needles.length=0;
+      }
+      assert.equal(fired,5);
+      assert(!h.alert && h.flight?.evading);
+    }
+    burst();
+    const lastShot=age;
+    for(let i=0;i<359;i++){
+      simulate();
+      assert(!h.alert && !needles.length);
+    }
+    assert(h.x<350);
+    // Put the robot behind the retreating hornet just before the range check.
+    x=nearby?h.x-h.facing*120:785;
+    const gap=Math.hypot(x-h.x,y-16-h.y);
+    assert.equal(gap<=350,nearby);
+    for(let i=0;i<2;i++)simulate();
+    if(nearby){
+      assert(h.alert && !h.flight);
+      assert(Math.abs(h.alert.at-lastShot-3)<.01);
+      for(let i=0;i<48;i++)simulate();
+      assert(Math.hypot(x-h.x,y-16-h.y)<gap-15);
+      burst();
+    }else{
+      assert(!h.alert && !needles.length);
+      x=h.x-h.facing*100;
+      simulate();
+      assert(!h.alert,'after leaving range, normal front-only detection resumes');
+    }
+  }
   // A crossing bullet and stinger both survive. Shooting down the hornet
   // doesn't cancel its already launched stinger.
   encounter(-1);
@@ -343,6 +405,37 @@ function testGame(lang) {
   html.textContent='字'.repeat(24);
   html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true};
   scan();
+
+  // A feeding hornet ignores the blind side. A frontal approach interrupts
+  // even the final bite, restores the letter and starts an airborne attack.
+  for(const side of [-1,1]){
+    ground=platforms[0];x=480-side*100;y=ground.h;
+    const h=placeBug({kind:'hornet',x:480,y:y-foot,facing:side,waitUntil:age});
+    const meal=foodAt(food[0],h.x+side*8);
+    startMeal(h,meal);
+    meal.arrival-=3;
+    simulate();
+    assert(h.target===meal && !h.alert && holes.has(meal.range));
+    const restingY=h.y;
+    meal.arrival=age-biteTime;
+    x=h.x+side*130;
+    simulate();
+    assert(!h.target && h.alert && !holes.has(meal.range) && !eaten);
+    assert(foodAt(food[0],meal.x));
+    for(let i=0;i<25;i++)simulate();
+    assert(h.y<restingY && h.alert && !needles.length);
+    for(let i=0;i<75;i++)simulate();
+    assert.equal(needles.length,1);
+    assert.equal(needles[0].side,side);
+    reset();
+  }
+  ground=platforms[0];x=380;y=ground.h;
+  const feeding=placeBug({kind:'hornet',x:480,y:y-foot,facing:1,waitUntil:age});
+  startMeal(feeding,foodAt(food[0],488));
+  keys.add('ArrowRight');
+  for(let i=0;i<70 && bugs.length;i++)simulate();
+  assert(score===1 && !bugs.length && !needles.length && !knockback);
+  reset();
 
   // Two flights can choose the same letter before either bug arrives.
   function incomingFly(at){
