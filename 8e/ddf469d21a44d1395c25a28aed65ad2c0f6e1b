@@ -23,13 +23,13 @@ README.md
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-20T09:14:03Z",
+        "tlab.token_usage.output_tokens": "4386",
+        "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":6,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"ab36694cecf44f8909cfa1e2dd03781533a07c4a423796eaa435368ce9646e75\",\"start_ms\":1797758043496,\"end_ms\":1797758076892,\"method\":\"native_interval\"},{\"source_key\":\"46216d26003a1143d79909051b54951359c2400337abcac95a964aa3ddb591ed\",\"start_ms\":1797758108256,\"end_ms\":1797758171015,\"method\":\"native_interval\"},{\"source_key\":\"e8bd2de417b2baa20ef55ff6c1bfb0b9fcb39ac11736a6be16f5c88af74d318a\",\"start_ms\":1797758282106,\"end_ms\":1797758327965,\"method\":\"native_interval\"},{\"source_key\":\"2d4919a2227658eadaa05b9f6e4e0216d616c7a3c8f3560fd0671fe3940f74e2\",\"start_ms\":1797758393322,\"end_ms\":1797758529083,\"method\":\"native_interval\"},{\"source_key\":\"db548cbb2a9f1b4782eab25165ee26403edb6c5c31cdee998634e4b20d0cf379\",\"start_ms\":1797758538891,\"end_ms\":1797758548755,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"2e225d64258e87c5e227d4c925217a8b320d04eac356d9c9df276629e423aecd\",\"reason\":\"missing_boundary\",\"start_ms\":1797758597404}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797757200,39371,4290,1119740,0]]}",
-        "tlab.token_usage.cache_read_tokens": "1119740",
-        "tlab.token_usage.input_tokens": "39371",
-        "tlab.token_usage.output_tokens": "4290",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797757200,41103,4386,1168830,0]]}",
+        "tlab.token_usage.input_tokens": "41103",
+        "tlab.token_usage.cache_read_tokens": "1168830",
+        "tlab.session_started_at": "2026-12-20T09:14:03Z"
       }
     }
   },
