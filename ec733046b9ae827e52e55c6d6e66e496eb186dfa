@@ -5,7 +5,7 @@ AGENTS.md
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "43b3c77d1481883aa76d65b92f728b3f8873e9ff",
+  "base_commit_sha": "ec733046b9ae827e52e55c6d6e66e496eb186dfa",
   "prompts": {},
   "sessions": {
     "s_1e4fd66654e244": {
