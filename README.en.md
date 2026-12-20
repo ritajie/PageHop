@@ -1,4 +1,6 @@
-# <img src="outputs/PageHop/48.png" width="36" alt=""> PageHop · 路小跳
+<div align="center">
+
+# <img src="outputs/PageHop/128.png" width="48" align="absmiddle" alt=""> PageHop · 路小跳
 
 [![Tests](https://github.com/ritajie/PageHop/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ritajie/PageHop/actions/workflows/tests.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-176c61)](LICENSE)
@@ -7,9 +9,11 @@
 
 PageHop is a browser extension that lets you jump and play on any web page.
 
-**[Play online](https://ritajie.github.io/PageHop/demo.html)** · **[Install PageHop](https://ritajie.github.io/PageHop/)** · **[Website](https://ritajie.github.io/PageHop/)**
-
 <picture><img src="web/assets/google-demo-macbook.webp" width="800" alt="PageHop jumps and catches bugs on Google"></picture>
+
+**[Play online](https://ritajie.github.io/PageHop/demo.html)** · **[How to install](https://ritajie.github.io/PageHop/#install)**
+
+</div>
 
 ## How to play
 
