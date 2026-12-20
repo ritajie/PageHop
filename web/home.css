@@ -153,8 +153,9 @@ p strong {
 
 .downloads img { width: 28px; height: 28px }
 .downloads svg { width: 17px; height: 17px; margin-left: 3px }
-.downloads a:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink); background: #fff5d4 }
-.downloads a:active { transform: translate(3px,4px); box-shadow: none }
+.downloads a[aria-disabled] { opacity: .58; cursor: not-allowed }
+.downloads a[href]:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink); background: #fff5d4 }
+.downloads a[href]:active { transform: translate(3px,4px); box-shadow: none }
 
 figure {
   margin: clamp(48px, 7.5svh, 86px) auto 0;
