@@ -361,6 +361,8 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     const next=[];
     const range=document.createRange();
+    const html=document.documentElement,body=document.body;
+    let bodyOverflowOnViewport=false;
     // Walk visible subtrees, preserving wrapped lines as separate ledges.
     function visit(el, left, top, right, bottom, fixed, flow){
       if(el===host || eatenIcons.has(el) || next.length>3500 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD)$/.test(el.tagName)) return;
@@ -409,11 +411,16 @@ window.__pageHopStart = ({idle=false}={}) => {
           }
         }
       }
-      if(css.display!=='contents'){
+      // Root overflow applies to the viewport. With visible overflow on html,
+      // the viewport takes body's overflow instead, unless containment intervenes.
+      // Both boxes can have zero height above an absolutely positioned app.
+      if(el===html){
+        bodyOverflowOnViewport=css.overflowX==='visible' && css.overflowY==='visible' && css.contain==='none';
+      }else if(css.display!=='contents' && !(el===body && bodyOverflowOnViewport && css.contain==='none')){
         if(css.overflowX!=='visible'){left=Math.max(left,r.left);right=Math.min(right,r.right)}
         if(css.overflowY!=='visible'){top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom)}
         if(right<=left||bottom<=top) return;
-        if(!nearby && r.height>0 && r.width>0 && el!==document.documentElement && el!==document.body) return;
+        if(!nearby && r.height>0 && r.width>0 && el!==body) return;
       }
       for(let n=el.firstChild;n;n=n.nextSibling){
         if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow);
@@ -441,7 +448,7 @@ window.__pageHopStart = ({idle=false}={}) => {
         }
       }
     }
-    visit(document.documentElement,0,0,W,H,false);
+    visit(html,0,0,W,H,false);
     // Placeholder ledges support walking but have no page text to shoot.
     glyphs=next.filter(p=>!p.space && !fields.has(p.node));
     platforms=joinTextLines(next);
