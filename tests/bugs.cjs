@@ -43,6 +43,7 @@ let bits=[],cuts=new Map(),holes=new Set(),colors={},sx=0,sy=0,fields=new Map();
 let vx=0,vy=0,ground=null,grace=0,buffer=0,drop=0,airJumpReady=true,flash=0,drag=null,knockback=0;
 let press=null;
 function release(){drag=press=null}
+function resetJumps(){}
 let celebrations=0,cardAnchor=null;
 function celebrate(){celebrations++}
 let sample=.45;
@@ -135,11 +136,11 @@ return {firstTouch,test(){
   advance(5);assert.equal(bugs[0].target.node,node);
   const partial=bugs[0].target;
   assert.equal(foodAt(icon,175),null,'a second bug cannot claim a partially eaten icon');
-  age=partial.arrival+15.01;bite(bugs[0],partial);
-  assert.equal(partial.mask.currentTime,500);
+  age=partial.arrival+6.01;bite(bugs[0],partial);
+  assert.equal(partial.mask.currentTime,400);
   hitBug(bugs[0],null);assert.equal(cancelled,1);assert.equal(eatenIcons.size,0);
   finishFall();awaitSpawn();advance(8);const full=bugs[0].target;
-  age=full.arrival+30.1;bite(bugs[0],full);
+  age=full.arrival+15.1;bite(bugs[0],full);
   assert.equal(eatenIcons.size,1);assert.equal(eaten,1);
   assert.equal(foodAt(icon,175),null,'the icon stays unavailable before the next scan');
   syncBug([]);dirty=false;assert.ok(bugs[0].falling);
@@ -166,7 +167,7 @@ return {firstTouch,test(){
     const t=bugs[0].target;
     assert(t && t.range);
     const foodX=bugs[0].x;
-    for(let i=0;i<23;i++){
+    for(let i=0;i<8;i++){
       advance(1);
       syncBug(row);
       assert.equal(bugs[0].target,t);
@@ -180,7 +181,7 @@ return {firstTouch,test(){
   place('worm',240);advance(9);
   const prior=bugs[0],meal=bugs[0].target;
   assert(meal);
-  age=meal.arrival+29.99;bite(bugs[0],meal);
+  age=meal.arrival+14.99;bite(bugs[0],meal);
   assert.equal(bugs[0].target,meal);assert.equal(eaten,1);
   age+=.02;bite(bugs[0],meal);
   assert.equal(holes.size,1);assert.equal(cuts.get(textNode)[0],meal.range);
@@ -239,7 +240,7 @@ return {firstTouch,test(){
   advance(3);assert.equal(bugs[0].target,null);
   for(let i=0;i<3000&&!bugs[0].target;i++)tick();
   assert(bugs[0].target);const still=bugs[0].x,flightMeal=bugs[0].target;
-  advance(28);assert.equal(bugs[0].target,flightMeal);assert.equal(bugs[0].x,still);
+  advance(biteTime-2);assert.equal(bugs[0].target,flightMeal);assert.equal(bugs[0].x,still);
   advance(2.1);assert.equal(bugs[0].target,null);assert.equal(eaten,3);
   // A knockout is visual only. It passes through platforms and cannot score twice.
   bugs.length=0;dirty=false;
@@ -379,7 +380,7 @@ return {firstTouch,test(){
   assert.ok(bugs[0].x>320 && !bugs[0].alert && !blasts.length);
   bugs[0].hungryAt=age;tick();
   assert.ok(bugs[0].target);
-  advance(30.1);
+  advance(biteTime+.1);
   assert.ok(!bugs[0].target && dirty);
   bugs.length=0;dirty=false;syncBug([line(200,240)]);
   robotAt(220);place('fly',228);bugs[0].ledge=null;
@@ -393,13 +394,15 @@ return {firstTouch,test(){
   const mom=bugs[0], home=mom.ledge;
   assert.equal(mom.kind,'aphid');
   assert(mom.birthAt-age>=18 && mom.birthAt-age<=24);
+  // Schedule birth during this meal to exercise the deferral.
+  mom.birthAt=age+18;
   sample=.42;
   advance(14.9);
   assert.equal(bugs.length,1);
   const original=mom.target;
   assert.ok(original?.stage && holes.has(original.range));
   const priorEaten=eaten;
-  advance(10);
+  advance(3.2);
   assert.equal(bugs.length,1);
   assert(age>mom.birthAt && !preparingBirth(mom));
   assert.equal(mom.target,original);
@@ -454,7 +457,7 @@ return {firstTouch,test(){
   nextBug=Infinity; // Isolate the nymph's life cycle from periodic arrivals.
   advance(10);
   assert(baby.target && baby.target!==original);
-  advance(30);
+  advance(biteTime);
   assert.equal(eaten,priorEaten+2);
   dirty=false;syncBug(rows);
   baby.hungryAt=Infinity;

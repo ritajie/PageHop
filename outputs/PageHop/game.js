@@ -473,6 +473,26 @@ window.__pageHopStart = () => {
   const strideWidth=20, edgeGrace=.09;
   const jumpHeight=72;
   let knockback=0;
+  let jumpStart=null,dragHintDone=false;
+  const misses=[];
+  function resetJumps(){
+    jumpStart=null;
+    misses.length=0;
+  }
+  function checkLanding(){
+    // Count a double jump only once, when the player returns to the same area.
+    const start=jumpStart;
+    jumpStart=null;
+    const nearby=p=>Math.abs(p.y-y)<8 && Math.abs(p.x-x)<=96;
+    if(!start || !nearby(start)){misses.length=0;return}
+    misses.push(start);
+    if(misses.length>4)misses.shift();
+    if(misses.length<4 || age-misses[0].at>8 || !misses.every(nearby) || quip)return;
+    if(!platforms.some(p=>p.h>=33 && p.h<=y-8 && p.b>15 && p.a<=W-15))return;
+    quip={text:dragHintText,at:age};
+    dragHintDone=true;
+    resetJumps();
+  }
   const overlaps=p=>x>=p.a && x<p.b;
   // Keep walking over a short break in the same row. The gap stays open
   // for jumps, deliberate drops and landings from above.
@@ -485,6 +505,7 @@ window.__pageHopStart = () => {
     return overlaps(next) ? next : from;
   }
   function spawn(avoid=[]){
+    resetJumps();
     const score=p=>Math.abs(p.h-H*.56)+Math.abs((p.a+p.b)/2-W*.42)*.35+Math.max(0,22-(p.b-p.a));
     // If a bug occupies the middle, try the far end of the same line.
     function startX(p){
@@ -676,17 +697,18 @@ window.__pageHopStart = () => {
     '下次许愿，记得带上我。',
     '好啦，这一秒是咱俩的。'
   ]};
-  let quotes;
+  let quotes,dragHintText;
   const recent=[];
   let quip=null;
   function celebrate(){
+    resetJumps();
     const pool=quotes.filter(line=>!recent.includes(line));
     const text=pool[Math.floor(Math.random()*pool.length)];
     recent.push(text);
     if(recent.length>16)recent.shift();
     quip={text,at:age};
   }
-  const quipHeight=26;
+  const quipHeight=26, quipDuration=3;
   function quipTop(){
     const above=y-32-7-quipHeight;
     return above>=4 ? above : y+7;
@@ -696,18 +718,18 @@ window.__pageHopStart = () => {
     // Keep the speech bubble clear of the tumble, especially after an upward hit.
     if(knockouts.length){quip.at=age;return}
     const t=age-quip.at;
-    if(t>=2){quip=null;return}
+    if(t>=quipDuration){quip=null;return}
     ctx.save();
-    ctx.globalAlpha=Math.min(1,t/0.16,(2-t)/0.48);
+    ctx.globalAlpha=Math.min(1,t/0.16,(quipDuration-t)/0.48);
     ctx.font='400 12px system-ui,sans-serif';
     const w=Math.min(Math.max(32,W-12),Math.ceil(ctx.measureText(quip.text).width)+18);
     const left=Math.max(6,Math.min(W-w-6,x-w/2));
     const top=quipTop();
-    ctx.fillStyle='rgba(251,250,246,.87)';
+    ctx.fillStyle='rgba(251,250,246,.97)';
     ctx.strokeStyle='rgba(50,60,72,.12)';
     ctx.lineWidth=1;
     ctx.beginPath();ctx.roundRect(Math.round(left)+.5,Math.round(top)+.5,w,quipHeight,8);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#52606d';ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
+    ctx.fillStyle='#344150';ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
     ctx.fillText(quip.text,left+9,top+quipHeight/2,w-18);
     ctx.restore();
   }
@@ -771,7 +793,7 @@ window.__pageHopStart = () => {
       if(grace<=0){
         airJumpReady=false;
         flash=.14;
-      }
+      }else if(!dragHintDone)jumpStart={x,y,at:age};
       ground=null;
       buffer=grace=drop=0;
     }
@@ -793,6 +815,7 @@ window.__pageHopStart = () => {
   }
   function land(p){
     ground=p;airJumpReady=true;y=p.h;vy=0;flash=.14;
+    if(!dragHintDone)checkLanding();
   }
   let dead=false,waterTime=0;
   const drops=[];
@@ -1008,6 +1031,7 @@ window.__pageHopStart = () => {
   function renderLanguage(lang){
     if(quotes!==quotesByLanguage[lang]){
       quotes=quotesByLanguage[lang];
+      dragHintText=lang==='en'?'Try dragging me up with your mouse':'试试用鼠标把我拽上去';
       recent.length=0;
       quip=null;
     }
@@ -1062,6 +1086,9 @@ window.__pageHopStart = () => {
         bug.falling=false;
       }else{
         drag=pointer;
+        dragHintDone=true;
+        resetJumps();
+        if(quip?.text===dragHintText)quip=null;
         ground=null;keys.clear();airJumpReady=true;
         vx=vy=grace=drop=buffer=flash=knockback=0;
       }
@@ -1167,7 +1194,7 @@ window.__pageHopStart = () => {
   const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10,hornet:56};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
-  const biteTime=30, respawn=.72, dropChance=.1, foot=9;
+  const biteTime=15, respawn=.72, dropChance=.1, foot=9;
   const carryChance=.5, liftTime=3, carryTime=5, lowerTime=.9;
   const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
   const nextBirth=()=>age+18+Math.random()*6;
@@ -1552,6 +1579,7 @@ window.__pageHopStart = () => {
   }
   function repel(side){
     if(drag)release();
+    resetJumps();
     ground=null;grace=drop=buffer=0;
     vx=side*370;vy=-290;knockback=.21;
     airJumpReady=true;
@@ -2410,10 +2438,10 @@ window.__pageHopStart = () => {
   }
   window[slot]={reset,restart,stop,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
-  on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();clearKeycaps();release()};
+  on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();clearKeycaps();release();resetJumps()};
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});
-  on('scroll',()=>dirty=true);on('resize',resize);on('load',()=>dirty=true);
+  on('scroll',()=>{dirty=true;resetJumps()});on('resize',resize);on('load',()=>dirty=true);
   for(const type of ['focusin','focusout','input','transitionend']){
     on(type,({target})=>{
       if(type==='focusin'&&editing(target))keys.clear();

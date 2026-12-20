@@ -23,7 +23,7 @@ const element = () => ({
   },
   setAttribute(name,value) {this[name]=value;}, attachShadow: element, getContext: () => ({
     setTransform(){}, clearRect(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
-    fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){},
+    fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){}, roundRect(){}, fill(){}, stroke(){},
     measureText:()=>({width:16,actualBoundingBoxAscent:14,actualBoundingBoxDescent:2}),
   }),
   getBoundingClientRect: () => rect,
@@ -853,6 +853,60 @@ window.__pageHopStart();`, context, {timeout: 2000});
   assert.equal(document.adoptedStyleSheets.length, 0);
   assert.equal(listeners.size,0);
   assert.ok(removed);
+
+  // Run two independent sessions so using the mouse first can suppress the hint.
+  for(const draggedFirst of [false,true]){
+    context.draggedFirst=draggedFirst;
+    vm.runInContext(setup + `
+      const floor={a:0,b:800,h:400}, ledge={a:0,b:800,h:360}, high={a:0,b:800,h:150};
+      platforms=[floor];
+      spawn();
+      function jump(double=false){
+        buffer=.13;
+        for(let i=0;i<150;i++){
+          if(double && i===36)buffer=.13;
+          step(1/120);
+          if(ground)return;
+        }
+        assert.fail('Jump did not land');
+      }
+      function dragPlayer(){
+        const pointer=clientX=>({clientX,clientY:y-16,pointerId:1,button:0,
+          isPrimary:true,preventDefault(){},stopPropagation(){}});
+        handle.onpointerdown(pointer(x));
+        handle.onpointermove(pointer(x+10));
+        handle.onpointerup(pointer(x));
+      }
+      if(draggedFirst)dragPlayer();
+      for(let i=0;i<4;i++)jump();
+      assert.equal(quip,null,'no higher destination');
+      platforms=[high,floor];
+      age+=9;
+      jump(true);jump(true);jump();
+      assert.equal(quip,null,'a double jump counts as one attempt');
+      platforms=[high,ledge,floor];
+      jump();
+      assert.equal(ground,ledge);
+      for(let i=0;i<3;i++)jump();
+      assert.equal(quip,null,'gaining height clears the streak');
+      jump();
+      if(draggedFirst)assert.equal(quip,null,'the player already knows how to drag');
+      else{
+        assert.equal(quip.text,lang==='en'?'Try dragging me up with your mouse':'试试用鼠标把我拽上去');
+        age+=2.4;paintQuip();
+        assert.equal(ctx.globalAlpha,1);
+        age+=.7;paintQuip();
+        assert.equal(quip,null);
+        reset();
+        platforms=[high,ledge,floor];
+        spawn();
+        for(let i=0;i<5;i++)jump();
+        assert.equal(quip,null,'reset must not repeat a hint');
+      }
+      stop();
+    };
+    window.__pageHopStart();`,context,{timeout:2000});
+  }
 }
 (async()=>{
   await testGame('en');
