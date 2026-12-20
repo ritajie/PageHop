@@ -9,7 +9,7 @@
 
 **[在线试玩](https://ritajie.github.io/PageHop/demo.html)** · **[安装扩展](https://ritajie.github.io/PageHop/)** · **[官网](https://ritajie.github.io/PageHop/)**
 
-<video src="web/assets/google-demo-macbook.mp4" autoplay muted loop playsinline controls width="800" aria-label="路小跳在 Google 搜索页跳跃捉虫"><a href="https://ritajie.github.io/PageHop/assets/google-demo-macbook.mp4">观看演示视频</a></video>
+<a href="https://ritajie.github.io/PageHop/assets/google-demo-macbook.mp4"><img src="web/assets/google-demo-macbook.webp" width="800" alt="路小跳在 Google 搜索页跳跃捉虫，点击观看原视频"></a>
 
 ## 怎么玩？
 

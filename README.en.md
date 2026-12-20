@@ -9,7 +9,7 @@ PageHop is a browser extension that lets you jump and play on any web page.
 
 **[Play online](https://ritajie.github.io/PageHop/demo.html)** · **[Install PageHop](https://ritajie.github.io/PageHop/)** · **[Website](https://ritajie.github.io/PageHop/)**
 
-<video src="web/assets/google-demo-macbook.mp4" autoplay muted loop playsinline controls width="800" aria-label="PageHop jumps and catches bugs on Google"><a href="https://ritajie.github.io/PageHop/assets/google-demo-macbook.mp4">Watch the demo</a></video>
+<a href="https://ritajie.github.io/PageHop/assets/google-demo-macbook.mp4"><img src="web/assets/google-demo-macbook.webp" width="800" alt="PageHop jumps and catches bugs on Google. Click to watch the original video."></a>
 
 ## How to play
 
