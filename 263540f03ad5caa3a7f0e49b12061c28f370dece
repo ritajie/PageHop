@@ -14,7 +14,7 @@ outputs/试玩.html
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "32d91231718f3f25d94a98c3c5783a8eb42dd80d",
+  "base_commit_sha": "263540f03ad5caa3a7f0e49b12061c28f370dece",
   "prompts": {},
   "sessions": {
     "s_28d510842d60ad": {

@@ -17,7 +17,7 @@ tests/game.cjs
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "8ba68f0afcad3dd126c4c84a541a3633a6aaf992",
+  "base_commit_sha": "cfe5a7afd3dad048b76a43dbd9fc0be7b8ca10fc",
   "prompts": {},
   "sessions": {
     "s_a1b283bd30e63d": {

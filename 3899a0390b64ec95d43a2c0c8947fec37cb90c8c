@@ -25,7 +25,7 @@ tests/bugs.cjs
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "8780e59e8887fbf058a6194a17b186cd8ab32a15",
+  "base_commit_sha": "3899a0390b64ec95d43a2c0c8947fec37cb90c8c",
   "prompts": {},
   "sessions": {
     "s_f760146fd165df": {

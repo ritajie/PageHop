@@ -15,7 +15,7 @@ tests/options.cjs
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "9e682d691a6ab4914986171b6ccc5c2c24d0cebb",
+  "base_commit_sha": "e935fe069a6d2a2d6d5c78829d9e643dfe330cf0",
   "prompts": {},
   "sessions": {
     "s_28d510842d60ad": {

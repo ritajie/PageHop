@@ -12,7 +12,7 @@ docs/guide.md
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "7adc5ac3931197f7bbf75dfeae1f475206d3fbea",
+  "base_commit_sha": "f62d2f06c3a34f8e185af90cd2f70e9595b06fd5",
   "prompts": {},
   "sessions": {
     "s_0e04b07fe87ace": {

@@ -13,7 +13,7 @@ outputs/PageHop/game.js
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "9a78718b21b0a4871075fc4a64fef53adf741bb3",
+  "base_commit_sha": "b65d30e2b1b3964bc02a5f309047a8ef9d49239a",
   "prompts": {},
   "sessions": {
     "s_bbde2681ccbcad": {

@@ -6,7 +6,7 @@ outputs/PageHop/_locales/zh_CN/messages.json
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "ee03d67dc99d2db0e4e6ae6d3e8c8ea85039f070",
+  "base_commit_sha": "48f207c9118c7280fe813b124ff7cba24b268521",
   "prompts": {},
   "sessions": {
     "s_5674832f589e1b": {

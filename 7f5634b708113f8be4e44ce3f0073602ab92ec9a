@@ -7,7 +7,7 @@ outputs/PageHop/game.js
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "edb37785f11fcbb2fcb6c5662fc90cf51c735a56",
+  "base_commit_sha": "7f5634b708113f8be4e44ce3f0073602ab92ec9a",
   "prompts": {},
   "sessions": {
     "s_5c70f7f87eeae8": {

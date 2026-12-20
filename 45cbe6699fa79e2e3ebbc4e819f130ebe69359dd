@@ -22,7 +22,7 @@ outputs/试玩.html
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "96a457e035e866a598dcdc9ec1298731ff29aa94",
+  "base_commit_sha": "45cbe6699fa79e2e3ebbc4e819f130ebe69359dd",
   "prompts": {},
   "sessions": {
     "s_28d510842d60ad": {

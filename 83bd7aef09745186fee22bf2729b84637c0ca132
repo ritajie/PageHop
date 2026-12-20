@@ -144,7 +144,7 @@ outputs/store/privacy.html
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "cd561cf5cf52c5a4305b20e872e6f9bf5bd33b05",
+  "base_commit_sha": "83bd7aef09745186fee22bf2729b84637c0ca132",
   "prompts": {},
   "sessions": {
     "s_09ff5fae4b259d": {

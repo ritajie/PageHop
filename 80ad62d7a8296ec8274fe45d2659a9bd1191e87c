@@ -28,7 +28,7 @@ outputs/store/商店文案.md
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "a30b80cdefd81d2d5545d9ed6e35e365345391da",
+  "base_commit_sha": "80ad62d7a8296ec8274fe45d2659a9bd1191e87c",
   "prompts": {},
   "sessions": {
     "s_69e08eff308ab2": {
