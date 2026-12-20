@@ -88,6 +88,7 @@ return {firstTouch,test(){
   }
   assert.equal(counts.size,7);
   for(const kind of types)assert.equal(counts.get(kind),100,kind);
+  nextBug=age;
   for(let i=0;i<types.length;i++){
     sample=(i+.5)/types.length;
     if(knockouts[0])finishFall();
@@ -101,7 +102,7 @@ return {firstTouch,test(){
     bugs[0].x=100;bugs[0].y=80;
     x=100;y=58;
     touchBug(bugs[0],100,168);
-    assert.equal(impact.touch.move,'up');assert.equal(bugs.length,0);assert.equal(score,i+1);
+    assert.equal(impacts.at(-1).touch.move,'up');assert.equal(bugs.length,0);assert.equal(score,i+1);
     assert.equal(knockouts[0].kind,types[i]);assert.equal(knockouts[0].facing,prior.facing);
     assert.equal(knockouts[0].at,age);assert.equal(knockouts[0].y,80);
     touchBug(bugs[0],100,168);assert.equal(score,i+1);
@@ -125,12 +126,14 @@ return {firstTouch,test(){
   assert.equal(bugs[0].target,null);
   advance(5);assert.equal(bugs[0].target.node,node);
   const partial=bugs[0].target;
+  assert.equal(foodAt(icon,175),null,'a second bug cannot claim a partially eaten icon');
   age=partial.arrival+15.01;bite(bugs[0],partial);
   assert.equal(partial.mask.currentTime,500);
   hitBug(bugs[0],null);assert.equal(cancelled,1);assert.equal(eatenIcons.size,0);
   finishFall();awaitSpawn();advance(8);const full=bugs[0].target;
   age=full.arrival+30.1;bite(bugs[0],full);
   assert.equal(eatenIcons.size,1);assert.equal(eaten,1);
+  assert.equal(foodAt(icon,175),null,'the icon stays unavailable before the next scan');
   syncBug([]);dirty=false;assert.ok(bugs[0].falling);
   hitBug(bugs[0],null);assert.equal(eatenIcons.size,1);assert.equal(cancelled,1);
   finishFall();
@@ -138,11 +141,13 @@ return {firstTouch,test(){
   const line=(a,b,h=150,flow=textNode)=>({node:textNode,a,b,top:h-2,bottom:h+18,h,flow,icon:false});
   function place(kind,at,facing=1){
     bugs.length=0;
+    nextBug=age+spawnInterval;
     bugs.push({kind,x:at,y:150-foot,ledge:ledges[0],scrollX:sx,scrollY:sy,target:null,facing,birthAt:Infinity});
     wander(bugs[0]);bugs[0].waitUntil=age;
   }
   const row=[line(200,440)];
   syncBug(row);dirty=false;
+  sample=.6; // Exercise the eating branch for ants too.
   for(const kind of types.filter(k=>k!=='fly')){
     place(kind,230);
     const before=bugs[0].x;
@@ -254,9 +259,9 @@ return {firstTouch,test(){
   bugs.length=0;syncBug(row);
   assert(types.includes('bombardier'));
   place('bombardier',280);robotAt(420);advance(.4);
-  assert.equal(bugs[0].facing,1);assert.equal(knockback,0);assert.equal(gas,null);
+  assert.equal(bugs[0].facing,1);assert.equal(knockback,0);assert.equal(blasts.length,0);
   for(const side of [1,-1]){
-    gas=null;
+    blasts.length=0;
     if(side>0){
       place('bombardier',320,side);robotAt(417);
     }else{
@@ -265,32 +270,32 @@ return {firstTouch,test(){
     // An approaching robot and a stationary one both trigger the warning turn.
     for(let i=0;i<20;i++)moveTo(x+vx/120);
     assert.equal(bugs[0].facing,-side);
-    assert.equal(vy,0);assert.equal(knockback,0);assert.equal(gas,null);
+    assert.equal(vy,0);assert.equal(knockback,0);assert.equal(blasts.length,0);
     for(let i=0;i<24&&!knockback;i++)moveTo(x+vx/120);
     assert(vx*side>0 && vy<0 && knockback>0,'the blast pushes out and up');
-    assert.equal(ground,null);assert.equal(gas.side,side);
+    assert.equal(ground,null);assert.equal(blasts.at(-1).side,side);
   }
   // Rush from either side, including inside the warning distance and while
   // waiting for a layout rescan. The turn must not expose the guarded side.
   for(const side of [-1,1]){
     for(const distance of [24,48,79,117,145]){
       dirty=distance===79;
-      gas=null;place('bombardier',320,side);
+      blasts.length=0;place('bombardier',320,side);
       robotAt(320+distance*side);vx=-side*255;
       const points=score;
       for(let i=0;i<72 && bugs[0] && !knockback;i++)moveTo(x+vx/120);
-      assert.ok(bugs[0] && score===points && knockback>0 && gas?.side===side);
+      assert.ok(bugs[0] && score===points && knockback>0 && blasts.at(-1)?.side===side);
       assert.ok((x-bugs[0].x)*side>0 && vx*side>0);
     }
   }
   dirty=false;
   // Escaping the original line of fire during the wind-up avoids the blast.
   for(const [px,py] of [[417,70],[235,150]]){
-    gas=null;place('bombardier',320);
+    blasts.length=0;place('bombardier',320);
     robotAt(417);advance(.13);
     assert.equal(bugs[0].facing,-1);
     robotAt(px,py);advance(.35);
-    assert.equal(gas.side,1,'a missed blast stays on the original side');
+    assert.equal(blasts.at(-1).side,1,'a missed blast stays on the original side');
     assert.equal(knockback,0);assert.equal(vx,0);assert.equal(vy,0);
   }
   // Turning to defend must not abandon the partially eaten letter.
@@ -309,8 +314,8 @@ return {firstTouch,test(){
   // Approaches from the rear and direct jumps still score on first contact.
   for(const [px,py,move] of [[240,150,'side'],[320,235,'up']]){
     const points=score;
-    gas=null;place('bombardier',320);robotAt(px,py);advance(.4);
-    assert.equal(gas,null);
+    blasts.length=0;place('bombardier',320);robotAt(px,py);advance(.4);
+    assert.equal(blasts.length,0);
     assert.equal(knockback,0);assert.equal(bugs[0].facing,1);
     moveTo(bugs[0].x,bugs[0].y+16);
     assert.equal(bugs.length,0);assert.equal(score,points+1);assert.equal(lastAttack,move);
@@ -341,12 +346,12 @@ return {firstTouch,test(){
   bugs[0].hungryAt=age;tick();
   assert(bugs[0].flight.meal.x>=400,'prefer the unguarded food');
   // With no robot on the page, its last position is safe to visit and eat at.
-  dead=true;gas=null;bugs.length=0;syncBug(row);
+  dead=true;blasts.length=0;bugs.length=0;cuts.clear();holes.clear();syncBug(row);
   robotAt(320);sample=.8;spawnBug();
   assert.equal(bugs[0].kind,'bombardier');
   bugs[0].facing=1;robotAt(355);
   advance(.9);
-  assert.ok(bugs[0].x>320 && !bugs[0].alert && !gas);
+  assert.ok(bugs[0].x>320 && !bugs[0].alert && !blasts.length);
   bugs[0].hungryAt=age;tick();
   assert.ok(bugs[0].target);
   advance(30.1);
@@ -356,7 +361,7 @@ return {firstTouch,test(){
   bugs[0].hungryAt=age;tick();
   assert.ok(bugs[0].flight.meal && !bugs[0].flight.evading);
   // All ages use the same game clock, even while the robot is under water.
-  bugs.length=0;sy=0;sample=.9;
+  bugs.length=0;cuts.clear();holes.clear();sy=0;sample=.9;
   const rows=[line(200,440),line(260,600,245),line(390,680,325)];
   syncBug(rows);
   spawnBug();
@@ -421,6 +426,7 @@ return {firstTouch,test(){
   dead=false;robotAt(10,490);
   hitBug(mom,null);
   assert.equal(bugs.length,1);
+  nextBug=Infinity; // Isolate the nymph's life cycle from periodic arrivals.
   advance(10);
   assert(baby.target && baby.target!==original);
   advance(30);
@@ -457,27 +463,70 @@ return {firstTouch,test(){
   assert.equal(parent.ledge,ledges[0]);
   // A single mother at the cap must not queue extra births.
   parent.birthAt=age;
-  for(let i=0;i<9;i++)bugs.push({...bugs[1],x:210+i*24});
+  for(let i=0;i<17;i++)bugs.push({...bugs[1],x:210+i*13});
   tick();
-  assert.equal(bugs.length,12);
-  assert.equal(bugs.filter(b=>b.young).length,11);
+  assert.equal(bugs.length,20);
+  assert.equal(bugs.filter(b=>b.young).length,19);
   assert(parent.departure && !parent.flight);
   advance(1.41);
   assert.equal(bugs.filter(b=>b.flight).length,1);
   advance(4);
   parent.birthAt=age;
   tick();
-  assert.equal(bugs.length,12);
+  assert.equal(bugs.length,20);
   assert(parent.birthAt>age && !parent.flight);
   dead=false;
   const points=score;
   for(const b of [...bugs])hitBug(b,null);
-  assert.equal(score,points+12);
+  assert.equal(score,points+20);
   assert.equal(bugs.length,0);
-  assert.equal(knockouts.length,12);
+  assert.equal(knockouts.length,20);
+  assert.equal(impacts.length,20,'a simultaneous hit must keep every impact');
   robotAt(10,490);finishFall();awaitSpawn();
+  assert.equal(impacts.length,0);
   assert.equal(bugs.length,1);
   assert.equal(celebrations,score);
+
+  // Keep the original insect alive and advance the game clock to each deadline.
+  disappear(bugs[0]);
+  syncBug([line(100,900)]);sample=.4;spawnBug();
+  const first=bugs[0],since=age;
+  first.waitUntil=Infinity;
+  advance(59.99);
+  assert.equal(bugs.length,1);
+  age=since+60;advanceBug(x,y,0);
+  assert.equal(bugs.length,2);
+  assert.equal(bugs[0],first);
+  assert(Math.abs(first.x-bugs[1].x)>=30);
+  bugs[1].waitUntil=Infinity;
+  age=since+90;hitBug(bugs[1],null);
+  advance(2);
+  assert.equal(bugs.length,1,'partial clear must not cause a quick respawn');
+  assert.equal(nextBug,since+120);
+  for(let n=2;n<=20;n++){
+    age=since+60*n;advanceBug(x,y,0);
+    assert.equal(bugs.length,n);
+    bugs[n-1].waitUntil=Infinity;
+  }
+  assert.equal(new Set(bugs.map(b=>b.x)).size,20);
+  age=since+60*21;advanceBug(x,y,0);
+  assert.equal(bugs.length,20);
+  disappear(bugs[19]);advance(1);
+  assert.equal(bugs.length,19,'full minutes must not queue up');
+  // A scheduled arrival and a birth can compete for the last free slot.
+  first.kind='aphid';first.birthAt=age=since+60*22;
+  advanceBug(x,y,0);
+  assert.equal(bugs.length,20);
+  assert.ok(first.birthAt>age && !first.departure);
+  spawnBug();
+  assert.equal(bugs.length,20);
+  blasts.length=0;
+  const leftBug=bugs[1],rightBug=bugs[2];
+  leftBug.kind=rightBug.kind='bombardier';
+  spray(leftBug,1,false);spray(rightBug,-1,false);
+  assert.deepEqual(blasts.map(g=>g.side),[1,-1]);
+  advance(.5);
+  assert.equal(blasts.length,0);
 }}
 `)(assert,ctx,render,countCrosses);
 for(const [ax,ay,bx,by,move,rad] of [
@@ -489,4 +538,4 @@ for(const [ax,ay,bx,by,move,rad] of [
  const hit=firstTouch(ax,ay,bx,by);assert.equal(hit.move,move);assert.ok(Math.abs(hit.angle-rad)<1e-6);
 }
 assert.equal(firstTouch(-90,24,100,24),null);assert.equal(firstTouch(-40,0,-100,0),null);
-test();console.log('Bug contact, knockout arcs and sprites, respawn, feeding, roaming, ledges, scrolling, curved flight, avoidance, bombardier defense and aphid colonies passed');
+test();console.log('Bug contact, knockout arcs and sprites, minute spawns, shared population cap, feeding, roaming, ledges, scrolling, curved flight, avoidance, bombardier defense and aphid colonies passed');

@@ -22,15 +22,21 @@ const chrome = {
     },
   },
 };
-vm.runInNewContext(fs.readFileSync('outputs/PageHop/' + manifest.background.service_worker, 'utf8'), {chrome});
+const worker = fs.readFileSync('outputs/PageHop/' + manifest.background.service_worker, 'utf8');
 
 async function test() {
   assert.ok(!manifest.action.default_popup);
-  await click({id: 1});
-  await click({id: 2});
-  assert.deepEqual(calls, [[1, 'game.js', 'start.js']]);
-  assert.deepEqual(badges, ['', '!']);
-  assert.match(titles[0], /regular web page/);
+  for (const context of [{chrome}, {browser: chrome, chrome: {}}]) {
+    click = undefined;
+    calls.length = badges.length = titles.length = 0;
+    vm.runInNewContext(worker, context);
+    assert.deepEqual(calls, [], 'Loading the worker must not inject the game');
+    await click({id: 1});
+    await click({id: 2});
+    assert.deepEqual(calls, [[1, 'game.js', 'start.js']]);
+    assert.deepEqual(badges, ['', '!']);
+    assert.match(titles[0], /regular web page/);
+  }
   console.log('toolbar launch and restricted page passed');
 }
 test().catch(error => { console.error(error); process.exitCode = 1; });

@@ -1,17 +1,18 @@
 """Validate PageHop and build separate, reproducible store and demo ZIPs."""
+import argparse
 import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import struct
-import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 OUT = Path(__file__).resolve().parents[1] / 'outputs'
 EXT = OUT / 'PageHop'
-FILES = ('manifest.json', 'game.js', 'idle.js', 'worker.js', 'start.js',
+FILES = ('manifest.json', 'game.js', 'worker.js', 'start.js',
          '_locales/zh_CN/messages.json', '_locales/en/messages.json',
-         'options.html', 'options.js', '16.png', '32.png', '48.png', '128.png')
+         '16.png', '32.png', '48.png', '128.png')
 
 
 def require(ok, message):
@@ -38,13 +39,11 @@ def validate():
         for field, limit in [(m['name'], 75), (m['description'], 132), (m['action']['default_title'], 132)]:
             match = re.fullmatch(r'__MSG_(\w+)__', field)
             require(match and len(messages[match[1]]['message']) <= limit, f'Check {locale} {field}')
-    require(set(m['permissions']) == {'activeTab', 'scripting', 'storage'} and not m.get('host_permissions'),
+    require(set(m['permissions']) == {'activeTab', 'scripting'} and not m.get('host_permissions'),
             'Review permission changes and privacy disclosures')
-    require(m['options_ui']['page'] == 'options.html', 'Missing options page')
     require(m['background']['service_worker'] == 'worker.js', 'Missing toolbar worker')
-    require(m['content_scripts'] == [dict(matches=['http://*/*', 'https://*/*'],
-                                          js=['game.js', 'idle.js'], run_at='document_start')],
-            'Review site access and content scripts')
+    require('content_scripts' not in m and 'options_ui' not in m,
+            'PageHop should only launch from the toolbar')
     for size in (16, 32, 48, 128):
         name = f'{size}.png'
         require(m['icons'][str(size)] == m['action']['default_icon'][str(size)] == name,
@@ -56,29 +55,80 @@ def validate():
     return version
 
 
-def build(name, sources):
-    path = OUT / name
-    temp = path.with_suffix('.tmp.zip')
-    with ZipFile(temp, 'w') as archive:
-        for entry, source in sources.items():
+def extension_files(target):
+    files = {name: (EXT / name).read_bytes() for name in FILES}
+    files['LICENSE'] = (OUT.parent / 'LICENSE').read_bytes()
+    if target == 'chrome-edge':
+        return files
+
+    manifest = json.loads(files['manifest.json'])
+    del manifest['minimum_chrome_version']
+    manifest['background'] = {'scripts': ['worker.js']}
+    # CSS Custom Highlight API is required for the text effects.
+    if target == 'firefox':
+        manifest['browser_specific_settings'] = {'gecko': {
+            'id': 'pagehop@ritajie.github.io',
+            'strict_min_version': '140.0',
+            'data_collection_permissions': {'required': ['none']},
+        }}
+    elif target == 'safari':
+        manifest['browser_specific_settings'] = {'safari': {'strict_min_version': '17.2'}}
+    else:
+        raise ValueError(target)
+    files['manifest.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
+    return files
+
+
+def zip_bytes(files):
+    buffer = BytesIO()
+    with ZipFile(buffer, 'w') as archive:
+        for entry, data in files.items():
             info = ZipInfo(entry, (1980, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            archive.writestr(info, source.read_bytes(), compress_type=ZIP_DEFLATED)
-    with ZipFile(temp) as archive:
-        require(archive.testzip() is None and archive.namelist() == list(sources), 'Bad archive')
-        for entry, source in sources.items():
-            require(archive.read(entry) == source.read_bytes(), f'Bad entry: {entry}')
+            archive.writestr(info, data, compress_type=ZIP_DEFLATED)
+    with ZipFile(buffer) as archive:
+        require(archive.testzip() is None and archive.namelist() == list(files), 'Bad archive')
+        for entry, data in files.items():
+            require(archive.read(entry) == data, f'Bad entry: {entry}')
+    return buffer.getvalue()
+
+
+def save(path, data):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = path.with_suffix('.tmp.zip')
+    temp.write_bytes(data)
     temp.replace(path)
-    print(hashlib.sha256(path.read_bytes()).hexdigest(), name)
+    print(hashlib.sha256(data).hexdigest(), path.relative_to(OUT.parent))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check', action='store_true')
+    mode.add_argument('--with-360', action='store_true')
+    args = parser.parse_args()
+    version = validate()
+    prefix = f'PageHop-{version}'
+    files = extension_files('chrome-edge')
+    packages = {'chrome-edge': zip_bytes(files)}
+    for target in ('firefox', 'safari'):
+        packages[target] = zip_bytes(extension_files(target))
+    if args.check:
+        return
+    if args.with_360:
+        from store360 import submission
+        packages['360'] = zip_bytes(submission(packages['chrome-edge'], OUT, version))
+        require(len(packages['360']) < 10_000_000, '360 ZIP exceeds 10 MB')
+
+    for target, data in packages.items():
+        save(OUT / 'stores' / version / f'{prefix}-{target}.zip', data)
+    # Keep existing links and GitHub Release assets stable.
+    save(OUT / f'{prefix}-store.zip', packages['chrome-edge'])
+    demo = {f'PageHop/{key}': value for key, value in files.items()}
+    demo.update({p: (OUT / p).read_bytes() for p in ('试玩.html', '安装说明.txt')})
+    save(OUT / 'PageHop-Demo.zip', zip_bytes(demo))
 
 
 if __name__ == '__main__':
-    version = validate()
-    if '--check' not in sys.argv:
-        files = {name: EXT / name for name in FILES}
-        files['LICENSE'] = OUT.parent / 'LICENSE'
-        build(f'PageHop-{version}-store.zip', files)
-        demo = {f'PageHop/{key}': value for key, value in files.items()}
-        demo.update({p: OUT / p for p in ('试玩.html', '安装说明.txt')})
-        build('PageHop-Demo.zip', demo)
+    main()

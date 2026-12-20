@@ -2,11 +2,11 @@
 window.__pageHopLanguage=()=>{
   const nav=window.navigator;
   const supported=tag=>/^(en|zh)(?:[-_]|$)/i.exec(tag)?.[1].toLowerCase();
-  const preferred=[window.chrome?.i18n?.getUILanguage?.(),nav?.language,...(nav?.languages||[])];
+  const preferred=[(globalThis.browser ?? window.chrome)?.i18n?.getUILanguage?.(),nav?.language,...(nav?.languages||[])];
   return preferred.map(supported).find(Boolean) || supported(nav?.systemLanguage) ||
     supported(Intl.DateTimeFormat().resolvedOptions().locale) || 'zh';
 };
-window.__pageHopStart = ({idle=false}={}) => {
+window.__pageHopStart = () => {
   const slot = '__pageHop_v1';
   if (window[slot]) return window[slot].restart();
 
@@ -57,18 +57,24 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   function updateIcon(){
     const links=[...document.querySelectorAll('link[rel~="icon" i][href],link[rel~="apple-touch-icon" i][href]')];
-    const urls=links.filter(l=>!l.media||matchMedia(l.media).matches)
-      .sort((a,b)=>iconRank(a)-iconRank(b))
-      .map(l=>l.href).filter(url=>/^(https?:|data:image\/|blob:)/i.test(url));
+    const eligible=links.filter(l=>(!l.media||matchMedia(l.media).matches)&&/^(https?:|data:image\/|blob:)/i.test(l.href))
+      .sort((a,b)=>iconRank(a)-iconRank(b));
+    // Touch icons can be content thumbnails (e.g. Bilibili video covers).
+    // Never replace a usable favicon merely to get a larger touch icon.
+    const standard=eligible.filter(l=>l.rel.split(/\s+/).some(r=>/^icon$/i.test(r)));
+    const urls=standard.map(l=>l.href);
     if(/^https?:$/.test(location.protocol))urls.push(location.origin+'/favicon.ico');
-    const key=JSON.stringify(urls);
+    const touch=eligible.filter(l=>!standard.includes(l)).map(l=>l.href);
+    const key=JSON.stringify([urls,touch]);
     if(key===iconKey)return;
     iconKey=key;
     const request=++iconRequest;
     const candidates=[...new Set(urls)].slice(0,8);
+    const fallback=[...new Set(touch)].filter(url=>!urls.includes(url)).slice(0,8);
     let best=null;
     function load(){
       if(request!==iconRequest||controller.signal.aborted)return;
+      if(!candidates.length&&!best)candidates.push(...fallback.splice(0));
       const url=candidates.shift();
       if(!url){avatar=best;return}
       const img=new Image();
@@ -155,6 +161,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   let cooldown=0;
   function restore(){
     while(bugs.length)disappear(bugs[bugs.length-1]);
+    loads.length=0;
     knockouts.length=0;
     for(const anim of eatenIcons.values())anim.cancel();
     eatenIcons.clear();
@@ -194,21 +201,18 @@ window.__pageHopStart = ({idle=false}={}) => {
   function breakText(p,shot){
     const hit=findLetter(p,shot.x,4);
     const n=p.node;
-    if(!hit)return false;
+    if(!hit || cuts.get(n)?.some(r=>r.startOffset===hit.startOffset))return false;
     for(const bug of bugs){
       const range=bug.target?.range;
       if(range?.startContainer===n && range.startOffset===hit.startOffset)releaseBite(bug);
     }
     const rect=hit.getBoundingClientRect();
-    holes.add(hit);
-    if(!cuts.has(n))cuts.set(n,[]);
-    cuts.get(n).push(hit);
+    cutLetter(n,hit);
     for(let i=0;i<16;i++)bits.push({
       x:rect.left+Math.random()*rect.width,y:rect.top+Math.random()*rect.height,
       dx:shot.dx*.13+Math.random()*250-125,dy:-60-Math.random()*230,
       life:.32+Math.random()*.35,color:[colors.o,colors.b,colors.l,colors.k][i%4]
     });
-    dirty=true;
     return true;
   }
   function effects(dt){
@@ -262,9 +266,6 @@ window.__pageHopStart = ({idle=false}={}) => {
     updateIcon();
     dirty=true;
   }
-  const probeLine=document.createElement('div');
-  probeLine.style.cssText='all:initial;position:absolute;visibility:hidden;white-space:pre;line-height:normal';
-  root.append(probeLine);
   // A placeholder has no text node. Measure its visible run in the overlay,
   // leaving the input and its value untouched.
   const placeholderProbe=document.createElement('div');
@@ -302,24 +303,14 @@ window.__pageHopStart = ({idle=false}={}) => {
         top:Math.max(top,y),bottom:end,height:end-Math.max(top,y)};
     }
   }
-  function paragraphHeight(){
-    let paragraph=ground?.paragraph, distance=Infinity;
-    if(!paragraph){
-      for(const p of platforms){
-        if(!p.paragraph)continue;
-        const d=Math.hypot(p.h-y,Math.max(0,p.a-x,x-p.b));
-        if(d<distance){distance=d;paragraph=p.paragraph}
-      }
-    }
-    if(!paragraph)return 24;
-    const css=getComputedStyle(paragraph);
+  function pageLineHeight(){
+    // The document's base typography is independent of spawn and scroll position.
+    const css=getComputedStyle(document.body || document.documentElement);
     const line=parseFloat(css.lineHeight);
-    if(line>0)return line;
-    // Resolve line-height: normal using the paragraph font in the overlay.
-    probeLine.style.font=css.font;
-    probeLine.style.lineHeight='normal';
-    probeLine.textContent=paragraph.textContent.trim().slice(0,40).replace(/\s+/g,' ')||'Mg';
-    return probeLine.getBoundingClientRect().height||24;
+    if(Number.isFinite(line)&&line>0)return line;
+    // Use a stable estimate for normal, without depending on loaded font metrics.
+    const fontSize=parseFloat(css.fontSize);
+    return Number.isFinite(fontSize)&&fontSize>0 ? fontSize*1.5 : 24;
   }
   const minIconWidth=32; // CSS pixels
   // Keep the original glyph ranges for shots and bugs. Only walking uses
@@ -359,16 +350,21 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     return surfaces.sort((a,b)=>a.h-b.h);
   }
+  // Moving letters have stable identities across scans, separate from page geometry.
+  const loads=[];
   const fields=new Map();
   let lastFieldCheck=-Infinity;
   function scan(){
     dirty=false;
     fields.clear();
     for(const [node,list] of cuts){
-      if(!node.isConnected||list.some(r=>r.collapsed||r.startContainer!==node||r.endContainer!==node)){
-        for(const r of list)holes.delete(r);
-        cuts.delete(node);
+      for(let i=list.length-1;i>=0;i--){
+        const r=list[i];
+        if(node.isConnected && !r.collapsed && r.startContainer===node && r.endContainer===node)continue;
+        holes.delete(r);
+        list.splice(i,1);
       }
+      if(!list.length)cuts.delete(node);
     }
     const next=[];
     const range=document.createRange();
@@ -463,7 +459,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     // Placeholder ledges support walking but have no page text to shoot.
     glyphs=next.filter(p=>!p.space && !fields.has(p.node));
     platforms=joinTextLines(next);
-    if(ground){
+    if(ground && !loads.includes(ground)){
       // A rescan can happen mid-stride, while neither side is under our centre.
       const crossing=!overlaps(ground);
       ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) &&
@@ -479,7 +475,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   // Keep walking over a short break in the same row. The gap stays open
   // for jumps, deliberate drops and landings from above.
   function walkAcross(from){
-    if(from.icon || !vx)return null;
+    if(from.icon || loads.includes(from) || !vx)return null;
     const right=x>=from.b;
     const next=platforms.find(p=>!p.icon && p.h>=33 && Math.abs(p.h-from.h)<3 &&
       (right ? p.b>x && p.a<=from.b+strideWidth : p.a<=x && p.b>=from.a-strideWidth));
@@ -513,169 +509,185 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(!ground && avoid.some(b=>Math.abs(x-b.x)<45)){
       x=[W*.25,W*.75,15,W-15].find(cx=>avoid.every(b=>Math.abs(cx-b.x)>=45))??x;
     }
+    // Keep the initial jump height for this document, including later restarts.
+    jumpHeight=window.__pageHopJumpHeight ??= 2*pageLineHeight();
     airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
   const english=window.__pageHopLanguage()==='en';
-  let elapsed=0,startedAt=idle?null:performance.now();
-  function activeMs(){
-    return elapsed+(dead||startedAt===null?0:performance.now()-startedAt);
-  }
-  let greeting=null;
-  function positionGreeting(){
-    const w=greeting.offsetWidth,h=greeting.offsetHeight;
-    greeting.style.left=Math.max(6,Math.min(W-w-6,x-w/2))+'px';
-    greeting.style.top=(y-40-h>=6?y-40-h:y+7)+'px';
-  }
-  function waitForActivity(){
-    greeting=document.createElement('div');
-    greeting.lang=english?'en':'zh-CN';
-    greeting.setAttribute('role','status');
-    greeting.style.cssText='position:absolute;width:max-content;max-width:calc(100% - 12px);box-sizing:border-box;padding:6px 10px;border:1px solid #1724381f;border-radius:9px;background:#fff9eaf5;color:#465365;font:500 12px/1.5 system-ui,sans-serif;text-align:center;direction:ltr';
-    greeting.textContent=english?'You’ve been idle for a minute, so I hopped in!':'你有一分钟没动了，路小跳来啦！';
-    root.append(greeting);
-    positionGreeting();
-    const firstInput=new AbortController();
-    const wake=event=>{
-      if(event.isTrusted)startClock();
-    };
-    for(const type of ['keydown','keyup','pointermove','pointerdown','pointerup','mousemove','mousedown','mouseup','click','wheel']){
-      window.addEventListener(type,wake,{capture:true,passive:true,signal:firstInput.signal});
-    }
-    controller.signal.addEventListener('abort',()=>firstInput.abort(),{once:true});
-    function startClock(){
-      firstInput.abort();
-      greeting.remove();
-      greeting=null;
-      startedAt=performance.now();
-    }
-    return startClock;
-  }
-  function seconds(ms=activeMs()){
-    return ms>0&&ms<1000?(english?'<1':'不到 1'):String(Math.floor(ms/1000));
-  }
-  const quips=english?{
-    any:[
-      'That went faster than you thought.', 'Does this count as a coffee break?',
-      'Should we put that on the timesheet?', 'Just one more jump, right?',
-      'Want another ten seconds?', 'The clock caught you.',
-      'Let’s call it a loading screen.', 'Still waiting for that build?',
-      'You earned this break.', 'Another bug caught!',
-      'Time flies when you hop.', 'A little break never hurt.',
-      'Are we calling this a test run?', 'Nobody saw that, right?',
-      'Nice catch!', 'That bug took a tumble.', 'Your secret is safe with me.'
-    ],
-    start:['The clock just started!', 'That barely counts.', 'Still under ten seconds.', 'Already checking the time?'],
-    short:['So much for just ten seconds.', 'Still under half a minute.', 'Only {half}s to the 30s mark.', 'Still warming up?'],
-    half:['Half a minute gone already.', 'Just {next}s to a full minute.', 'That was the warm-up.', 'Still under a minute!'],
-    minute:['Did your one-minute trial renew?', 'Where did that minute go?', 'Only {next}s to two minutes.', 'That first minute flew by.'],
-    minutes:['Faster than a meeting, right?', 'Just {next}s to {more} minutes.', 'So “a moment” lasts {min} minutes.', 'That’s {min} minutes on the clock.'],
-    long:['Your five-minute break is up.', 'Wasn’t it just five minutes?', 'Another {next}s makes {more} minutes.', 'My turn for a break?'],
-    seven:['Your coffee should be cool now.', 'Five minutes plus a bonus round.', 'Only {ten}s to ten minutes.', 'Still warming up after {min} minutes?'],
-    nine:['Just {ten}s to double digits.', 'Nine minutes rounds up to ten.', 'The bell rings in {ten}s.', 'Nine minutes already?'],
-    ten:['Time for class again?', 'Who said “just a second”?', 'Two five-minute breaks in a row.', 'Did you drink that coffee yet?'],
-    twelve:['That’s about three songs.', 'Only {quarter}s to a quarter hour.', 'Did you snooze the timer?', 'That break got an extension.'],
-    fourteen:['Just {quarter}s to a quarter hour.', 'Still under fifteen minutes!', 'Fourteen minutes or fourteen seconds?', 'Almost three five-minute breaks.'],
-    fifteen:['Stand-up should be over by now.', 'That was enough time for a nap.', 'Three five-minute breaks!', 'A quarter of an hour flew by.'],
-    seventeen:['Is your tea still warm?', 'Only {twenty}s to twenty minutes.', 'That nap would be over by now.', 'A long fifteen minutes, huh?'],
-    nineteen:['Just {twenty}s to twenty minutes.', 'Still under twenty!', 'Remember the first second?', 'Ready for minute twenty?'],
-    twenty:['A third of an hour already.', 'That’s a whole sitcom episode.', 'Time to stretch your legs?', 'Four five-minute breaks!'],
-    twentyTwo:['Just {tomato}s to a Pomodoro.', 'Impressive focus for {min} minutes.', 'Enough time for a walk around the block.', 'Only {remaining} to half an hour.'],
-    twentyFive:['A whole Pomodoro spent hopping.', 'Time for a break from your break?', 'Just {remaining} to half an hour.', 'Give your eyes a rest.'],
-    almost:['Only {left}s to half an hour.', 'Still under thirty minutes!', 'Almost six five-minute breaks.', 'Another ten seconds?']
-  }:{
-    any:[
-      '你猜的时间比这短吧？','这段时间算带薪休息吗？','刚才这段，算工时吗？',
-      '你管这叫「就玩一下」？','这段时间，咱俩平分？','要写进今天的工时表吗？',
-      '这段休息时间，批准了。','你说的「马上」有这么久吗？','再给自己批十秒？',
-      '这段时间过得还挺快吧？','这点时间，周报怎么写？','这段时间就当在等编译吧。'
-    ],
-    start:[
-      '秒表才刚启动呢。','这点时间，算你没玩。','还没到十秒，挺克制。','按分钟算，还是零。','计时刚开始就来查分啦？','这几秒，眨眨眼就过去了。'
-    ],
-    short:[
-      '十秒体验时间已经用完了。','还没半分钟，不急。','说好只玩十秒的呢？','离半分钟还差{half}秒。','再玩{half}秒就半分钟了。','半分钟以内，都算试玩吗？'
-    ],
-    half:[
-      '半分钟就这么过去了。','再过{next}秒就满一分钟了。','舍不得剩下这{next}秒？','半分钟打底，剩下的算加时。','一分钟还没到，先别心虚。','刚才那半分钟，算热身？'
-    ],
-    minute:[
-      '一分钟体验到期，自动续了？','刚才那一分钟，你察觉了吗？','一分钟原来这么短。','说好的休息一分钟呢？','离两分钟还差{next}秒。','这一分钟，算你在等开会。'
-    ],
-    minutes:[
-      '这{min}分钟过得比开会快吧？','刚才那{min}分钟，能报加班吗？','再过{next}秒，凑够{more}分钟。','你这「一会儿」起码{min}分钟。','原来「马上」是{min}分钟起步。','计时器都数完{min}个整分钟了。'
-    ],
-    long:[
-      '五分钟休息时间已经用完啦。','这{min}分钟，够开个短会了。','说好五分钟，怎么又加时了？','再玩{next}秒就{more}分钟了。','{min}分钟了，该换我休息了吧？','刚刚那五分钟，感觉像几秒？'
-    ],
-    seven:[
-      '七分钟了，泡面都快凉了。','五分钟休息，外加两分钟彩蛋。','离十分钟还差{ten}秒。','这{min}分钟，咖啡应该能喝了。','七分钟都过去了，还在热身？','你这五分钟，至少多送了两分钟。'
-    ],
-    nine:[
-      '还有{ten}秒就两位数了。','第十分钟，终于想起看表了？','九分钟了，四舍五入算十分钟？','再过{ten}秒，课间就结束了。','九分钟也算「没玩多久」吗？','九分钟都玩了，还差这{ten}秒？'
-    ],
-    ten:[
-      '一个课间过去了，上课吗？','十分钟了，刚才谁说就一下？','两个五分钟，中间都没歇吧？','十分钟起步，你还挺舍得。','这十分钟要是开会就没这么快了。','十分钟过去了，咖啡喝了吗？'
-    ],
-    twelve:[
-      '十二分钟，够煮两锅溏心蛋了。','离一刻钟还有{quarter}秒。','这{min}分钟，够听三首歌了。','十分钟的闹钟，是不是按掉了？','说好歇十分钟，怎么还送加时？','再过{quarter}秒，就能按刻算了。'
-    ],
-    fourteen:[
-      '一刻钟倒计时，还剩{quarter}秒。','十四分钟了，现在停还不到一刻钟。','再过{quarter}秒，就满三个五分钟。','十四分钟过得像十四秒吧？','这十四分钟，你给自己批假了吗？','离一刻钟只差最后这{quarter}秒了。'
-    ],
-    fifteen:[
-      '一刻钟了，站会都该散了。','十五分钟，够眯一小觉了。','恭喜，集齐三个五分钟。','一小时的四分之一，花在这儿了。','一刻钟的休息，安排得挺满。','刚才那一刻钟，真没快进。'
-    ],
-    seventeen:[
-      '一刻钟打不住，还得加两分钟。','这{min}分钟，要是午睡该醒了。','再过{twenty}秒，就满二十分钟。','十七分钟了，刚才的茶还热吗？','这{min}分钟，够听完一张短专辑了。','你的一刻钟怎么有{min}分钟？'
-    ],
-    nineteen:[
-      '还差{twenty}秒，凑齐两个课间。','十九分钟了，还好没到二十。','再玩{twenty}秒，就占了一小时的三分之一。','十九分钟，你还记得第一秒吗？','第十九分钟过去了，要续吗？','离二十分钟只剩{twenty}秒啦。'
-    ],
-    twenty:[
-      '一小时的三分之一，交代在这儿了。','二十分钟，够看一集短剧了。','这二十分钟，午休算用掉了吗？','四个五分钟，拼成一个「马上」。','二十分钟了，要不起来走两步？','这{min}分钟，按工时算可不少。'
-    ],
-    twentyTwo:[
-      '再过{tomato}秒，就满一个番茄钟。','这{min}分钟，专注力倒是挺稳。','二十分钟都打不住，你赢了。','这{min}分钟，够绕楼散个步了。','离半小时还有{remaining}。','你说歇一会儿，原来是{min}分钟。'
-    ],
-    twentyFive:[
-      '一个番茄钟，专门用来划水。','二十五分钟了，按理该休息了。','刚才这五个五分钟，算谁的？','离半小时就剩{remaining}了。','番茄钟响了，划水也要劳逸结合。','{min}分钟了，给眼睛放个假吧。'
-    ],
-    almost:[
-      '半小时倒计时，还剩{left}秒。','现在收手，还能说没到半小时。','再过{left}秒，六个五分钟就齐了。','这{min}分钟，过得比午休还快吧？','都快半小时了，还想再玩十秒？','差{left}秒，你就能按半小时报工了。'
-    ]
-  };
-  const stages=[
-    [10,'start'],[30,'short'],[60,'half'],[120,'minute'],[300,'minutes'],
-    [420,'long'],[540,'seven'],[600,'nine'],[720,'ten'],[840,'twelve'],
-    [900,'fourteen'],[1020,'fifteen'],[1140,'seventeen'],[1200,'nineteen'],
-    [1320,'twenty'],[1500,'twentyTwo'],[1680,'twentyFive'],[1800,'almost']
+  const quotes=english?[
+    'Just one more jump, right?',
+    'Another bug caught!',
+    'Nice catch!',
+    'That bug took a tumble.',
+    'This one’s for taking the leap.',
+    'Be a bird until you land.',
+    'Some paths only show up midair.',
+    'Hesitating? Just charging my jump.',
+    'For a split second, you beat gravity.',
+    'Stairs are slow. I’ll fly.',
+    'Feet up, heart light.',
+    'Who says you have to look down for luck?',
+    'I’ll brag about that jump all day.',
+    'No breeze? We’ll make our own.',
+    'No more snacking on my words.',
+    'Ding! Five stars from life.',
+    'Mid-flip, you know which side you want.',
+    'Look at those tiny feet!',
+    'Did that bug just wink?',
+    'So that’s what joy sounds like.',
+    'A few more and we can buy a sunset.',
+    'Just enough to buy a little “wow!”',
+    'You reached out. Luck found you.',
+    'A pocket of light. A song in the dark.',
+    'There’s no perfect place to land.',
+    'Some detours lead straight to a view.',
+    'Wrong stop. Best noodles ever.',
+    'Flowers bloom off the map, too.',
+    'Change course. The views still count.',
+    'Took a detour and found you.',
+    'Life lets you skip a question.',
+    'Go slowly. Get to know the trees.',
+    'Lost? Follow the smell of fresh bread.',
+    'We’ll name the next stop on arrival.',
+    'Yesterday’s pit? Today you cleared it.',
+    'You fell a lot learning to walk, too.',
+    'One more try. It’ll come back to you.',
+    'Quiet seeds are busy growing roots.',
+    'Once out of reach. Now in your pocket.',
+    'Keep that clumsy first try.',
+    'Can’t see the peak? Take one step.',
+    'Sometimes courage is one tap of Space.',
+    'One more trick than yesterday.',
+    'Like finding cash in an old coat.',
+    'One adventure before the kettle boils.',
+    'An evening breeze ends the story.',
+    'Good days show up in old slippers.',
+    'Enjoy soup and joy while they’re hot.',
+    'Does that cloud look like a fried egg?',
+    'Peel an orange. Winter smells sweeter.',
+    'Even a puddle holds the sky.',
+    'Streetlights on. City in dark mode.',
+    'There’s a second worth a screenshot.',
+    'Take the window seat through life.',
+    'Fun is worth the trouble.',
+    'Keep one gloriously useless hobby.',
+    'I wanted to grow up. Now I want a swing.',
+    'Grown-ups can pick easy mode.',
+    'A side quest can become the main story.',
+    'Tiny wishes deserve candles, too.',
+    'You get to pick today’s highlight.',
+    'You can head out without a destination.',
+    'There’s that playful spark.',
+    'There’s gold between the lines.',
+    'You’re my favorite part of this page.',
+    'Sometimes life needs a line break.',
+    'Press a flower before turning the page.',
+    'This line deserves bold type.',
+    'Some joys won’t show up in search.',
+    'A period on tiptoe is an exclamation!',
+    'This little side story stays.',
+    'Finish writing that dream tomorrow.',
+    'Tiny me. Huge font for your praise!',
+    'You steer. I’ll cheer.',
+    'Bet you smiled. Just a hunch.',
+    'I saw it do a half flip!',
+    'If I had a tail, it’d be wagging.',
+    'Applause from my side of the screen!',
+    'You press space. I get wings.',
+    'One step for you, a long hike for me.',
+    'Count me in on your next wish.',
+    'There. This second is ours.'
+  ]:[
+    '这只小虫，没跑掉。',
+    '落地之前，先当一回鸟。',
+    '有些路，跳起来才看得见。',
+    '犹豫了半天，也算蓄力。',
+    '刚才那一下，赢了地心引力。',
+    '楼梯太慢，我走空中。',
+    '脚一离地，心就轻了。',
+    '捉虫也能靠弹跳！',
+    '这一跳，够我吹一整天。',
+    '风没来，咱自己带风。',
+    '别偷吃我的字啦！',
+    '叮！生活给了个好评。',
+    '快看，它翻了个跟头。',
+    '四脚朝天，落地再见。',
+    '刚才那只虫，是不是眨眼了？',
+    '今天的快乐有了音效。',
+    '攒够一把，去买场日落。',
+    '这点小钱，够买一声哇！',
+    '你一伸手，运气就有了地址。',
+    '兜里有光，走夜路也敢哼歌。',
+    '人生没有标准落点。',
+    '有些弯路，直通好风景。',
+    '下错站，吃到了最好吃的面。',
+    '地图没画的地方，也开花。',
+    '方向可以改，风景照样算。',
+    '绕了点路，刚好遇见你。',
+    '人生这张卷子，允许跳题。',
+    '走得慢，才认得路边的树。',
+    '迷路时，跟着面包香走。',
+    '下一站，到了再取名。',
+    '昨天栽的坑，今天跳过去了。',
+    '学走路时，你也摔过好多回。',
+    '再试一次，手感就回来了。',
+    '种子没动静时，正在长根。',
+    '从前够不着的，刚刚够到了。',
+    '第一次的笨拙，值得收藏。',
+    '看不见山顶，就先上一级。',
+    '有时，勇气只够按一下空格。',
+    '今天比昨天，多会了一招。',
+    '这感觉，像在旧大衣里摸到钱。',
+    '等水烧开，也够冒一次险。',
+    '晚风一吹，今天就有了结尾。',
+    '好日子也会穿着旧拖鞋来。',
+    '饭要趁热，开心也是。',
+    '窗外那朵云，像不像煎蛋？',
+    '橘子剥开，冬天就香了。',
+    '下雨天，水坑里也有天空。',
+    '路灯亮了，城市切到夜间模式。',
+    '今天也有值得截屏的一秒。',
+    '这趟人间，记得靠窗坐。',
+    '有趣的事，值得白忙一场。',
+    '愿你有个毫无用处的爱好。',
+    '小时候想快点长大，现在想荡秋千。',
+    '做大人，偶尔也能选简单模式。',
+    '人生支线，也能玩成主线。',
+    '心愿再小，也配吹蜡烛。',
+    '今天由你决定哪一刻算精彩。',
+    '没想好去哪儿，也能先出门。',
+    '你看，玩心还在。',
+    '字里行间，真有黄金。',
+    '这一页，我最喜欢你这段。',
+    '人生偶尔需要另起一行。',
+    '翻篇之前，先夹朵花。',
+    '今天这行，值得加粗。',
+    '有些快乐，搜索不到。',
+    '句号踮起脚，就成了感叹号！',
+    '这段小插曲，舍不得删。',
+    '没写完的梦，明天接着写。',
+    '别看我小，夸你得用大字号。',
+    '你管方向，我管欢呼。',
+    '你刚才笑了吧？我猜的。',
+    '小虫归你，影子借我追。',
+    '要是有尾巴，我早摇起来了。',
+    '我在屏幕这头给你鼓掌。',
+    '你一按空格，我就有了翅膀。',
+    '你的一小步，够我走三天。',
+    '下次许愿，记得带上我。',
+    '好啦，这一秒是咱俩的。'
   ];
+
   const recent=[];
   let quip=null;
-  function timeJoke(ms){
-    if(ms>1800000)return english?'Over half an hour! Back to work?':'划水超过半小时了，给工作留点时间吧！';
-    if(ms===1800000)return english?'Exactly half an hour. Right on time.':'整整半小时，一秒都不差。';
-    const s=Math.floor(ms/1000), min=Math.floor(s/60);
-    const stage=stages.find(([end])=>s<end)[1];
-    const fresh=list=>list.filter(line=>!recent.includes(line));
-    const specific=fresh(quips[stage]), general=fresh(quips.any);
-    const pool=specific.length && (!general.length || Math.random()<.75)?specific:general;
-    const line=pool[Math.floor(Math.random()*pool.length)];
-    recent.push(line);
-    if(recent.length>16)recent.shift();
-    const left=1800-s;
-    const remaining=english?Math.floor(left/60)+'m'+(left%60?' '+left%60+'s':''):
-      Math.floor(left/60)+'分'+(left%60?left%60+'秒':'钟');
-    const values={half:30-s,next:60-s%60,min,more:min+1,ten:600-s,quarter:900-s,
-      twenty:1200-s,tomato:1500-s,left,remaining};
-    return line.replace(/\{(\w+)\}/g,(_,key)=>values[key]);
-  }
   function celebrate(){
-    const ms=activeMs(),s=seconds(ms);
-    const time=english?'Break time · '+s+'s':'划水 '+s+' 秒';
-    quip={time,text:timeJoke(ms),at:performance.now()};
+    const pool=quotes.filter(line=>!recent.includes(line));
+    const text=pool[Math.floor(Math.random()*pool.length)];
+    recent.push(text);
+    if(recent.length>16)recent.shift();
+    quip={text,at:age};
   }
-  const quipHeight=42;
+  const quipHeight=26;
   function quipTop(){
     const above=y-32-7-quipHeight;
     return above>=4 ? above : y+7;
@@ -683,13 +695,13 @@ window.__pageHopStart = ({idle=false}={}) => {
   function paintQuip(){
     if(!quip)return;
     // Keep the speech bubble clear of the tumble, especially after an upward hit.
-    if(knockouts.length){quip.at=performance.now();return}
-    const t=(performance.now()-quip.at)/1000;
+    if(knockouts.length){quip.at=age;return}
+    const t=age-quip.at;
     if(t>=2){quip=null;return}
     ctx.save();
     ctx.globalAlpha=Math.min(1,t/0.16,(2-t)/0.48);
     ctx.font='400 12px system-ui,sans-serif';
-    const w=Math.min(Math.max(32,W-12),Math.ceil(Math.max(ctx.measureText(quip.time).width,ctx.measureText(quip.text).width))+18);
+    const w=Math.min(Math.max(32,W-12),Math.ceil(ctx.measureText(quip.text).width)+18);
     const left=Math.max(6,Math.min(W-w-6,x-w/2));
     const top=quipTop();
     ctx.fillStyle='rgba(251,250,246,.87)';
@@ -697,8 +709,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.lineWidth=1;
     ctx.beginPath();ctx.roundRect(Math.round(left)+.5,Math.round(top)+.5,w,quipHeight,8);ctx.fill();ctx.stroke();
     ctx.fillStyle='#52606d';ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
-    ctx.fillText(quip.time,left+9,top+13,w-18);
-    ctx.fillText(quip.text,left+9,top+30,w-18);
+    ctx.fillText(quip.text,left+9,top+quipHeight/2,w-18);
     ctx.restore();
   }
   const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'down',KeyS:'down',KeyJ:'shoot',KeyP:'platform',KeyR:'reset',Escape:'exit'};
@@ -720,7 +731,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(!e.repeat){
         if(action==='exit')stop();
         if(action==='jump')buffer=.13;
-        if(action==='down'&&ground){jumpHeight=2*paragraphHeight();ground=null;grace=0;drop=.07;vy=105}
+        if(action==='down'&&ground){ground=null;grace=0;drop=.07;vy=105}
         if(action==='platform'){show=!show}
         if(action==='shoot')fire();
         if(action==='reset')restart();
@@ -739,12 +750,11 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(ground&&!overlaps(ground)){
       const support=walkAcross(ground);
       if(support)y=support.h;
-      else {jumpHeight=2*paragraphHeight();grace=edgeGrace}
+      else grace=edgeGrace;
       ground=support;
     }
     grace=ground ? edgeGrace : grace-dt;
     if(buffer>0 && (grace>0 || airJumpReady)){
-      if(ground)jumpHeight=2*paragraphHeight();
       // A subpixel allowance covers the time step straddling the apex.
       vy=-Math.sqrt(2*gravity*(jumpHeight+.08));
       if(grace<=0){
@@ -762,17 +772,22 @@ window.__pageHopStart = ({idle=false}={}) => {
     vy=Math.min(950,vy+acceleration*dt);
     y+=(initial+vy)*.5*dt;
     if(y<33){y=33;vy=Math.max(0,vy)}
-    if(vy>=0){
-      const hit=platforms.find(p=>p.h>=old-.01 && p.h<=y && p.h>=33 && overlaps(p) && drop<=0);
-      if(hit){ground=hit;airJumpReady=true;y=hit.h;vy=0;flash=.14}
+    if(vy>=0 && drop<=0){
+      const crossed=p=>p.h>=old-.01 && p.h<=y && p.h>=33 && overlaps(p);
+      let hit=platforms.find(crossed);
+      for(const p of loads)if(crossed(p) && (!hit || p.h<=hit.h))hit=p;
+      if(hit)land(hit);
     }
     if(y>=H)drown();
+  }
+  function land(p){
+    ground=p;airJumpReady=true;y=p.h;vy=0;flash=.14;
   }
   let dead=false,waterTime=0;
   const drops=[];
   function drown(){
-    elapsed=activeMs();quip=null;
-    impact=null;
+    quip=null;
+    impacts.length=0;
     for(const bug of bugs)if(bug.alert){
       if(bug.target)bug.facing=bug.alert.side;
       bug.alert=null;
@@ -856,7 +871,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   card.id='hop';
   card.hidden=true;
   card.lang=english?'en':'zh-CN';
-  card.setAttribute('aria-label',english?'PageHop game info':'路小跳游戏信息');
+  card.setAttribute('aria-label',english?'PageHop game controls':'路小跳游戏控制');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
     #repo,#dismiss{position:absolute;top:8px;display:grid;place-items:center;width:30px;height:30px;
@@ -866,20 +881,17 @@ window.__pageHopStart = ({idle=false}={}) => {
     #dismiss{right:7px}
     #dismiss svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
     :is(#repo,#dismiss):is(:hover,:focus-visible){color:#172438;background:#17243810}
-    #hop{position:absolute;box-sizing:border-box;width:164px;padding:14px;
+    #hop{position:absolute;box-sizing:border-box;width:164px;padding:8px 12px 12px;
       max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
       background:#fff9ea;color:#172438;pointer-events:auto;border-radius:14px;
       box-shadow:0 6px 24px #17243825;border:1px solid #17243818;direction:ltr;
-      text-align:center;font:500 12px/1.5 system-ui,sans-serif}
-    #hop time{display:block;font:700 25px/1.3 system-ui,sans-serif;
-      font-variant-numeric:tabular-nums;margin:1px 0 12px}
-    #stop{width:100%;padding:8px;background:#172438;color:white;border:0;
+      text-align:center;font:700 14px/30px system-ui,sans-serif}
+    #stop{display:block;width:100%;margin-top:8px;padding:8px;background:#172438;color:white;border:0;
       border-radius:9px;font:600 14px system-ui;cursor:pointer}
     #stop:hover{background:#29405e}
   `);
   root.adoptedStyleSheets=[cardSheet];
   root.append(card);
-  const duration=document.createElement('time');
   const stopButton=document.createElement('button');
   stopButton.id='stop';
   stopButton.type='button';
@@ -889,7 +901,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     card.hidden=true;
     canvas.focus({preventScroll:true});
   };
-  card.append(english?'Break time':'划水时间',repo,closeButton,duration,stopButton);
+  card.append(english?'PageHop':'路小跳',repo,closeButton,stopButton);
   let cardAnchor=handle;
   function positionCard(){
     const bug=cardAnchor===handle?null:cardAnchor;
@@ -900,20 +912,11 @@ window.__pageHopStart = ({idle=false}={}) => {
     card.style.left=Math.max(8,Math.min(W-w-8,side??cx-w/2))+'px';
     card.style.top=Math.max(8,Math.min(H-h-8,top))+'px';
   }
-  function updateDuration(){
-    const total=Math.floor(activeMs()/1000);
-    if(duration.dateTime==='PT'+total+'S')return;
-    const fields=[Math.floor(total/60)%60,total%60];
-    if(total>=3600)fields.unshift(Math.floor(total/3600));
-    duration.dateTime='PT'+total+'S';
-    duration.textContent=fields.map(v=>String(v).padStart(2,'0')).join(':');
-  }
   function toggleCard(anchor){
     card.hidden=!card.hidden && cardAnchor===anchor;
     cardAnchor=anchor;
     if(card.hidden)return;
     keys.clear();buffer=0;
-    updateDuration();
     positionCard();
   }
   on('pointerdown',e=>{
@@ -931,6 +934,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(pointer.bug){
         const bug=heldBug=pointer.bug;
         releaseBite(bug);
+        dropLoad(bug);
         bug.held=pointer;
         bug.departure=null;
         bug.alert=bug.flight=bug.ledge=null;
@@ -985,9 +989,8 @@ window.__pageHopStart = ({idle=false}={}) => {
       }
       return;
     }
-    jumpHeight=2*paragraphHeight();
-    const ledge=platforms.filter(p=>p.h>=33&&overlaps(p)&&p.h<=y+4&&p.h>=y-18).sort((a,b)=>Math.abs(a.h-y)-Math.abs(b.h-y))[0];
-    if(ledge){ground=ledge;y=ledge.h;flash=.14}
+    const ledge=loads.concat(platforms).filter(p=>p.h>=33&&overlaps(p)&&p.h<=y+4&&p.h>=y-18).sort((a,b)=>Math.abs(a.h-y)-Math.abs(b.h-y))[0];
+    if(ledge)land(ledge);
   }
   bindHandle(handle);
   function bindHandle(el,bug=null){
@@ -1032,15 +1035,17 @@ window.__pageHopStart = ({idle=false}={}) => {
   }
   const types=['worm','ant','snail','beetle','fly','bombardier','aphid'];
   const eatenIcons=new Map();
-  const bugs=[], knockouts=[];
-  let impact=null, gas=null, score=0, eaten=0, nextBug=0, lastAttack='';
+  const bugs=[], knockouts=[], impacts=[], blasts=[];
+  const impactDuration=.19, blastDuration=.46;
+  let score=0, eaten=0, nextBug=0, lastAttack='';
   let food=[], ledges=[];
   const choose=list=>list[Math.floor(Math.random()*list.length)];
   const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
   const biteTime=30, respawn=.72, dropChance=.1, foot=9;
-  const colonyLimit=12, birthPose=.95, stride=14;
+  const carryChance=.5, liftTime=3, carryTime=5, lowerTime=.9;
+  const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
   const nextBirth=()=>age+18+Math.random()*6;
   const canBreed=bug=>bug.kind==='aphid' && !bug.young && bug.ledge && !bug.target && !bug.departure;
   const preparingBirth=bug=>canBreed(bug) && bugs.length<colonyLimit && age>=bug.birthAt-birthPose;
@@ -1070,6 +1075,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     bug.corner=0;
   }
   function fall(bug){
+    dropLoad(bug);
     bug.ledge=null;
     bug.alert=null;
     bug.falling=true;
@@ -1078,10 +1084,11 @@ window.__pageHopStart = ({idle=false}={}) => {
   function disappear(bug){
     if(press?.bug===bug)release();
     releaseBite(bug);
+    if(bug.load)returnLetter(bug.load);
     bug.handle?.remove();
     if(cardAnchor===bug)cardAnchor=handle;
     bugs.splice(bugs.indexOf(bug),1);
-    nextBug=age+respawn;
+    if(!bugs.length)nextBug=age+respawn;
   }
 
   // Keep the partial bite separate from permanent (per round) platform cuts.
@@ -1112,7 +1119,13 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(!t.range)return null;
       t.letter=t.range.toString();
     }
-    return targetRect(t)?t:null;
+    return availableFood(t) && targetRect(t)?t:null;
+  }
+  // Different DOM Ranges can refer to the same grapheme. Icons have no offset.
+  function availableFood(t){
+    const offset=t.range?.startOffset;
+    if(t.range?cuts.get(t.node)?.some(r=>r.startOffset===offset):eatenIcons.has(t.node))return false;
+    return !bugs.some(b=>b.target?.node===t.node && b.target.range?.startOffset===offset);
   }
   function refreshTarget(t){
     return t.node.isConnected && (!t.range || (t.range.startContainer===t.node &&
@@ -1129,6 +1142,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     food=paths.filter(p=>!p.space);
     ledges=joinTextLines(paths);
     for(let i=bugs.length-1;i>=0;i--)syncPosition(bugs[i]);
+    for(const p of loads)syncLoad(p);
   }
   function syncPosition(bug){
     if(bug.held){
@@ -1158,12 +1172,32 @@ window.__pageHopStart = ({idle=false}={}) => {
     else bug.ledge=old; // Finish the current bite even when a neighbouring character disappears.
   }
   function spawnBug(){
-    const options=dead?ledges:ledges.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>45);
-    const near=dead?[]:options.filter(p=>Math.abs(p.h-y)<jumpHeight*2.2&&p.b>x-300&&p.a<x+300);
-    const ledge=choose(near.length&&Math.random()<.75?near:options);
-    if(!ledge){nextBug=age+.4;return}
+    // A full colony skips this arrival. Never accumulate a backlog of spawns.
+    nextBug=age+spawnInterval;
+    if(bugs.length>=colonyLimit)return;
+    const options=[],crowded=[];
+    for(const p of ledges){
+      const mid=(p.a+p.b)/2;
+      const safe=px=>dead || Math.hypot(px-x,p.h-foot-y+16)>45;
+      const free=px=>safe(px) && bugs.every(b=>Math.hypot(px-b.x,p.h-foot-b.y)>=30);
+      let cx=mid;
+      if(!free(mid)){
+        // On a single long row the middle may already be occupied.
+        cx=p.a+14;
+        while(cx<=p.b-14 && !free(cx))cx+=30;
+        if(cx>p.b-14){
+          if(safe(mid))crowded.push({ledge:p,cx:mid});
+          continue;
+        }
+      }
+      options.push({ledge:p,cx});
+    }
+    const near=dead?[]:options.filter(({ledge,cx})=>Math.abs(ledge.h-y)<jumpHeight*2.2 && Math.abs(cx-x)<300);
+    const spot=choose(near.length&&Math.random()<.75?near:options.length?options:crowded);
+    if(!spot){nextBug=age+.4;return}
+    const {ledge,cx}=spot;
     const kind=choose(types);
-    const bug={kind,x:(ledge.a+ledge.b)/2,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
+    const bug={kind,x:cx,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
       ledge:kind==='fly'?null:ledge,scrollX:sx,scrollY:sy,target:null};
     bugs.push(bug);
     if(kind==='aphid')bug.birthAt=nextBirth();
@@ -1255,10 +1289,140 @@ window.__pageHopStart = ({idle=false}={}) => {
     bug.target=t;
     bug.flight=null;
   }
+  function cutLetter(node,range){
+    holes.add(range);
+    if(!cuts.has(node))cuts.set(node,[]);
+    cuts.get(node).push(range);
+    dirty=true;
+  }
+  function startLift(bug,t){
+    cutLetter(t.node,t.range);
+    // Align the visible ink with the ant and the passenger, ignoring font padding.
+    ctx.save();
+    ctx.font=t.font;ctx.textBaseline='alphabetic';
+    const metrics=ctx.measureText(t.letter);
+    ctx.restore();
+    const height=metrics.actualBoundingBoxAscent+metrics.actualBoundingBoxDescent || t.height;
+    const top=t.top+(t.height-height)/2;
+    const half=Math.max(10,t.width/2);
+    const p=bug.load={...t,carrier:bug,phase:0,at:age,offset:t.x-bug.x,startY:top-bug.y,
+      height,descent:metrics.actualBoundingBoxDescent??0,tilt:0,bob:0,
+      a:t.x-half,b:t.x+half,h:top,fixed:bug.ledge.fixed,scrollX:sx,scrollY:sy};
+    loads.push(p);
+    bug.facing=Math.sign(p.offset)||bug.facing;
+  }
+  function moveLoad(p,cx,h){
+    const dx=cx-p.x;
+    p.a+=dx;p.b+=dx;p.x=cx;p.h=h;
+    if(ground===p){
+      x=clamp(x+dx,15,W-15);
+      y=h;
+    }
+  }
+  function dropLoad(bug){
+    const p=bug.load;
+    if(!p)return;
+    bug.load=p.carrier=null;
+    p.vy=0;p.tilt=0;
+  }
+  function returnLetter(p){
+    if(ground===p)ground=null;
+    if(p.carrier)p.carrier.load=null;
+    loads.splice(loads.indexOf(p),1);
+    holes.delete(p.range);
+    const list=cuts.get(p.node);
+    if(list?.includes(p.range)){
+      list.splice(list.indexOf(p.range),1);
+      if(!list.length)cuts.delete(p.node);
+      dirty=true;
+    }
+  }
+  function syncLoad(p){
+    if(!p.fixed)moveLoad(p,p.x+p.scrollX-sx,p.h+p.scrollY-sy);
+    p.scrollX=sx;p.scrollY=sy;
+    // Offscreen supports are absent from the scan. Check again when they return.
+    const bottom=p.h+p.height;
+    if(p.resting && bottom>=0 && bottom<H && p.x>=0 && p.x<W &&
+       !platforms.some(s=>covers(s,p.x) && Math.abs(s.h-bottom)<1))
+      p.resting=false;
+  }
+  function ease(t){
+    t=clamp(t,0,1);
+    return t*t*(3-2*t);
+  }
+  const carrySpeed=walk=>ease(walk/.35)*ease((carryTime-walk)/.45);
+  function carryLetter(bug,p){
+    const elapsed=age-p.at,walk=elapsed-liftTime;
+    const back=bug.y-5-p.height;
+    if(!p.lifted){
+      // Crouch, roll the letter up the front, then settle its weight on the back.
+      const u=Math.min(1,elapsed/liftTime);
+      const rise=ease((u-.08)/.66),swing=ease((u-.46)/.50);
+      const arc=Math.sin(Math.PI*swing);
+      p.bob=2*Math.sin(Math.PI*ease(u/.38))+1.3*Math.sin(Math.PI*ease((u-.8)/.2));
+      p.tilt=bug.facing*.22*Math.sin(Math.PI*rise);
+      const start=bug.y+p.startY;
+      moveLoad(p,bug.x+p.offset*(1-swing)+bug.facing*4*arc,
+        start+(back-start)*rise-4*arc+p.bob);
+      if(u===1){
+        p.lifted=true;
+        bug.facing=-bug.facing;
+        bug.corner=0;
+      }
+    }else if(walk<carryTime){
+      // Feet, body and load share one stride. Ease into and out of the walk.
+      const weight=carrySpeed(walk);
+      p.bob=-1.6*Math.sin(p.phase)*weight;
+      p.tilt=.035*Math.sin(p.phase*2)*weight;
+      moveLoad(p,bug.x,back+p.bob);
+    }else{
+      const row=bug.ledge;
+      if(!p.placing){
+        const reach=16+(p.b-p.a)/2;
+        const left=bug.x-row.a,right=row.b-bug.x;
+        if((bug.facing>0?right:left)<reach && left!==right)bug.facing=right>left?1:-1;
+        p.placing=bug.facing*reach;
+      }
+      // Slide it clear of the ant before lowering it onto the same text line.
+      const u=Math.min(1,(walk-carryTime)/lowerTime),down=ease((u-.38)/.62);
+      const end=clamp(bug.x+p.placing,row.a,row.b-.01);
+      const arc=Math.sin(Math.PI*ease(u));
+      p.bob=1.5*Math.sin(Math.PI*down);
+      p.tilt=-bug.facing*.15*arc;
+      moveLoad(p,bug.x+(end-bug.x)*ease(u/.70),back+(row.h-p.height-back)*down-3*arc);
+      if(u===1){
+        dropLoad(bug);
+        bug.facing=-bug.facing;
+        wander(bug);
+      }
+    }
+  }
+  function advanceLoad(p,dt){
+    if(!holes.has(p.range) || (!p.resting && (p.h>H || p.b<0 || p.a>W))){
+      returnLetter(p);
+      return;
+    }
+    const bug=p.carrier;
+    if(bug){
+      const old=p.h;
+      carryLetter(bug,p);
+      // A rising step can catch a descending robot between physics ticks.
+      if(!dead && !drag && !ground && vy>=0 && drop<=0 && overlaps(p) && p.h>=33 && p.h<=y && old>=y)
+        land(p);
+    }else if(!p.resting){
+      const bottom=p.h+p.height;
+      p.vy=Math.min(700,p.vy+gravity*dt);
+      const floor=platforms.find(s=>s.h>=bottom-.01 && s.h<=bottom+p.vy*dt && covers(s,p.x));
+      if(floor){
+        moveLoad(p,p.x,floor.h-p.height);
+        p.vy=0;p.fixed=floor.fixed;p.resting=true;
+      }else moveLoad(p,p.x,p.h+p.vy*dt);
+    }
+  }
   function spray(bug,side,hit){
     bug.facing=-side;
     bug.alert={at:age,side,fired:true};
-    gas={x:bug.x+14*side,y:bug.y-5,side,at:age};
+    blasts.push({x:bug.x+14*side,y:bug.y-5,side,at:age});
     if(!hit)return;
     if(drag)release();
     ground=null;grace=drop=buffer=0;
@@ -1290,7 +1454,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     const p=bug.ledge,width=p.b-p.a;
     const dxToPlayer=bug.x-x;
     const distance=bug.kind==='bombardier'?sight:avoidRadius;
-    const flee=!dead && Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33;
+    const flee=!bug.load && !dead && Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33;
     // Keep facing the previous attacker while it is airborne from the blast.
     if(flee && bug.kind==='bombardier' && dxToPlayer*bug.facing<0)return;
     if(flee && dxToPlayer)bug.facing=Math.sign(dxToPlayer);
@@ -1302,20 +1466,23 @@ window.__pageHopStart = ({idle=false}={}) => {
       return;
     }
     // Inspect only the glyph at the mouth, never one across an empty gap.
-    if(!flee && age>=bug.hungryAt){
+    if(!bug.load && !flee && age>=bug.hungryAt){
       const at=clamp(bug.x+bug.facing*(bug.young?7:11),p.a, p.b-.01);
       const part=food.find(g=>sameLine(g,p)&&covers(g,at));
       const t=part&&foodAt(part,at);
       // Keep the feet on an adjacent letter where possible. A lone letter
       // or icon eventually disappears from under the bug and it drops.
-      if(t&&(!t.range||t.left>bug.x||t.left+t.width<bug.x||t.width>=width-1) &&
-        !bugs.some(b=>b.target?.node===t.node && b.target.range?.startOffset===t.range?.startOffset)){
-        startMeal(bug,t);
+      if(t&&(!t.range||t.left>bug.x||t.left+t.width<bug.x||t.width>=width-1)){
+        // Leave the ant a foothold and room for a passenger.
+        if(bug.kind==='ant' && t.range && t.width<width-1 && bug.y-t.height>=46 && Math.random()<carryChance)
+          startLift(bug,t);
+        else startMeal(bug,t);
         return;
       }
       bug.hungryAt=age+.18;
     }
-    const dx=pace[bug.kind]*(flee?1.65:1)*dt;
+    let dx=pace[bug.kind]*(flee?1.65:1)*dt;
+    if(bug.load)dx*=carrySpeed(age-bug.load.at-liftTime);
     if(Math.abs(edge-bug.x)>dx){
       bug.corner=0;
       bug.x+=bug.facing*dx;
@@ -1323,7 +1490,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     bug.x=edge;
     // Exactly one roll per edge encounter, regardless of frame rate.
-    if(Math.random()<dropChance){
+    if(!bug.load && Math.random()<dropChance){
       bug.x+=bug.facing*.5;
       fall(bug);
     }else{
@@ -1405,7 +1572,8 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(!bug.flight)planFlight(bug);
     const f=bug.flight;
     if(!followCurve(bug))return;
-    if(f.meal&&refreshTarget(f.meal)&&Math.abs(f.meal.y-bug.y)<1&&Math.abs(f.meal.x-bug.x)<12){
+    // A crawler or another fly may have reached the food during this flight.
+    if(f.meal&&availableFood(f.meal)&&refreshTarget(f.meal)&&Math.abs(f.meal.y-bug.y)<1&&Math.abs(f.meal.x-bug.x)<12){
       bug.facing=f.meal.x>=bug.x?1:-1;
       startMeal(bug,f.meal);
     }
@@ -1444,13 +1612,13 @@ window.__pageHopStart = ({idle=false}={}) => {
       color:i%2?colors.l:colors.k
     });
     if(stage<biteTime)return;
-    if(t.range){
-      if(!cuts.has(t.node))cuts.set(t.node,[]);
-      cuts.get(t.node).push(t.range);
-    }else eatenIcons.set(t.node,t.mask);
+    if(t.range)cutLetter(t.node,t.range);
+    else eatenIcons.set(t.node,t.mask);
     eaten++;bug.target=null;dirty=true;wander(bug);
   }
   function advanceBug(oldX,oldY,dt){
+    while(impacts.length && age-impacts[0].at>=impactDuration)impacts.shift();
+    while(blasts.length && age-blasts[0].at>=blastDuration)blasts.shift();
     for(let i=knockouts.length-1;i>=0;i--){
       const fallen=knockouts[i];
       // A defeated bug passes through platforms and can no longer be hit.
@@ -1460,9 +1628,10 @@ window.__pageHopStart = ({idle=false}={}) => {
       fallen.vy+=knockoutGravity*dt;
       if(fallen.y>=H+18)knockouts.splice(i,1);
     }
-    if(!bugs.length&&!knockouts.length&&!dirty&&age>=nextBug)spawnBug();
+    if(!dirty && age>=nextBug && (bugs.length || !knockouts.length))spawnBug();
     // A step can remove this insect or append one newborn. Update each only once.
     for(let i=bugs.length-1;i>=0;i--)advanceOne(bugs[i],oldX,oldY,dt);
+    for(let i=loads.length-1;i>=0;i--)advanceLoad(loads[i],dt);
   }
   function advanceOne(bug,oldX,oldY,dt){
     if(bug.held)return;
@@ -1476,7 +1645,10 @@ window.__pageHopStart = ({idle=false}={}) => {
       else if(bug.flight){
         if(moveAphid(bug))return;
       }else if(bug.departure)beforeTakeoff(bug);
-      else if(!preparingBirth(bug))crawl(bug,dt);
+      else if(!preparingBirth(bug) && (!bug.load || (bug.load.lifted && !bug.load.placing))){
+        crawl(bug,dt);
+        if(bug.load)bug.load.phase+=Math.abs(bug.x-prevX)*2*Math.PI/stride;
+      }
     }
     if(touchBug(bug,oldX,oldY,prevX,prevY))return;
     if(dirty)return;
@@ -1503,7 +1675,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     return {time,angle,move,hand:Math.sign(hx)||dir};
   }
   function touchBug(bug,fromX,fromY,bx=bug?.x,by=bug?.y){
-    if(!bug||bug.held||dead)return;
+    if(!bug||bug.held||dead||(bug.load && ground===bug.load))return;
     const touch=firstTouch(bx-fromX,by-fromY+16,bug.x-x,bug.y-y+16,bug.young?18:contactRadius);
     if(!touch)return;
     if(bug.kind==='bombardier' && !bug.falling){
@@ -1525,10 +1697,10 @@ window.__pageHopStart = ({idle=false}={}) => {
     return true;
   }
   function hitBug(bug,touch,shotDir=0){
-    if(!bug||dead)return;
+    if(dead||!bugs.includes(bug))return;
     const {x:cx,y:cy,kind,facing}=bug;
     lastAttack=touch?.move||'shot';
-    impact={x:cx,y:cy,at:age,touch};
+    impacts.push({x:cx,y:cy,at:age,touch});
     // Use the contact normal even when a fast drag crosses the entire bug.
     // A side hit pops it up a little, a headbutt higher, a stomp sends it down.
     const push=touch?Math.round(80*Math.cos(touch.angle)):80*(shotDir||dir);
@@ -1538,8 +1710,18 @@ window.__pageHopStart = ({idle=false}={}) => {
     knockouts.push({kind,facing,young:bug.young,x:cx,y:cy,at:age,spin:Math.sign(push)||facing,
       vx:push*clamp((room-10)/64,0,1),
       vy:Math.max(launch,-Math.sqrt(2*knockoutGravity*Math.max(0,cy-16)))});
+    dropLoad(bug);
     disappear(bug);score++;
     celebrate();
+  }
+  function drawLoad(p){
+    ctx.save();
+    ctx.translate(p.x,p.h+p.height);
+    ctx.rotate(p.tilt);
+    ctx.font=p.font;ctx.textAlign='center';ctx.textBaseline='alphabetic';
+    ctx.fillStyle=p.ink;
+    ctx.fillText(p.letter,0,-p.descent,p.width);
+    ctx.restore();
   }
   function drawBug(bug){
     if(!bug)return;
@@ -1591,10 +1773,8 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     paintBug(bug.kind,bug.x,bug.y,bug.facing,age,!!t&&!bug.alert,false,bug);
   }
-  function paintGas(){
-    if(!gas)return;
-    const t=(age-gas.at)/.46;
-    if(t>=1){gas=null;return}
+  function paintGas(gas){
+    const t=(age-gas.at)/blastDuration;
     ctx.save();
     ctx.translate(Math.round(gas.x),Math.round(gas.y));
     ctx.scale(gas.side,1);
@@ -1629,19 +1809,17 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.restore();
   }
   // A brief flick of the existing hand, independent of avatar facing.
-  function handFlick(side){
+  function handFlick(side,impact=impacts.at(-1)){
     const touch=impact?.touch;
     if(!touch||side!==touch.hand)return {x:0,y:0};
     const f=Math.sin(Math.PI*Math.min(1,(age-impact.at)/.14));
     return {x:4*f,y:(Math.sin(touch.angle)*6-2)*f};
   }
-  function paintAttack(){
-    if(!impact)return;
-    const t=(age-impact.at)/.19;
-    if(t>=1){impact=null;return}
+  function paintAttack(impact){
+    const t=(age-impact.at)/impactDuration;
     const {touch}=impact;
     if(!avatar&&touch&&t<.74){
-      const flick=handFlick(touch.hand);
+      const flick=handFlick(touch.hand,impact);
       const hx=Math.round(x+touch.hand*(12+flick.x));
       const hy=Math.round(y-15+flick.y);
       ctx.fillStyle=colors.k;ctx.fillRect(hx-3,hy-3,6,6);
@@ -1665,7 +1843,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     const alert=state.alert;
     const ink = '#172438', white = '#fffdf0';
     // One relaxed stride per 14px. The head dips and rises in single pixel steps.
-    const phase = (tick-(state.departure?.at??0)) * 2 * Math.PI * pace[kind] / stride;
+    const phase = state.load?.phase ?? (tick-(state.departure?.at??0)) * 2 * Math.PI * pace[kind] / stride;
     const still = feeding || knockedOut || alert || state.departure?.walking===false;
     const step = still ? 0 : Math.round(Math.sin(phase));
     const dip = feeding ? Math.round(1 - Math.cos(tick * 6.5)) : 0;
@@ -1781,9 +1959,10 @@ window.__pageHopStart = ({idle=false}={}) => {
       head(-5, '#83e55d', '#1aa26d', '#e9ff98');
     } else if (kind === 'ant') {
       legs(-8, 6);
-      lobe(-13, -5 + step, 11, 11, '#bb563e', '#733042', '#ffad65');
+      if(state.load)ctx.translate(0,cy-Math.round(cy)+state.load.bob);
+      lobe(-13, -5 + (state.load?0:step), 11, 11, '#bb563e', '#733042', '#ffad65');
       lobe(-5, -2, 9, 9, '#dc6741', '#803446', '#ffc579');
-      for (const side of [-1, 1]) {
+      if(!state.load)for (const side of [-1, 1]) {
         const x = 6 + side * 3 + bite, y = -9 + dip + step * side;
         box(x, y, 2, 6);
         box(x + 2 * side - 1, y, 4, 2);
@@ -1886,12 +2065,10 @@ window.__pageHopStart = ({idle=false}={}) => {
   function restart(fresh=!dead){
     card.hidden=true;release();
     canvas.focus({preventScroll:true});
-    if(greeting)startAfterIdle();
-    else if(dead)startedAt=performance.now();
     quip=null;
     if(fresh){
       restore();
-      impact=gas=null;score=eaten=nextBug=0;lastAttack='';
+      impacts.length=blasts.length=0;score=eaten=nextBug=0;lastAttack='';
     }
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
     if(dirty){sx=scrollX;sy=scrollY;scan()}
@@ -1910,7 +2087,9 @@ window.__pageHopStart = ({idle=false}={}) => {
       bug.handle.style.transform='translate('+Math.round(bug.x-18)+'px,'+Math.round(bug.y-13)+'px)'+(bug.young?' scale(.68)':'');
     }
     if(dead && waterTime<1.1)paintWater();
-    paintEffects();paintGas();
+    paintEffects();
+    for(const blast of blasts)paintGas(blast);
+    for(const p of loads)drawLoad(p);
     for(const bug of bugs)drawBug(bug);
     if(dead){paintFallen();return}
     handle.style.transform='translate('+Math.round(x-20)+'px,'+Math.round(y-34)+'px)';
@@ -1939,7 +2118,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       for(const s of [-1,1])ctx.fillRect(s*(20-flash*42),-10+flash*48,4,3);
     }
     ctx.restore();
-    paintAttack();
+    for(const hit of impacts)paintAttack(hit);
     paintFallen();
     paintQuip();
   }
@@ -1947,7 +2126,6 @@ window.__pageHopStart = ({idle=false}={}) => {
   function frame(now){
     if(!host.isConnected)return stop();
     if(!card.hidden||press){
-      if(!card.hidden)updateDuration();
       last=now;raf=requestAnimationFrame(frame);return;
     }
     // Scripted value changes can toggle the hint without an input event.
@@ -1958,20 +2136,15 @@ window.__pageHopStart = ({idle=false}={}) => {
       }
     }
     if(dirty&&now-lastScan>65){
-      if(ground&&!ground.fixed){x+=sx-scrollX;y+=sy-scrollY}
+      if(ground&&!ground.fixed&&!loads.includes(ground)){x+=sx-scrollX;y+=sy-scrollY}
       sx=scrollX;sy=scrollY;
       scan();lastScan=now;
-      if(greeting){
-        if(!ground||y>=H||y<33||x<15||x>W-15)spawn();
-        positionGreeting();
-      }else if(!dead){
+      if(!dead){
         if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
         else if(y>=H)drown();else if(y<32)spawn(bugs);
       }
     }
     let dt=Math.min(.05,(now-last)/1000);last=now;
-    // Keep the robot in view even on pages without a platform to stand on.
-    if(greeting){age+=dt;flash=0;dt=0}
     while(dt>0){
       const t=Math.min(dt,1/120);
       const oldX=x,oldY=y;
@@ -1994,11 +2167,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     CSS.highlights.delete(name);
     document.adoptedStyleSheets=document.adoptedStyleSheets.filter(s=>s!==sheet);
     controller.abort();changes.disconnect();size.disconnect();cancelAnimationFrame(raf);host.remove();delete window[slot];
-    window.__pageHopArm?.();
   }
-  window[slot]={reset,restart,stop,get seconds(){return seconds()},get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
+  window[slot]={reset,restart,stop,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
-  const startAfterIdle=idle?waitForActivity():null;
   on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();release()};
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});

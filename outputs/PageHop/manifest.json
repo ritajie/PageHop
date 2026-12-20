@@ -6,8 +6,7 @@
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
-    "scripting",
-    "storage"
+    "scripting"
   ],
   "action": {
     "default_title": "__MSG_actionTitle__",
@@ -24,25 +23,8 @@
     "48": "48.png",
     "128": "128.png"
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "game.js",
-        "idle.js"
-      ],
-      "run_at": "document_start"
-    }
-  ],
   "background": {
     "service_worker": "worker.js"
-  },
-  "options_ui": {
-    "page": "options.html",
-    "open_in_tab": false
   },
   "default_locale": "zh_CN"
 }
