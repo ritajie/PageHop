@@ -162,7 +162,7 @@ window.__pageHopStart = () => {
   function restore(){
     while(bugs.length)disappear(bugs[bugs.length-1]);
     loads.length=0;
-    knockouts.length=0;
+    knockouts.length=needles.length=0;
     for(const anim of eatenIcons.values())anim.cancel();
     eatenIcons.clear();
     holes.clear();cuts.clear();shots.length=bits.length=0;
@@ -243,6 +243,17 @@ window.__pageHopStart = () => {
       if(b.life<=0)bits.splice(i,1);
     }
   }
+  // Draw left from the shaft to the tip, both on the insect and in flight.
+  function paintStinger(tip){
+    ctx.fillStyle='#181a26';
+    ctx.fillRect(tip,0,4,1);
+    ctx.fillRect(tip+4,-1,6,3);
+    ctx.fillRect(tip+10,-2,10,5);
+    ctx.fillRect(tip+14,-3,4,7);
+    ctx.fillStyle='#ff432c';ctx.fillRect(tip+15,-2,2,5);
+    ctx.fillStyle='#8794aa';ctx.fillRect(tip+9,-1,4,3);
+    ctx.fillStyle='#fff5d9';ctx.fillRect(tip+9,-1,4,1);ctx.fillRect(tip+5,0,4,1);
+  }
   function paintEffects(){
     for(const s of shots){
       for(let i=3;i>=0;i--){
@@ -251,6 +262,13 @@ window.__pageHopStart = () => {
         ctx.fillRect(s.x-s.dx*i*.009-size/2,s.y-size/2,size,size);
       }
       ctx.fillStyle=colors.l;ctx.fillRect(s.x-2,s.y-2,4,4);
+    }
+    for(const needle of needles){
+      ctx.save();
+      ctx.translate(Math.round(needle.x),Math.round(needle.y));
+      ctx.rotate(Math.atan2(-needle.dy,-needle.dx));
+      paintStinger(0);
+      ctx.restore();
     }
     for(const b of bits){
       ctx.fillStyle=b.color;
@@ -302,15 +320,6 @@ window.__pageHopStart = () => {
       yield {left:Math.max(left,left+line.left),right:Math.min(right,left+line.right),
         top:Math.max(top,y),bottom:end,height:end-Math.max(top,y)};
     }
-  }
-  function pageLineHeight(){
-    // The document's base typography is independent of spawn and scroll position.
-    const css=getComputedStyle(document.body || document.documentElement);
-    const line=parseFloat(css.lineHeight);
-    if(Number.isFinite(line)&&line>0)return line;
-    // Use a stable estimate for normal, without depending on loaded font metrics.
-    const fontSize=parseFloat(css.fontSize);
-    return Number.isFinite(fontSize)&&fontSize>0 ? fontSize*1.5 : 24;
   }
   const minIconWidth=32; // CSS pixels
   // Keep the original glyph ranges for shots and bugs. Only walking uses
@@ -470,7 +479,8 @@ window.__pageHopStart = () => {
   }
   const gravity=1600;
   const strideWidth=20, edgeGrace=.09;
-  let jumpHeight=48,knockback=0;
+  const jumpHeight=72;
+  let knockback=0;
   const overlaps=p=>x>=p.a && x<p.b;
   // Keep walking over a short break in the same row. The gap stays open
   // for jumps, deliberate drops and landings from above.
@@ -509,8 +519,6 @@ window.__pageHopStart = () => {
     if(!ground && avoid.some(b=>Math.abs(x-b.x)<45)){
       x=[W*.25,W*.75,15,W-15].find(cx=>avoid.every(b=>Math.abs(cx-b.x)>=45))??x;
     }
-    // Keep the initial jump height for this document, including later restarts.
-    jumpHeight=window.__pageHopJumpHeight ??= 2*pageLineHeight();
     airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
   const english=window.__pageHopLanguage()==='en';
@@ -793,7 +801,7 @@ window.__pageHopStart = () => {
       bug.alert=null;
     }
     dead=true;waterTime=0;ground=null;
-    keys.clear();shots.length=0;
+    keys.clear();shots.length=needles.length=0;
     for(let i=0;i<66;i++){
       const side=i%2?1:-1;
       const speed=Math.random();
@@ -982,7 +990,7 @@ window.__pageHopStart = () => {
       heldBug=bug.held=null;
       bug.scrollX=sx;bug.scrollY=sy;
       wander(bug);
-      if(bug.kind!=='fly'){
+      if(!isFlier(bug.kind)){
         bug.ledge=bugLanding(bug);
         if(bug.ledge)bug.y=bug.ledge.h-foot;
         else{fall(bug);bug.waitUntil=age}
@@ -1033,14 +1041,16 @@ window.__pageHopStart = () => {
     }
     ctx.shadowBlur=0;
   }
-  const types=['worm','ant','snail','beetle','fly','bombardier','aphid'];
+  const types=['worm','ant','snail','beetle','fly','bombardier','aphid','hornet'];
+  const isFlier=kind=>kind==='fly'||kind==='hornet';
+  const needles=[], hornetRange=350, aimTime=.8, needleGravity=180, stingerReach=30;
   const eatenIcons=new Map();
   const bugs=[], knockouts=[], impacts=[], blasts=[];
   const impactDuration=.19, blastDuration=.46;
   let score=0, eaten=0, nextBug=0, lastAttack='';
   let food=[], ledges=[];
   const choose=list=>list[Math.floor(Math.random()*list.length)];
-  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10};
+  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10,hornet:56};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
   const biteTime=30, respawn=.72, dropChance=.1, foot=9;
@@ -1056,7 +1066,7 @@ window.__pageHopStart = () => {
     a.flow===b.flow && Math.abs(a.h-b.h)<3;
 
   function bugLanding(bug){
-    if(bug.kind==='fly')return null;
+    if(isFlier(bug.kind))return null;
     const feet=bug.y+foot;
     let best=null;
     for(const p of ledges){
@@ -1162,7 +1172,7 @@ window.__pageHopStart = () => {
     }
     bug.scrollX=sx;bug.scrollY=sy;
     if(bug.x<0||bug.x>W||bug.y<0||bug.y>H){disappear(bug);return}
-    if(bug.kind==='fly'||bug.flight||bug.falling)return;
+    if(isFlier(bug.kind)||bug.flight||bug.falling)return;
     const old=bug.ledge;
     bug.ledge=ledges.find(p=>covers(p,bug.x) && Math.abs(p.h-bug.y-foot)<3 &&
       (old.icon?p.node===old.node:!p.icon&&p.flow===old.flow));
@@ -1198,7 +1208,7 @@ window.__pageHopStart = () => {
     const {ledge,cx}=spot;
     const kind=choose(types);
     const bug={kind,x:cx,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
-      ledge:kind==='fly'?null:ledge,scrollX:sx,scrollY:sy,target:null};
+      ledge:isFlier(kind)?null:ledge,scrollX:sx,scrollY:sy,target:null};
     bugs.push(bug);
     if(kind==='aphid')bug.birthAt=nextBirth();
     // Avoid an unavoidable shot from a newly spawned neighbour.
@@ -1423,11 +1433,57 @@ window.__pageHopStart = () => {
     bug.facing=-side;
     bug.alert={at:age,side,fired:true};
     blasts.push({x:bug.x+14*side,y:bug.y-5,side,at:age});
-    if(!hit)return;
+    if(hit)repel(side);
+  }
+  function repel(side){
     if(drag)release();
     ground=null;grace=drop=buffer=0;
     vx=side*370;vy=-290;knockback=.21;
     airJumpReady=true;
+  }
+  function aimHornet(bug){
+    const dx=x-bug.x,dy=y-16-bug.y;
+    if(!bug.alert){
+      if(age<(bug.readyAt??0) || Math.hypot(dx,dy)>hornetRange)return;
+      bug.flight=null;
+      bug.alert={at:age};
+    }
+    // Aim the abdomen along the initial tangent of a shallow ballistic arc.
+    const side=Math.sign(dx)||-bug.facing;
+    bug.facing=-side;
+    const time=clamp(Math.hypot(dx,dy)/420+.1,.34,.95);
+    const g=Math.min(needleGravity,8*Math.max(0,Math.min(bug.y,y-16)-8)/(time*time));
+    const rise=dy-g*time*time/2;
+    bug.alert.tilt=-Math.atan2(rise,Math.abs(dx));
+    if(age-bug.alert.at<aimTime)return;
+    bug.alert=null;
+    bug.readyAt=age+4+Math.random()*2;
+    bug.hungryAt=bug.readyAt;
+    // Launch from the extended tip. Never shoot through a close target.
+    const offset=Math.min(.95,stingerReach/(Math.hypot(dx,rise)||1));
+    needles.push({x:bug.x+dx*offset,y:bug.y+rise*offset,
+      dx:dx*(1-offset)/time,dy:rise*(1-offset)/time,g,side});
+    // Break off along a fresh curve after firing, even if the player stands still.
+    const ex=clamp(bug.x-side*85,18,W-18);
+    const ey=clamp(bug.y+(bug.y<100?68:-62),32,H-24);
+    setFlight(bug,ex,ey,null,true);
+  }
+  function advanceNeedles(oldX,oldY,dt){
+    for(let i=needles.length-1;i>=0;i--){
+      const v=needles[i],px=v.x,py=v.y;
+      v.x+=v.dx*dt;
+      v.y+=(v.dy+v.g*dt/2)*dt;
+      v.dy+=v.g*dt;
+      if(firstTouch(px-oldX,py-oldY+16,v.x-x,v.y-y+16,15)){
+        repel(v.side);
+        for(let j=0;j<9;j++){
+          const a=j*Math.PI*2/9;
+          bits.push({x:v.x,y:v.y,dx:Math.cos(a)*95,dy:Math.sin(a)*95-65,
+            life:.18,color:j%2?'#ff432c':'#ffb13f'});
+        }
+      }else if(v.x>=-20 && v.x<=W+20 && v.y<=H+20)continue;
+      needles.splice(i,1);
+    }
   }
   function defend(bug){
     if(bug.alert?.fired){
@@ -1526,7 +1582,7 @@ window.__pageHopStart = () => {
       cy=clamp(2*my-cy,12,H-12);
     }
     const length=(Math.hypot(cx-ax,cy-ay)+Math.hypot(ex-cx,ey-cy)+len)/2;
-    const speed=evading?pace.fly*1.65:pace.fly;
+    const speed=(bug.kind==='hornet'?pace.hornet:pace.fly)*(evading?1.65:1);
     bug.flight={ax,ay,cx,cy,ex,ey,meal,evading,begin:age,duration:Math.max(1,length/speed)};
   }
   function dodgeFlight(bug,dx,dy){
@@ -1617,6 +1673,7 @@ window.__pageHopStart = () => {
     eaten++;bug.target=null;dirty=true;wander(bug);
   }
   function advanceBug(oldX,oldY,dt){
+    if(needles.length)advanceNeedles(oldX,oldY,dt);
     while(impacts.length && age-impacts[0].at>=impactDuration)impacts.shift();
     while(blasts.length && age-blasts[0].at>=blastDuration)blasts.shift();
     for(let i=knockouts.length-1;i>=0;i--){
@@ -1638,10 +1695,11 @@ window.__pageHopStart = () => {
     const prevX=bug.x,prevY=bug.y,t=bug.target;
     // A pending page rescan pauses roaming, never the response to a rush.
     if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
+    if(!dead && !t && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug);
     if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
       if(bug.falling){
         if(fallStep(bug,dt))return;
-      }else if(bug.kind==='fly')flyStep(bug);
+      }else if(isFlier(bug.kind))flyStep(bug);
       else if(bug.flight){
         if(moveAphid(bug))return;
       }else if(bug.departure)beforeTakeoff(bug);
@@ -2028,6 +2086,43 @@ window.__pageHopStart = () => {
       box(7 + bite, -7 + dip, 2, 5);
       box(8 + bite, -8 + dip, 3, 3);
       head(-4, '#586083', '#36314e', '#929ac9');
+    } else if (kind === 'hornet') {
+      const black='#181a26',red='#f73623',shade='#ac1624',shine='#ff9464';
+      const charge=alert?Math.min(1,(tick-alert.at)/aimTime):0;
+      if(alert){
+        // Keep the warning upright even when aiming straight up or down.
+        const top=cy<36?17:-35;
+        const offset=Math.abs(alert.tilt)>1?15:0;
+        box(offset-4,top-1,9,20,white);
+        box(offset-3,top,7,11);box(offset-3,top+12,7,6);
+        box(offset-2,top+1,5,9,red);box(offset-2,top+13,5,4,red);
+        box(offset-1,top+1,2,4,shine);
+        ctx.rotate(alert.tilt*Math.min(1,charge*3));
+      }
+      // The needle slides out through a tapered, red-and-black abdomen.
+      paintStinger(-stingerReach+Math.round(7*(1-charge)));
+      box(-18,-2,15,5,black);
+      box(-16,-4,12,9,black);
+      box(-14,-5,10,11,black);
+      box(-12,-6,7,13,black);
+      for(const [left,height] of [[-16,2],[-12,4],[-7,4]]){
+        box(left,-height,3,height*2+1,shade);
+        box(left,-height,3,height*2-1,red);
+        box(left,-height,2,1,shine);
+      }
+      // Pinched waist, jointed legs and two silvery wings above the stripes.
+      box(-4,-1,7,3,black);
+      box(-1,3,2,5,black);box(-3,7,4,2,black);
+      box(4,4,2,5,black);box(5,8,4,2,black);
+      lobe(-2,-6,10,12,'#3c3843',black,red);
+      const high=!feeding && !knockedOut && Math.sin(tick*55)>0;
+      lobe(-5,high?-15:-11,10,10,'#d5efff','#879dbb',white);
+      lobe(-14,high?-14:-10,15,high?9:8,'#aed6e7','#6e8ca9',white);
+      box(6,-10+dip,2,6,black);box(5,-11+dip,3,2,black);
+      box(10,-9+dip,2,5,black);box(11,-10+dip,3,2,black);
+      ctx.translate(2,0);
+      head(-5,red,shade,shine);
+      if(!knockedOut)box(4+bite,-3+dip,2,5,black);
     } else if (kind === 'fly') {
       const high = !still && Math.sin(phase * 2) > 0;
       const wingY = feeding ? -6 - bite : high ? -9 : -6;

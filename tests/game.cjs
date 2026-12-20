@@ -70,7 +70,7 @@ function testGame(lang) {
   document.activeElement = search;
   vm.runInNewContext(setup + `
   assert.equal(document.activeElement, canvas);
-  assert.equal(jumpHeight,window.__pageHopJumpHeight);
+  assert.equal(jumpHeight,72);
   const initialJumpHeight=jumpHeight;
   W=800; H=600; dirty=false; x=100; y=100;
   assert.equal(card.hidden,true);
@@ -172,6 +172,110 @@ function testGame(lang) {
   assert.ok(x<launchX-65 && y<240 && score===0);
   reset();
   assert.equal(knockback,0);assert.equal(blasts.length,0);assert.equal(bugs.length,0);
+
+  // A hornet only starts aiming inside its range. It hovers for the whole warning.
+  function encounter(side=1){
+    reset();
+    ground={a:0,b:800,h:300};platforms=[ground];
+    x=400;y=ground.h;
+    const h=placeBug({kind:'hornet',x:x-side*351,y:y-16,facing:side,ledge:null});
+    wander(h);h.waitUntil=age;
+    simulate();
+    assert.ok(!h.alert && h.flight);
+    h.x=x-side*270;h.y=y-16;
+    simulate();
+    assert.ok(h.alert && !h.flight);
+    const at=h.alert.at;
+    for(let i=0;i<94;i++)simulate();
+    assert.equal(h.x,x-side*270);
+    assert.equal(h.y,y-16);
+    assert.equal(needles.length,0);
+    assert(h.alert);
+    return {h,at};
+  }
+  for(const side of [-1,1]){
+    const {h,at}=encounter(side);
+    // Shift during wind-up, then stay still so the new aim point must be hit.
+    x-=side*60;
+    for(let i=0;i<4 && !needles.length;i++)simulate();
+    assert.equal(needles.length,1);
+    assert(age-at>=.8 && age-at<.82);
+    assert(h.flight && !h.alert && h.readyAt-age>=4 && h.readyAt-age<=6);
+    assert.equal(Math.sign(needles[0].dx),side);
+    const tip=needles[0];
+    assert(Math.abs(Math.hypot(tip.x-h.x,tip.y-h.y)-stingerReach)<.001);
+    assert(Math.abs((tip.x-h.x)*tip.dy-(tip.y-h.y)*tip.dx)<.001);
+    const startY=needles[0].y;
+    for(let i=0;i<20;i++)simulate();
+    assert(needles[0].y<startY-3);
+    const beforeHit=x;
+    for(let i=0;i<80 && !knockback;i++)simulate();
+    assert.equal(needles.length,0);
+    assert(knockback>0 && !ground && vy<0 && vx*side>0);
+    keys.add(side>0?'ArrowLeft':'ArrowRight');
+    for(let i=0;i<20;i++)simulate();
+    assert((x-beforeHit)*side>50 && y<280 && !score);
+    assert.equal(h.alert,null);
+  }
+  // Jump after the launch. The projectile must fly through the former spot.
+  const duel=encounter();
+  for(let i=0;i<4 && !needles.length;i++)simulate();
+  const needle=needles[0];
+  const speed=needle.dx;
+  for(let i=0;i<50;i++)simulate();
+  buffer=.13;
+  for(let i=0;i<48;i++)simulate();
+  assert.equal(needle.dx,speed);
+  assert(needle.x>x+18 && y<245 && !knockback);
+  for(let i=0;i<200;i++)simulate();
+  assert.equal(needles.length,0);
+  assert(!duel.h.alert && !knockback);
+  // Returning to range before the cooldown ends cannot trigger a second shot.
+  const again=duel.h;
+  again.x=x-180;again.y=y-16;again.flight=null;
+  age=again.readyAt-.05;
+  simulate();
+  assert.ok(!again.alert);
+  age=again.readyAt;
+  simulate();
+  assert.ok(again.alert);
+  hitBug(again,null);
+  for(let i=0;i<120;i++)simulate();
+  assert.equal(needles.length,0);
+  // A crossing bullet and stinger both survive. Shooting down the hornet
+  // doesn't cancel its already launched stinger.
+  encounter(-1);
+  for(let i=0;i<4 && !needles.length;i++)simulate();
+  const stinger=needles[0];
+  shots.push({x:stinger.x-6,y:stinger.y,dx:680});
+  simulate();effects(1/120);
+  assert(shots[0].x>stinger.x && needles[0]===stinger);
+  for(let i=0;i<6 && bugs.length;i++){simulate();effects(1/120)}
+  assert.equal(bugs.length,0);
+  assert.equal(score,1);
+  assert.equal(needles[0],stinger);
+  for(let i=0;i<100 && !knockback;i++)simulate();
+  assert(knockback>0 && vx<0);
+  // A drag cancels a warning, and a released hornet can fly without a ledge.
+  const {h:held}=encounter();
+  draw();
+  held.handle.onpointerdown(pointer(held.x,held.y));
+  held.handle.onpointermove(pointer(210,180));
+  assert(!held.alert && held.held);
+  held.handle.onpointerup(pointer(210,180));
+  assert(!held.falling && !held.ledge);
+  for(let i=0;i<150 && !needles.length;i++)simulate();
+  assert.equal(needles.length,1);
+  draw();
+  drown();
+  assert.equal(needles.length,0);
+  for(let i=0;i<650;i++){age+=1/120;advanceBug(x,y,1/120)}
+  assert(!held.alert && !needles.length);
+  encounter();
+  for(let i=0;i<4 && !needles.length;i++)simulate();
+  assert.equal(needles.length,1);
+  reset();
+  assert.equal(needles.length+bugs.length+knockback,0);
 
   // A single pointer move can cross the whole warning zone between frames.
   ground={a:0,b:800,h:260};platforms=[ground];
@@ -566,4 +670,4 @@ testGame('en');
 window.__pageHopJumpHeight=64;
 testGame('zh');
 assert.equal(window.__pageHopJumpHeight,64);
-console.log('languages, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, text effects and cleanup passed');
+console.log('languages, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, hornet aim, needles and knockback, text effects and cleanup passed');

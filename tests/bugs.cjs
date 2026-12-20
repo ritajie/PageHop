@@ -5,18 +5,19 @@ function cut(a,b){
   assert(start>=0 && end>start);
   return src.slice(start,end);
 }
-const code=cut('  function joinTextLines','  const fields')+cut('  const types=','  function reset(){');
+const code=cut('  function paintStinger','  function paintEffects')+
+  cut('  function joinTextLines','  const fields')+cut('  const types=','  function reset(){');
 
 // Capture the sprite in its own coordinates, independent of flight and screen position.
 const ctx={save(){},restore(){},translate(){}};
 function render(paint){
-  const pixels=Array.from({length:32},()=>Array(32).fill(null));
+  const pixels=Array.from({length:32},()=>Array(64).fill(null));
   const frame={pixels,angle:0,sx:1,sy:1};
   Object.assign(ctx,{
     scale(sx,sy){frame.sx*=sx;frame.sy*=sy},
     rotate(angle){frame.angle+=angle},
     fillRect(x,y,w,h){
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixels[16+y+j][16+x+i]=this.fillStyle;
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixels[16+y+j][32+x+i]=this.fillStyle;
     }
   });
   paint();
@@ -25,7 +26,7 @@ function render(paint){
 function countCrosses(pixels){
   // Check both diagonals and the contrasting background of the 5 x 5 eye.
   let count=0;
-  for(let y=2;y<30;y++)for(let x=2;x<30;x++){
+  for(let y=2;y<30;y++)for(let x=2;x<pixels[y].length-2;x++){
     const ink=pixels[y][x],paper=pixels[y][x+1];
     if(!ink||!paper||ink===paper)continue;
     let match=true;
@@ -80,13 +81,13 @@ return {firstTouch,test(){
   syncBug([icon]);
   // Sample evenly across the full random range, including both ends of each slot.
   const counts=new Map();
-  for(let i=0;i<700;i++){
-    sample=(i+.5)/700;
+  for(let i=0;i<800;i++){
+    sample=(i+.5)/800;
     spawnBug();
     const {kind}=bugs.pop();
     counts.set(kind,(counts.get(kind)||0)+1);
   }
-  assert.equal(counts.size,7);
+  assert.equal(counts.size,8);
   for(const kind of types)assert.equal(counts.get(kind),100,kind);
   nextBug=age;
   for(let i=0;i<types.length;i++){
@@ -118,6 +119,13 @@ return {firstTouch,test(){
   const wings=(t,ko)=>render(()=>paintBug('fly',0,0,1,t,false,ko)).pixels;
   assert.notDeepEqual(wings(.04,false),wings(.12,false));
   assert.deepEqual(wings(.04,true),wings(.12,true));
+  const hornet=render(()=>paintBug('hornet',0,0,1,.03,false)).pixels;
+  const bands=[-16,-13,-12,-9,-7].map(px=>hornet[16][32+px]);
+  assert.deepEqual(bands,['#f73623','#181a26','#f73623','#181a26','#f73623']);
+  const shaft=render(()=>paintStinger(-20)).pixels;
+  const thickness=px=>shaft.filter(row=>row[32+px]).length;
+  assert.equal(thickness(-20),1);
+  assert(thickness(-20)<thickness(-15) && thickness(-15)<thickness(-9));
   x=10;y=490;
   let cancelled=0;
   node.animate=()=>({pause(){},cancel(){cancelled++}});
@@ -148,7 +156,7 @@ return {firstTouch,test(){
   const row=[line(200,440)];
   syncBug(row);dirty=false;
   sample=.6; // Exercise the eating branch for ants too.
-  for(const kind of types.filter(k=>k!=='fly')){
+  for(const kind of types.filter(k=>!isFlier(k))){
     place(kind,230);
     const before=bugs[0].x;
     advance(3);
@@ -322,7 +330,7 @@ return {firstTouch,test(){
     robotAt(10,490);finishFall();
   }
   // Ordinary crawlers escape on foot and do not oscillate when cornered.
-  for(const kind of types.filter(k=>k!=='bombardier'&&k!=='fly')){
+  for(const kind of types.filter(k=>k!=='bombardier'&&!isFlier(k))){
     place(kind,320);robotAt(375);advance(.6);
     assert.equal(bugs[0].facing,-1);assert(bugs[0].x<320);assert.equal(bugs[0].y,141);
   }
@@ -347,7 +355,7 @@ return {firstTouch,test(){
   assert(bugs[0].flight.meal.x>=400,'prefer the unguarded food');
   // With no robot on the page, its last position is safe to visit and eat at.
   dead=true;blasts.length=0;bugs.length=0;cuts.clear();holes.clear();syncBug(row);
-  robotAt(320);sample=.8;spawnBug();
+  robotAt(320);sample=.68;spawnBug();
   assert.equal(bugs[0].kind,'bombardier');
   bugs[0].facing=1;robotAt(355);
   advance(.9);
@@ -361,7 +369,7 @@ return {firstTouch,test(){
   bugs[0].hungryAt=age;tick();
   assert.ok(bugs[0].flight.meal && !bugs[0].flight.evading);
   // All ages use the same game clock, even while the robot is under water.
-  bugs.length=0;cuts.clear();holes.clear();sy=0;sample=.9;
+  bugs.length=0;cuts.clear();holes.clear();sy=0;sample=.82;
   const rows=[line(200,440),line(260,600,245),line(390,680,325)];
   syncBug(rows);
   spawnBug();
