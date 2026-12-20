@@ -24,13 +24,13 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "2266114",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"buckets\":[[1797764400,61829,4912,989643,0],[1797768000,9644,1047,608088,0],[1797771600,4260,513,668383,0]]}",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"6bf5f2d438039635e3914d3a235d843c878396245f6e5244dc26503dbe6020ab\",\"start_ms\":1797767750336,\"end_ms\":1797768081694,\"method\":\"native_interval\"},{\"source_key\":\"a3e6e6f72fff8f92f8c281a5d9d1e8d38a262ca3fb3417a7ad8fff8d06e9e07f\",\"start_ms\":1797773171950,\"end_ms\":1797773208969,\"method\":\"native_interval\"},{\"source_key\":\"5cdac83c83c58f49032e05c49aa4d51369425c1417aa749b8307af96af533bf0\",\"start_ms\":1797773673714,\"end_ms\":1797773718627,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.input_tokens": "75733",
+        "tlab.token_usage.output_tokens": "6472",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.session_started_at": "2026-12-20T11:55:50Z",
-        "tlab.token_usage.cache_read_tokens": "2012248",
-        "tlab.token_usage.input_tokens": "75297",
-        "tlab.token_usage.output_tokens": "6325",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"buckets\":[[1797764400,61829,4912,989643,0],[1797768000,9644,1047,608088,0],[1797771600,3824,366,414517,0]]}",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"6bf5f2d438039635e3914d3a235d843c878396245f6e5244dc26503dbe6020ab\",\"start_ms\":1797767750336,\"end_ms\":1797768081694,\"method\":\"native_interval\"},{\"source_key\":\"a3e6e6f72fff8f92f8c281a5d9d1e8d38a262ca3fb3417a7ad8fff8d06e9e07f\",\"start_ms\":1797773171950,\"end_ms\":1797773208969,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"5cdac83c83c58f49032e05c49aa4d51369425c1417aa749b8307af96af533bf0\",\"reason\":\"missing_boundary\",\"start_ms\":1797773673714}]}"
+        "tlab.session_started_at": "2026-12-20T11:55:50Z"
       }
     }
   },
