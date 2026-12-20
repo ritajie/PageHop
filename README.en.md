@@ -9,7 +9,7 @@ PageHop is a browser extension that lets you jump and play on any web page.
 
 **[Play online](https://ritajie.github.io/PageHop/demo.html)** · **[Install PageHop](https://ritajie.github.io/PageHop/)** · **[Website](https://ritajie.github.io/PageHop/)**
 
-<a><img src="web/assets/google-demo-macbook.webp" width="800" alt="PageHop jumps and catches bugs on Google"></a>
+<picture><img src="web/assets/google-demo-macbook.webp" width="800" alt="PageHop jumps and catches bugs on Google"></picture>
 
 ## How to play
 
