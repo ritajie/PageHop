@@ -18,13 +18,16 @@ jobs:
           node-version: '24'
       - name: Run unit tests and validate extension
         run: make check
-      - name: Prepare playground and privacy policy
+      - name: Prepare homepage, playground and privacy policy
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p dist/PageHop
-          cp web/index.html dist/index.html
+          cp web/home.html dist/index.html
+          cp web/index.html dist/demo.html
+          cp web/home.css dist/
+          cp -R web/assets dist/
           cp outputs/store/privacy.html LICENSE dist/
-          cp outputs/PageHop/{game.js,start.js,48.png} dist/PageHop/
+          cp outputs/PageHop/{game.js,start.js,48.png,128.png} dist/PageHop/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
