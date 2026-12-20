@@ -1,0 +1,87 @@
+outputs/PageHop/game.js
+  s_fd1e441e8b7759::t_93511632acdd7d 380,465-466,565,569,1250,2601,2632-2633,2635-2636
+  s_fd1e441e8b7759::t_11df361277bb3c 511-515
+  s_fd1e441e8b7759::t_62e00a42ae4bf2 376-379,382,384,386-388,390-391,393-398,401-408,410,426,548,553-563,575,2594
+  s_fd1e441e8b7759::t_6e8c8330afd98c 370-372,385,470-471,549-552,2634
+  s_fd1e441e8b7759::t_25328297d20bab 361-369,373-375,381,383,389,392,399-400,409,411,428-429,448,453-457,464,473,516-518,521,564,570,572,576
+docs/guide.md
+  s_fd1e441e8b7759::t_ba9e85f095629a 51-52
+tests/viewport.cjs
+  s_fd1e441e8b7759::t_701b896eb26b65 133-136
+  s_fd1e441e8b7759::t_bc0e7ad1961284 123-132,137-144
+  s_fd1e441e8b7759::t_8d8d089e0bb91f 114-122,145-201,207
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "68fdf3a7ab7b71db7882fadd355103a0cd350cd3",
+  "prompts": {},
+  "sessions": {
+    "s_fd1e441e8b7759": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29460-4f41-7dc3-a38d-67ece6aa5423",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.output_tokens": "19347",
+        "tlab.token_usage.input_tokens": "111056",
+        "tlab.session_started_at": "2026-12-20T16:54:30Z",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"buckets\":[[1797782400,48016,3643,1443151,0],[1797786000,63040,15704,7243695,0]]}",
+        "tlab.token_usage.cache_read_tokens": "8686846",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"2b6e1739cce0e02ba4903ad9334b07c36994e2abd678126760013b318896ea35\",\"start_ms\":1797785670278,\"end_ms\":1797785925817,\"method\":\"native_interval\"},{\"source_key\":\"2cbb1b6f263013a26021df47d48f75e0cd9974faf131aa4187187cf97881aec2\",\"start_ms\":1797785961345,\"end_ms\":1797786397316,\"method\":\"native_interval\"},{\"source_key\":\"5c77f7eb60f79bd64fb735ab84dd6e0346f96639bddc3f41c6edcf10a37a39f9\",\"start_ms\":1797786473168,\"end_ms\":1797786924508,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"72ad0c59f0aa011e598489c643f4891c9878529c03a823548f0374a6b63c1d84\",\"reason\":\"missing_boundary\",\"start_ms\":1797787515243}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fd1e441e8b7759",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fd1e441e8b7759",
+            "lines": 106
+          }
+        ]
+      },
+      "deletions": {
+        "human": 13
+      }
+    },
+    {
+      "old_path": "tests/viewport.cjs",
+      "new_path": "tests/viewport.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fd1e441e8b7759",
+            "lines": 89
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fd1e441e8b7759",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
