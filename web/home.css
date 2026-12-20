@@ -155,6 +155,11 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   border-radius: 9px 0 0 9px;
 }
 #store-search:hover { background: #ffdb72 }
+#store-status {
+  display: block;
+  font-size: 12px;
+  color: #754100;
+}
 #guide-toggle { background: white }
 #guide-toggle:hover, #guide-toggle[aria-expanded="true"] { background: #fff2c6 }
 .store-action:hover:not(:has([open])), #guide-toggle:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink) }
@@ -202,16 +207,23 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   gap: 10px;
 }
 .browser-list img { width: 25px; height: 25px }
-.browser-list [data-current]::after {
-  content: "当前浏览器";
+.browser-list small {
   color: #545044;
   background: #fff2bd;
   border-radius: 6px;
   margin-left: auto;
+  white-space: nowrap;
   font-size: 11px;
   padding: 2px 6px;
 }
-.browser-list [data-current]:lang(en)::after { content: "Current" }
+.browser-list [data-current] span::after {
+  content: "当前浏览器";
+  display: block;
+  text-align: left;
+  font-size: 11px;
+  color: #545044;
+}
+.browser-list [data-current]:lang(en) span::after { content: "Current" }
 .browser-list button:hover, .browser-list button:focus-visible { background: #fff0bb; outline-offset: 0 }
 
 @media (prefers-reduced-motion: reduce) {

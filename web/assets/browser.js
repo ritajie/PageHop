@@ -100,8 +100,9 @@
       button.toggleAttribute('data-current', button.dataset.browser === current);
     }
     selectedBrowser.toggleAttribute('data-current', selected === current);
-    const name = option.getAttribute('aria-label');
+    const name = option.querySelector('span').textContent;
     selectedBrowser.textContent = translate(guide.storeLabel);
+    byId('store-status').textContent = option.querySelector('small')?.textContent || '';
     store.querySelector('img').src = copy.querySelector('img').src = option.querySelector('img').src;
     store.href = guide.store;
     store.title = translate([`获取 ${name} 版路小跳`, `Get PageHop for ${name}`]);

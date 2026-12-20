@@ -6,7 +6,7 @@
   <title data-en="Add PageHop to your browser">为浏览器装上路小跳</title>
   <meta name="description" data-en-content="Add PageHop to your browser. Jump and play on any page." content="为浏览器装上路小跳，在任意网页跳跃玩耍。">
   <link rel="icon" href="PageHop/48.png">
-  <link rel="stylesheet" href="home.css?v=4">
+  <link rel="stylesheet" href="home.css?v=5">
 </head>
 <body>
   <header>
@@ -47,18 +47,35 @@
         <div class="store-action">
           <a id="store-search" href="https://chromewebstore.google.com/search/PageHop" target="_blank" rel="noopener noreferrer">
             <img src="assets/chrome.svg" alt="" width="31" height="31">
-            <span id="selected-browser" aria-live="polite">Chrome 应用商店</span>
+            <span aria-live="polite">
+              <span id="selected-browser">Chrome 应用商店</span>
+              <small id="store-status"></small>
+            </span>
           </a>
           <details id="browsers">
             <summary aria-label="切换浏览器" data-en-aria-label="Switch browser" title="切换浏览器" data-en-title="Switch browser">
               <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             </summary>
             <div class="browser-list">
-              <button type="button" data-browser="chrome" aria-label="Chrome"><img src="assets/chrome.svg" alt="">Chrome</button>
-              <button type="button" data-browser="edge" aria-label="Edge"><img src="assets/edge.svg" alt="">Edge</button>
-              <button type="button" data-browser="safari" aria-label="Safari"><img src="assets/safari.svg" alt="">Safari</button>
-              <button type="button" data-browser="firefox" aria-label="Firefox"><img src="assets/firefox.svg" alt="">Firefox</button>
-              <button type="button" data-browser="360" aria-label="360 安全浏览器" data-en-aria-label="360 Secure"><img src="assets/360.png" alt=""><span data-en="360 Secure">360 安全浏览器</span></button>
+              <button type="button" data-browser="chrome">
+                <img src="assets/chrome.svg" alt=""><span>Chrome</span>
+              </button>
+              <button type="button" data-browser="edge">
+                <img src="assets/edge.svg" alt=""><span>Edge</span>
+                <small data-en="Coming soon">敬请期待</small>
+              </button>
+              <button type="button" data-browser="safari">
+                <img src="assets/safari.svg" alt=""><span>Safari</span>
+                <small data-en="Coming soon">敬请期待</small>
+              </button>
+              <button type="button" data-browser="firefox">
+                <img src="assets/firefox.svg" alt=""><span>Firefox</span>
+                <small data-en="Coming soon">敬请期待</small>
+              </button>
+              <button type="button" data-browser="360">
+                <img src="assets/360.png" alt=""><span data-en="360 Secure">360 安全浏览器</span>
+                <small data-en="Coming soon">敬请期待</small>
+              </button>
             </div>
           </details>
         </div>
@@ -120,6 +137,6 @@
   </main>
   <div class="landscape" aria-hidden="true"></div>
   <script src="PageHop/language.js" data-pagehop-page></script>
-  <script src="assets/browser.js?v=4"></script>
+  <script src="assets/browser.js?v=5"></script>
 </body>
 </html>

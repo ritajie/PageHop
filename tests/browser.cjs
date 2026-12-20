@@ -47,9 +47,17 @@ function page(userAgent, brands, hash = '') {
     return [id, node];
   }));
   const options = [...html.matchAll(/<button\b[^>]*data-browser="([^"]+)"[^>]*>(.*?)<\/button>/gs)]
-    .map(([tag, browser, content]) => {
-      const option = Object.assign(element(), {dataset: {browser}, 'aria-label': tag.match(/aria-label="([^"]+)"/)[1]});
+    .map(([, browser, content]) => {
+      const option = Object.assign(element(), {dataset: {browser}});
       option.querySelector('img').src = content.match(/<img\b[^>]*src="([^"]+)"/)[1];
+      option.querySelector('span').textContent = content.match(/<span[^>]*>([^<]+)<\/span>/)[1];
+      const badge = content.match(/<small data-en="([^"]+)">([^<]+)<\/small>/);
+      if (browser === 'chrome') {
+        assert.doesNotMatch(content, /<small/);
+      } else {
+        assert.deepEqual(badge?.slice(1), ['Coming soon', '敬请期待']);
+        option.querySelector('small').textContent = badge[2];
+      }
       return option;
     });
   nodes.browsers.querySelectorAll = () => options;
@@ -78,6 +86,7 @@ for (const [ua, brands, expected] of [
   assert.equal(options.find(option => option['data-current'])?.dataset.browser, expected);
   assert.equal(options.find(option => option.hidden).dataset.browser, expected ?? 'chrome');
   assert.equal(nodes['selected-browser']['data-current'], !!expected);
+  assert.equal(nodes['store-status'].textContent, expected && expected !== 'chrome' ? '敬请期待' : '');
   assert.equal(nodes.steps.hidden, true);
   assert.equal(nodes['guide-toggle']['aria-expanded'], 'false');
   assert.equal(nodes['store-search'].querySelector('img').src, options.find(o => o.hidden).querySelector('img').src);
@@ -105,6 +114,7 @@ for (const [browser, host, suffix, address, storeLabelZh, storeLabelEn] of cases
   assert.equal(nodes.steps.hidden, wasHidden, 'Switching browsers preserves the manual guide state');
   assert.equal(options.filter(o => !o.hidden).length, 4);
   assert.equal(nodes['selected-browser'].textContent, storeLabelZh);
+  assert.equal(nodes['store-status'].textContent, browser === 'chrome' ? '' : '敬请期待');
   assert.equal(nodes['selected-browser']['data-current'], browser === 'chrome');
   const store = new URL(nodes['store-search'].href);
   assert.equal(store.hostname, host);
