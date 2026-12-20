@@ -31,6 +31,7 @@ function element() {
     addEventListener(event, callback) { this[event] = callback; },
     getAttribute(name) { return this[name]; },
     setAttribute(name, value) { this[name] = value; },
+    removeAttribute(name) { delete this[name]; },
     toggleAttribute(name, value) { this[name] = value; },
     querySelector(key) { return children[key] ??= element(); },
     classList: { toggle() {} },
@@ -42,13 +43,15 @@ function page(userAgent, brands, hash = '') {
   const navigator = { userAgent, userAgentData: brands && { brands: brands.map(brand => ({ brand })) } };
   const nodes = Object.fromEntries([...html.matchAll(/<[^>]+\sid="([^"]+)"[^>]*>/g)].map(([tag, id]) => {
     const node = element();
+    node.href = tag.match(/href="([^"]+)"/)?.[1];
     node.hidden = /\shidden\b/.test(tag);
     node['aria-expanded'] = tag.match(/aria-expanded="([^"]+)"/)?.[1];
     return [id, node];
   }));
   const options = [...html.matchAll(/<button\b[^>]*data-browser="([^"]+)"[^>]*>(.*?)<\/button>/gs)]
-    .map(([, browser, content]) => {
+    .map(([tag, browser, content]) => {
       const option = Object.assign(element(), {dataset: {browser}});
+      option.disabled = /\sdisabled\b/.test(tag);
       option.querySelector('img').src = content.match(/<img\b[^>]*src="([^"]+)"/)[1];
       option.querySelector('span').textContent = content.match(/<span[^>]*>([^<]+)<\/span>/)[1];
       const badge = content.match(/<small data-en="([^"]+)">([^<]+)<\/small>/);
@@ -96,29 +99,32 @@ const linked = page(chrome, undefined, '#install').nodes;
 assert.equal(linked.steps.hidden, false);
 assert.equal(linked['guide-toggle']['aria-expanded'], 'true');
 
-const {nodes, options, locale} = page(chrome);
 const cases = [
-  ['edge', 'microsoftedge.microsoft.com', '', 'edge://extensions/', 'Edge 扩展商店', 'Edge Add-ons'],
-  ['safari', 'apps.apple.com', '-Safari', '', 'Mac App Store', 'Mac App Store'],
-  ['firefox', 'addons.mozilla.org', '-Firefox', 'about:debugging', 'Firefox 扩展商店', 'Firefox Add-ons'],
-  ['360', 'ext.se.360.cn', '', '', '360 应用商店', '360 Web Store'],
-  ['chrome', 'chromewebstore.google.com', '', 'chrome://extensions/', 'Chrome 应用商店', 'Chrome Web Store'],
+  ['edge', chrome + ' Edg/134.0', '', 'edge://extensions/', 'Edge 扩展商店', 'Edge Add-ons'],
+  ['safari', 'Version/18.0 Safari/605.1.15', '-Safari', '', 'Mac App Store', 'Mac App Store'],
+  ['firefox', 'Firefox/135.0', '-Firefox', 'about:debugging', 'Firefox 扩展商店', 'Firefox Add-ons'],
+  ['360', chrome + ' 360SE', '', '', '360 应用商店', '360 Web Store'],
+  ['chrome', chrome, '', 'chrome://extensions/', 'Chrome 应用商店', 'Chrome Web Store'],
 ];
-for (const [browser, host, suffix, address, storeLabelZh, storeLabelEn] of cases) {
+for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) {
+  const {nodes, options, locale} = page(ua);
+  const store = nodes['store-search'];
   const wasHidden = nodes.steps.hidden;
-  nodes.browsers.open = true;
   const option = options.find(o => o.dataset.browser === browser);
-  assert.equal(option.hidden, false);
-  option.click();
-  assert.equal(nodes.browsers.open, false);
-  assert.equal(nodes.steps.hidden, wasHidden, 'Switching browsers preserves the manual guide state');
+  assert.equal(option.hidden, true);
   assert.equal(options.filter(o => !o.hidden).length, 4);
   assert.equal(nodes['selected-browser'].textContent, storeLabelZh);
   assert.equal(nodes['store-status'].textContent, browser === 'chrome' ? '' : '敬请期待');
-  assert.equal(nodes['selected-browser']['data-current'], browser === 'chrome');
-  const store = new URL(nodes['store-search'].href);
-  assert.equal(store.hostname, host);
-  assert.equal(store.protocol, 'https:');
+  assert.equal(nodes['selected-browser']['data-current'], true);
+  for (const button of options) {
+    if (button.dataset.browser === 'chrome') continue;
+    assert.equal(button.disabled, true);
+    assert.equal(button.click, undefined, 'Unavailable options have no click handler');
+  }
+  if (browser !== 'chrome') {
+    assert.equal(store.href, undefined);
+    assert.equal(store.title, undefined);
+  }
   assert.equal(nodes['store-search'].querySelector('img').src, option.querySelector('img').src);
   assert.equal(nodes.archive.href, 'Install-PageHop' + suffix + '.zip');
   assert.equal(nodes.archive.querySelector('span').textContent, nodes.archive.href);
@@ -132,5 +138,18 @@ for (const [browser, host, suffix, address, storeLabelZh, storeLabelEn] of cases
   assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
   assert.match(nodes.settings.textContent, /[a-z]/);
   assert.equal(nodes['copy-address'].querySelector('code').textContent, address);
+  const chromeOption = options.find(o => o.dataset.browser === 'chrome');
+  assert.equal(chromeOption.disabled, false);
+  if (browser !== 'chrome') {
+    assert.equal(store.href, undefined, 'Language changes keep unavailable stores inactive');
+    nodes.browsers.open = true;
+    chromeOption.click();
+    assert.equal(nodes.browsers.open, false);
+    assert.equal(nodes.steps.hidden, false, 'Switching to Chrome keeps the guide open');
+    assert.equal(nodes['selected-browser']['data-current'], false);
+    assert.equal(nodes['store-status'].textContent, '');
+    assert.equal(nodes.archive.href, 'Install-PageHop.zip');
+  }
+  assert.equal(new URL(store.href).origin, 'https://chromewebstore.google.com');
 }
 console.log('Browser detection, store icons and manual installation guides passed');

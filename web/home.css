@@ -123,7 +123,7 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
 #install { margin-top: 30px; scroll-margin-top: 30px }
 #install [hidden] { display: none !important }
 #install button { color: inherit }
-#guide-toggle, .browser-list button { cursor: pointer }
+#guide-toggle, .browser-list button:enabled { cursor: pointer }
 .install-actions, .install-actions > *, #browsers summary, .browser-list button {
   display: flex;
   align-items: center;
@@ -154,7 +154,8 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   min-width: 232px;
   border-radius: 9px 0 0 9px;
 }
-#store-search:hover { background: #ffdb72 }
+#store-search[href]:hover { background: #ffdb72 }
+#store-search:not([href]), .browser-list button:disabled { cursor: default; user-select: none }
 #store-status {
   display: block;
   font-size: 12px;
@@ -162,8 +163,8 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
 }
 #guide-toggle { background: white }
 #guide-toggle:hover, #guide-toggle[aria-expanded="true"] { background: #fff2c6 }
-.store-action:hover:not(:has([open])), #guide-toggle:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink) }
-.store-action:has(#store-search:active), #guide-toggle:active { transform: translate(3px,4px); box-shadow: none }
+.store-action:has(a[href]:hover, summary:hover):not(:has([open])), #guide-toggle:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink) }
+.store-action:has(#store-search[href]:active), #guide-toggle:active { transform: translate(3px,4px); box-shadow: none }
 .chevron { width: 17px; height: 17px; stroke-width: 2.5; transition: transform .16s }
 #guide-toggle[aria-expanded="true"] .chevron, #browsers[open] .chevron { transform: rotate(180deg) }
 
@@ -224,7 +225,7 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   color: #545044;
 }
 .browser-list [data-current]:lang(en) span::after { content: "Current" }
-.browser-list button:hover, .browser-list button:focus-visible { background: #fff0bb; outline-offset: 0 }
+.browser-list button:enabled:hover, .browser-list button:focus-visible { background: #fff0bb; outline-offset: 0 }
 
 @media (prefers-reduced-motion: reduce) {
   .install-actions > *, .chevron { transition: none }
