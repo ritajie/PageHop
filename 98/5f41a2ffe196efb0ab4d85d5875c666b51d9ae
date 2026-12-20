@@ -25,13 +25,13 @@ tests/bugs.cjs
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage.input_tokens": "74711",
-        "tlab.token_usage.output_tokens": "6750",
         "tlab.session_started_at": "2026-12-20T08:55:43Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"e94485b7b99aef3bbf45e2f9504f65e1348375e2ddb383d24f8fa2d810c9fede\",\"start_ms\":1797756943518,\"end_ms\":1797757026510,\"method\":\"native_interval\"},{\"source_key\":\"d25a589c11a12cf887453377b886acef7cee5bb4bcb938eb6a4e38593089af46\",\"start_ms\":1797757040277,\"end_ms\":1797757291327,\"method\":\"native_interval\"},{\"source_key\":\"d7121f368c8cd1639e37a0ed48f0ed46386b162b2e579f3ac90f43f216934b67\",\"start_ms\":1797757444966,\"end_ms\":1797757525198,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.input_tokens": "75337",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"e94485b7b99aef3bbf45e2f9504f65e1348375e2ddb383d24f8fa2d810c9fede\",\"start_ms\":1797756943518,\"end_ms\":1797757026510,\"method\":\"native_interval\"},{\"source_key\":\"d25a589c11a12cf887453377b886acef7cee5bb4bcb938eb6a4e38593089af46\",\"start_ms\":1797757040277,\"end_ms\":1797757291327,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"d7121f368c8cd1639e37a0ed48f0ed46386b162b2e579f3ac90f43f216934b67\",\"reason\":\"missing_boundary\",\"start_ms\":1797757444966}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797753600,64007,5102,988254,0],[1797757200,10704,1648,1007845,0]]}",
-        "tlab.token_usage.cache_read_tokens": "1996099"
+        "tlab.token_usage.cache_read_tokens": "2165668",
+        "tlab.token_usage.output_tokens": "6928",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797753600,64007,5102,988254,0],[1797757200,11330,1826,1177414,0]]}"
       }
     }
   },
