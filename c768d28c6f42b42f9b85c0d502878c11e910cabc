@@ -1,0 +1,105 @@
+tests/game.cjs
+  s_5674832f589e1b::t_8b5d0618af2bad 225
+  s_5674832f589e1b::t_ae58ecfcc32307 243,250,253-256,260,265,272,280-283,285
+  s_5674832f589e1b::t_38e9f049637b6b 286-294,296-301,345-346,409-438
+  s_5674832f589e1b::t_22061a6fe49a60 248-249,257
+  s_5674832f589e1b::t_fccb821cd59876 295,302-344
+  s_5674832f589e1b::t_c572b5b827fd33 439
+README.md
+  s_5674832f589e1b::t_a22624f3e73c02 36
+  s_5674832f589e1b::t_bd266f8c3eba6c 44-46
+  s_5674832f589e1b::t_f7fe6a730ed00d 47-48
+outputs/PageHop/game.js
+  s_5674832f589e1b::t_bd266f8c3eba6c 1532,1537-1538
+  s_5674832f589e1b::t_39e109c5f75393 1552,1568
+  s_5674832f589e1b::t_ce526a97960465 1527-1530,1566-1567,2204
+  s_5674832f589e1b::t_a22624f3e73c02 1142-1143,1163,1358,1659
+  s_5674832f589e1b::t_902a647ef49462 1127-1128,1531,1533-1536,1543-1544,1553-1557,1560,1573-1578,1808
+  s_5674832f589e1b::t_4e3fab8205cdcf 1539-1541,1546-1551,1564-1565,1805,1809,2071-2072,2213
+tests/bugs.cjs
+  s_5674832f589e1b::t_6178eaf955bab9 198-214
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "c768d28c6f42b42f9b85c0d502878c11e910cabc",
+  "prompts": {},
+  "sessions": {
+    "s_5674832f589e1b": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29198-e058-7162-a93a-82f62a76cab6",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":9,\"state\":\"available\",\"runtime\":[{\"source_key\":\"6e2f4bf2cb9502b50f631ae08cf4afcd9f8419d26211ce0ec88ca009b349a756\",\"start_ms\":1797739173254,\"end_ms\":1797739501272,\"method\":\"native_interval\"},{\"source_key\":\"363f16e140bb78615531848fc80d7e025be41a947bb076be7d20d1c3bd3d05a6\",\"start_ms\":1797740141550,\"end_ms\":1797740278585,\"method\":\"native_interval\"},{\"source_key\":\"071cb453023df10bd5638499e25c318fe778926a456b429385acec1ec082a45a\",\"start_ms\":1797741667018,\"end_ms\":1797741748856,\"method\":\"native_interval\"},{\"source_key\":\"0b1364ccc48b5f85357122e0497b10ea06f88df5d896401c5552b16704b26d5e\",\"start_ms\":1797742524745,\"end_ms\":1797742800303,\"method\":\"native_interval\"},{\"source_key\":\"5a4e389faa61aa5421417092d273c53868e586831e00a22f4ebe1124cc8c2227\",\"start_ms\":1797743392763,\"end_ms\":1797743408496,\"method\":\"native_interval\"},{\"source_key\":\"c68d7c9aa06ad8a5b2fad65eb9a3ab21ced5f077bd644c088a17ae4143d1cd9e\",\"start_ms\":1797743661826,\"end_ms\":1797743690401,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":12,\"state\":\"available\",\"buckets\":[[1797735600,9717,325,45355,0],[1797739200,93581,15472,3799368,0],[1797742800,6055,857,580431,0]]}",
+        "tlab.session_started_at": "2026-12-20T03:59:33Z",
+        "tlab.token_usage.input_tokens": "109353",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.cache_read_tokens": "4425154",
+        "tlab.token_usage.output_tokens": "16654"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_5674832f589e1b",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "human": 2
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_5674832f589e1b",
+            "lines": 55
+          }
+        ]
+      },
+      "deletions": {
+        "human": 23
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_5674832f589e1b",
+            "lines": 17
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_5674832f589e1b",
+            "lines": 110
+          }
+        ]
+      },
+      "deletions": {
+        "human": 17
+      }
+    }
+  ]
+}

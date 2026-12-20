@@ -1,0 +1,118 @@
+tests/game.cjs
+  s_0e04b07fe87ace::t_65a2d9188e98af 26,856-909
+tests/bugs.cjs
+  s_0e04b07fe87ace::t_e80901be0f4af6 46,139-140,143,170,184,243,383,397-398,405,460
+outputs/PageHop/game.js
+  s_0e04b07fe87ace::t_2cfbc166c5680d 476-488,491-495,508,700,704,711,721,723,728,732,796,818,1034,1089-1091,1197,1582,2441,2444
+  s_0e04b07fe87ace::t_e80901be0f4af6 489-490
+docs/guide.md
+  s_0e04b07fe87ace::t_e80901be0f4af6 11,47
+  s_0e04b07fe87ace::t_29e0c69fd678cc 48
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "7adc5ac3931197f7bbf75dfeae1f475206d3fbea",
+  "prompts": {},
+  "sessions": {
+    "s_0e04b07fe87ace": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29287-9f5b-7b80-bfcc-8165de36165a",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
+      "custom_attributes": {
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":22,\"state\":\"available\",\"buckets\":[[1797753600,127936,15276,3623582,0]]}",
+        "tlab.session_started_at": "2026-12-20T08:18:14Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":10,\"state\":\"available\",\"runtime\":[{\"source_key\":\"bbf681d6a4fdad7ddc9dfddfdf68a00b8591dde615b096b9f1d8048d9266b7f4\",\"start_ms\":1797754694353,\"end_ms\":1797754713102,\"method\":\"native_interval\"},{\"source_key\":\"65631105de06a573ee600e1d9fe99ba81842f1b083ebf13e3641ce1e6f7eb9b0\",\"start_ms\":1797754931430,\"end_ms\":1797755150131,\"method\":\"native_interval\"},{\"source_key\":\"06f0c163ece03c78747e9a626a4487162e6dd6c2774c06b259739860135584c1\",\"start_ms\":1797755190033,\"end_ms\":1797755230416,\"method\":\"native_interval\"},{\"source_key\":\"7c1c3626df77a248c7252593b8c2b4a569b641f7a33263bf1cce1a1d39843561\",\"start_ms\":1797755536119,\"end_ms\":1797755539064,\"method\":\"native_interval\"},{\"source_key\":\"8d1c7fc64dfec715458574116aa12faa3315b70af552ddf0e3e4907dd9fdaa7e\",\"start_ms\":1797755542417,\"end_ms\":1797755574692,\"method\":\"native_interval\"},{\"source_key\":\"b34804bafa292ea8077270dba3d394876f95af729311ee6414939b3442059632\",\"start_ms\":1797755758231,\"end_ms\":1797756086940,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.input_tokens": "127936",
+        "tlab.token_usage.output_tokens": "15276",
+        "tlab.token_usage.cache_read_tokens": "3623582"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 38
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 10
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 12
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 9
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 55
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_0e04b07fe87ace",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
