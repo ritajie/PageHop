@@ -13,6 +13,12 @@ const element = () => ({
     document.activeElement = this;
   },
   style: {}, isConnected:true, children:[], append(...items) { this.children.push(...items); },
+  classList: {
+    names:new Set(),
+    toggle(name,on) { if(on)this.names.add(name);else this.remove(name); },
+    remove(name) { this.names.delete(name); },
+    contains(name) { return this.names.has(name); },
+  },
   setAttribute() {}, attachShadow: element, getContext: () => ({
     setTransform(){}, clearRect(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
     fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){},
@@ -74,11 +80,16 @@ function testGame(lang) {
   const initialJumpHeight=jumpHeight;
   W=800; H=600; dirty=false; x=100; y=100;
   assert.equal(card.hidden,true);
-  assert.deepEqual([...card.children],[lang==='en'?'PageHop':'路小跳',repo,closeButton,stopButton]);
+  assert.deepEqual([...card.children],[cardHeader,stopButton,guide]);
+  assert.deepEqual([...cardHeader.children],[title,repo,closeButton]);
+  assert.deepEqual([...title.children],[logo,lang==='en'?'PageHop':'路小跳']);
+  assert.deepEqual([...guide.children].map(row=>row.children[0].textContent),
+    lang==='en'?['Move','Jump','Drop through','Shoot']:['移动','跳跃','穿过平台','发射']);
+  assert.deepEqual([...keycaps.keys()],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','AltLeft','AltRight']);
+  assert.equal(guide.children[3].children[1].children[0].children[1],'Option');
   assert.ok(!('seconds' in window.__pageHop_v1));
   assert.equal(closeButton.type,'button');
   assert.equal(closeButton.children.length,1);
-  assert.equal(closeButton.children[0],cross);
   assert.ok(!closeButton.textContent);
   assert.ok(!root.children.includes(repo));
   assert.equal(stopButton.textContent,lang==='en'?'Stop game':'停止游戏');
@@ -92,19 +103,43 @@ function testGame(lang) {
   assert.equal(jumpHeight,initialJumpHeight);
 
   // Returning to the search field hands the arrow keys back to the page.
-  function rightArrow(type) {
+  function keyEvent(type,code,modifiers={}) {
     let handled = false;
-    input({type, code:'ArrowRight', composedPath:()=>[document.activeElement],
+    input({type,code,...modifiers,composedPath:()=>[document.activeElement],
       preventDefault(){handled=true;}, stopImmediatePropagation(){}});
     return handled;
   }
   document.activeElement = search;
-  assert.equal(rightArrow('keydown'), false);
+  assert.equal(keyEvent('keydown','ArrowRight'),false);
+  assert.equal(keyEvent('keydown','AltLeft',{altKey:true}),false);
   window.__pageHopStart();
   assert.equal(document.activeElement, canvas);
-  assert.equal(rightArrow('keydown'), true);
+  assert.equal(keyEvent('keydown','ArrowRight'),true);
   assert.ok(keys.has('ArrowRight'));
-  assert.equal(rightArrow('keyup'), true);
+  assert.equal(keyEvent('keyup','ArrowRight'),true);
+  assert.equal(keyEvent('keydown','KeyJ'),false);
+  assert.equal(keyEvent('keydown','AltLeft',{altKey:true,metaKey:true}),false);
+  assert.equal(keyEvent('keydown','AltRight',{altKey:true,ctrlKey:true}),false);
+  assert.equal(keyEvent('keydown','AltRight',{altKey:true,key:'AltGraph'}),false);
+  assert.equal(keyEvent('keydown','ArrowLeft',{altKey:true}),false);
+  assert.equal(shots.length,0);
+  for(const code of ['AltLeft','AltRight']){
+    x=100;y=100;
+    assert.ok(keyEvent('keydown',code,{altKey:true,key:'Alt'}));
+    assert.equal(shots.length,1);
+    assert.ok(keyEvent('keydown','ArrowRight',{altKey:true}));
+    assert.ok(keyEvent('keydown','ArrowUp',{altKey:true}));
+    assert.ok(buffer>0 && keys.has('ArrowRight'));
+    assert.equal(keyEvent('keydown','KeyR',{altKey:true}),false);
+    assert.ok(keyEvent('keyup','ArrowUp',{altKey:true}));
+    assert.ok(keyEvent('keyup','ArrowRight',{altKey:true}));
+    for(let i=0;i<20;i++)effects(1/120);
+    assert.equal(shots.length,2);
+    assert.ok(keyEvent('keyup',code,{altKey:false}));
+    for(let i=0;i<20;i++)effects(1/120);
+    assert.equal(shots.length,2);
+    reset();
+  }
   x=100; y=100;
 
   const pointer = (clientX,clientY=100) => ({clientX, clientY, pointerId:1, button:0,
@@ -112,6 +147,11 @@ function testGame(lang) {
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(103));
   assert.equal(card.hidden,false);
+  keyEvent('keydown','AltLeft',{altKey:true});
+  assert.ok(option.classList.contains('down'));
+  assert.ok(!shooting() && !shots.length);
+  keyEvent('keyup','AltLeft');
+  assert.ok(!option.classList.contains('down'));
   document.activeElement=closeButton;
   closeButton.onclick();
   assert.ok(card.hidden && document.activeElement===canvas);
@@ -578,7 +618,7 @@ function testGame(lang) {
   assert.ok(meal.stage>=2 && holes.has(meal.range));
 
   // A tiny movement opens the shared card beside the bug, even after drowning.
-  card.offsetWidth=164;card.offsetHeight=96;
+  card.offsetWidth=184;card.offsetHeight=184;
   bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
   bugs[0].handle.onpointerup(pointer(bugs[0].x+4,bugs[0].y));
   assert.equal(card.hidden,false);

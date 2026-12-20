@@ -217,7 +217,7 @@ window.__pageHopStart = () => {
   }
   function effects(dt){
     cooldown-=dt;
-    if(keys.has('KeyJ'))fire();
+    if(shooting())fire();
     for(let i=shots.length-1;i>=0;i--){
       const s=shots[i];
       const from=s.x;
@@ -720,21 +720,32 @@ window.__pageHopStart = () => {
     ctx.fillText(quip.text,left+9,top+quipHeight/2,w-18);
     ctx.restore();
   }
-  const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'down',KeyS:'down',KeyJ:'shoot',KeyP:'platform',KeyR:'reset',Escape:'exit'};
+  const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'down',KeyS:'down',AltLeft:'shoot',AltRight:'shoot',KeyP:'platform',KeyR:'reset',Escape:'exit'};
+  function shooting(){
+    return keys.has('AltLeft')||keys.has('AltRight');
+  }
+  function editing(target){
+    return target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
+  }
   function input(e){
+    const action=actions[e.code];
     if(!card.hidden){
-      if(e.type==='keydown'&&e.code==='Escape'){
-        e.preventDefault();e.stopImmediatePropagation();card.hidden=true;
+      if(e.type==='keydown'&&action==='exit'){
+        e.preventDefault();e.stopImmediatePropagation();closeButton.onclick();
+      }else{
+        const cap=keycaps.get(e.code);
+        if(cap)cap.classList.toggle('down',e.type==='keydown'&&!e.metaKey&&!e.ctrlKey);
       }
       return;
     }
-    const action=actions[e.code];
     if(!action || (dead && action!=='reset' && action!=='exit'))return;
     if(e.type==='keyup'){
       if(!keys.delete(e.code))return;
     }else{
       const target=e.composedPath()[0];
-      if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing|| (action!=='exit' && (target.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))))return;
+      if(e.metaKey||e.ctrlKey||e.isComposing||e.key==='AltGraph'||(action!=='exit'&&editing(target)))return;
+      // Option sets altKey on its own keydown and on movement keys during rapid fire.
+      if(e.altKey && action!=='shoot' && !(shooting() && ['left','right','jump','down'].includes(action)))return;
       keys.add(e.code);
       if(!e.repeat){
         if(action==='exit')stop();
@@ -857,24 +868,77 @@ window.__pageHopStart = () => {
   repo.setAttribute('aria-label',repo.title);
   repo.draggable=false;
   const svgNS='http://www.w3.org/2000/svg';
-  const mark=document.createElementNS(svgNS,'svg');
-  mark.setAttribute('viewBox','0 0 24 24');
-  mark.setAttribute('aria-hidden','true');
-  const path=document.createElementNS(svgNS,'path');
-  path.setAttribute('d','M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12');
-  mark.append(path);
-  repo.append(mark);
+  function symbol(d,size=16){
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 '+size+' '+size);
+    svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',d);
+    svg.append(path);
+    return svg;
+  }
+  repo.append(symbol('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',24));
   const closeButton=document.createElement('button');
   closeButton.id='dismiss';
   closeButton.type='button';
-  closeButton.setAttribute('aria-label',english?'Dismiss card':'收起卡片');
-  const cross=document.createElementNS(svgNS,'svg');
-  cross.setAttribute('viewBox','0 0 18 18');
-  cross.setAttribute('aria-hidden','true');
-  const strokes=document.createElementNS(svgNS,'path');
-  strokes.setAttribute('d','M4 4L14 14M14 4L4 14');
-  cross.append(strokes);
-  closeButton.append(cross);
+  closeButton.title=english?'Resume game':'继续游戏';
+  closeButton.setAttribute('aria-label',closeButton.title);
+  closeButton.append(symbol('M4 4L14 14M14 4L4 14',18));
+
+  const cardHeader=document.createElement('header');
+  const title=document.createElement('strong');
+  // Render the toolbar icon locally, including on pages that block image URLs.
+  const logo=document.createElement('canvas');
+  logo.width=logo.height=16;
+  logo.setAttribute('aria-hidden','true');
+  const pixels=logo.getContext('2d');
+  [
+    '.....kkkk.......','....klllok......','...kkkkkkkkkk...','..kloooooooook..',
+    '.kloooooooooook.','kloookkkkkkkkkkk','klookwwwwwwwwwwk','koookwwwkkwwkkwk',
+    'koookwwwkkwwkkwk','ksookbbbkkbbkkbk','.ksookkkkkkkkkk.','..kkkkkbbbbkk...',
+    '..kookkkkkkok...','..ksoklllookwk..','...kkksssokkk...','.....kkkkkk.....'
+  ].forEach((row,j)=>[...row].forEach((c,i)=>{
+    if(colors[c]){pixels.fillStyle=colors[c];pixels.fillRect(i,j,1,1)}
+  }));
+  title.append(logo,english?'PageHop':'路小跳');
+  cardHeader.append(title,repo,closeButton);
+
+  const guide=document.createElement('dl');
+  guide.setAttribute('aria-label',english?'Controls':'操作指南');
+  const keycaps=new Map();
+  function clearKeycaps(){
+    for(const cap of keycaps.values())cap.classList.remove('down');
+  }
+  function arrow(code,label,angle){
+    const cap=document.createElement('kbd');
+    cap.setAttribute('aria-label',label);
+    const icon=symbol('M8 14V2M3 7l5-5 5 5');
+    icon.style.transform='rotate('+angle+'deg)';
+    cap.append(icon);
+    keycaps.set(code,cap);
+    return cap;
+  }
+  function addControl(label,tip,...caps){
+    const row=document.createElement('div');
+    if(tip)row.title=tip;
+    const text=document.createElement('dt'),buttons=document.createElement('dd');
+    text.textContent=label;
+    buttons.append(...caps);
+    row.append(text,buttons);
+    guide.append(row);
+  }
+  addControl(english?'Move':'移动',null,
+    arrow('ArrowLeft',english?'Left arrow':'左方向键',270),
+    arrow('ArrowRight',english?'Right arrow':'右方向键',90));
+  addControl(english?'Jump':'跳跃',english?'Press again in midair to double jump':'空中再按一次可二段跳',
+    arrow('ArrowUp',english?'Up arrow':'上方向键',0));
+  addControl(english?'Drop through':'穿过平台',null,arrow('ArrowDown',english?'Down arrow':'下方向键',180));
+  const option=document.createElement('kbd');
+  option.append(symbol('M1 3h3l7 10h4M10 3h5'),'Option');
+  keycaps.set('AltLeft',option);
+  keycaps.set('AltRight',option);
+  addControl(english?'Shoot':'发射',english?'Hold for rapid fire':'按住可连发',option);
+
   const card=document.createElement('section');
   card.id='hop';
   card.hidden=true;
@@ -882,21 +946,38 @@ window.__pageHopStart = () => {
   card.setAttribute('aria-label',english?'PageHop game controls':'路小跳游戏控制');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
-    #repo,#dismiss{position:absolute;top:8px;display:grid;place-items:center;width:30px;height:30px;
-      padding:0;border:0;border-radius:50%;background:transparent;color:#616c77;cursor:pointer}
-    #repo{left:7px}
-    #repo svg{width:14px;height:14px;fill:currentColor}
-    #dismiss{right:7px}
-    #dismiss svg{width:18px;height:18px;stroke:currentColor;stroke-width:2;stroke-linecap:round}
-    :is(#repo,#dismiss):is(:hover,:focus-visible){color:#172438;background:#17243810}
-    #hop{position:absolute;box-sizing:border-box;width:164px;padding:8px 12px 12px;
+    #hop,#hop *{box-sizing:border-box}
+    #hop{position:absolute;width:184px;padding:6px 10px 8px;z-index:1;
       max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
-      background:#fff9ea;color:#172438;pointer-events:auto;border-radius:14px;
-      box-shadow:0 6px 24px #17243825;border:1px solid #17243818;direction:ltr;
-      text-align:center;font:700 14px/30px system-ui,sans-serif}
-    #stop{display:block;width:100%;margin-top:8px;padding:8px;background:#172438;color:white;border:0;
-      border-radius:9px;font:600 14px system-ui;cursor:pointer}
-    #stop:hover{background:#29405e}
+      background:#fffdf6;color:#172438;pointer-events:auto;border-radius:14px;
+      box-shadow:0 14px 36px #563a1712,0 3px 8px #563a170c,0 1px 2px #1724380d;
+      border:1px solid #17243824;direction:ltr;text-align:left;
+      font:500 12px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    header,strong,#stop,dl div,dd,kbd{display:flex;align-items:center}
+    header{margin:0 -5px 5px 0}
+    strong{gap:5px;font-size:14px;font-weight:700;margin-right:auto}
+    strong canvas{width:20px;height:20px;image-rendering:pixelated}
+    button,#repo{padding:0;border:0;cursor:pointer;font-family:inherit}
+    #repo,#dismiss{display:grid;place-items:center;width:26px;height:26px;
+      border-radius:8px;background:transparent;color:#66707b}
+    #repo svg{width:16px;height:16px;fill:currentColor}
+    #dismiss svg,kbd svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    #dismiss svg{width:18px;height:18px}
+    :is(#repo,#dismiss):hover{color:#172438;background:#1724380b}
+    :is(button,#repo):focus-visible{outline:3px solid #03847f;outline-offset:2px}
+    #stop{justify-content:center;gap:8px;width:100%;height:34px;background:#172438;color:white;
+      font-size:14px;font-weight:650;letter-spacing:.03em;border-radius:9px;box-shadow:0 2px 0 #0b1422}
+    #stop::before{content:"";width:10px;height:10px;border-radius:2px;background:currentColor}
+    #stop:hover{background:#283d58}
+    #stop:active{transform:translateY(2px);box-shadow:none}
+    dl{margin:8px 0 0;padding:0 1px}
+    dl div{justify-content:space-between;min-height:24px;gap:4px}
+    dd{margin:0;gap:5px}
+    kbd{justify-content:center;gap:4px;min-width:22px;height:18px;padding:0 4px;border-radius:4px;
+      font:600 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:#354253;
+      background:white;border:1px solid #d4d6d6;box-shadow:0 1px 0 #e0dfda;transform:translateY(-1px)}
+    kbd svg{width:12px;height:12px;stroke-width:1.9}
+    kbd.down{background:#ffebd5;border-color:#fb975e;box-shadow:none;transform:none}
   `);
   root.adoptedStyleSheets=[cardSheet];
   root.append(card);
@@ -909,7 +990,7 @@ window.__pageHopStart = () => {
     card.hidden=true;
     canvas.focus({preventScroll:true});
   };
-  card.append(english?'PageHop':'路小跳',repo,closeButton,stopButton);
+  card.append(cardHeader,stopButton,guide);
   let cardAnchor=handle;
   function positionCard(){
     const bug=cardAnchor===handle?null:cardAnchor;
@@ -924,7 +1005,7 @@ window.__pageHopStart = () => {
     card.hidden=!card.hidden && cardAnchor===anchor;
     cardAnchor=anchor;
     if(card.hidden)return;
-    keys.clear();buffer=0;
+    keys.clear();buffer=0;clearKeycaps();
     positionCard();
   }
   on('pointerdown',e=>{
@@ -2265,12 +2346,13 @@ window.__pageHopStart = () => {
   }
   window[slot]={reset,restart,stop,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
-  on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();release()};
+  on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();clearKeycaps();release()};
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});
   on('scroll',()=>dirty=true);on('resize',resize);on('load',()=>dirty=true);
   for(const type of ['focusin','focusout','input','transitionend']){
     on(type,({target})=>{
+      if(type==='focusin'&&editing(target))keys.clear();
       if(fields.has(target) && (type!=='input'||target.matches(':placeholder-shown')!==fields.get(target)))dirty=true;
     });
   }
