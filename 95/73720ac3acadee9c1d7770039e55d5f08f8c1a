@@ -21,13 +21,13 @@ web/assets/browser.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage.input_tokens": "47976",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"buckets\":[[1797757200,47976,3211,887492,0]]}",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"8375460d8139e5554dba2f1fb81f3d15263420d4a93b8eb9e2a1fdb279ab09bc\",\"start_ms\":1797758021787,\"end_ms\":1797758168299,\"method\":\"native_interval\"},{\"source_key\":\"2d7d82d22f85e6e091b3b7deb0e41367cecae8a6f2d1e3f35083375727fb23a3\",\"start_ms\":1797758179846,\"end_ms\":1797758241606,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7c0c8670e19b5a0043ee6b4ecfd00163578a401b093e037dfedfe585f13c9d84\",\"reason\":\"missing_boundary\",\"start_ms\":1797758342975}]}",
+        "tlab.token_usage.output_tokens": "4036",
         "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"buckets\":[[1797757200,52480,4036,945261,0]]}",
         "tlab.session_started_at": "2026-12-20T09:13:41Z",
-        "tlab.token_usage.cache_read_tokens": "887492",
-        "tlab.token_usage.output_tokens": "3211"
+        "tlab.token_usage.input_tokens": "52480",
+        "tlab.token_usage.cache_read_tokens": "945261",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"8375460d8139e5554dba2f1fb81f3d15263420d4a93b8eb9e2a1fdb279ab09bc\",\"start_ms\":1797758021787,\"end_ms\":1797758168299,\"method\":\"native_interval\"},{\"source_key\":\"2d7d82d22f85e6e091b3b7deb0e41367cecae8a6f2d1e3f35083375727fb23a3\",\"start_ms\":1797758179846,\"end_ms\":1797758241606,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7c0c8670e19b5a0043ee6b4ecfd00163578a401b093e037dfedfe585f13c9d84\",\"reason\":\"missing_boundary\",\"start_ms\":1797758342975}]}"
       }
     }
   },
