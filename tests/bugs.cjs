@@ -258,6 +258,20 @@ return {firstTouch,test(){
     assert(vx*side>0 && vy<0 && knockback>0,'the blast pushes out and up');
     assert.equal(ground,null);assert.equal(gas.side,side);
   }
+  // Rush from either side, including inside the warning distance and while
+  // waiting for a layout rescan. The turn must not expose the guarded side.
+  for(const side of [-1,1]){
+    for(const distance of [24,48,79,117,145]){
+      dirty=distance===79;
+      gas=null;place('bombardier',320,side);
+      robotAt(320+distance*side);vx=-side*255;
+      const points=score;
+      for(let i=0;i<72 && bug && !knockback;i++)moveTo(x+vx/120);
+      assert.ok(bug && score===points && knockback>0 && gas?.side===side);
+      assert.ok((x-bug.x)*side>0 && vx*side>0);
+    }
+  }
+  dirty=false;
   // Escaping the original line of fire during the wind-up avoids the blast.
   for(const [px,py] of [[417,70],[235,150]]){
     gas=null;place('bombardier',320);
@@ -314,6 +328,21 @@ return {firstTouch,test(){
   sample=.05;robotAt(220);place('fly',340);bug.ledge=null;
   bug.hungryAt=age;tick();
   assert(bug.flight.meal.x>=400,'prefer the unguarded food');
+  // With no robot on the page, its last position is safe to visit and eat at.
+  dead=true;gas=null;bug=null;syncBug(row);
+  robotAt(320);sample=.95;spawnBug();
+  assert.equal(bug.kind,'bombardier');
+  bug.facing=1;robotAt(355);
+  advance(.9);
+  assert.ok(bug.x>320 && !bug.alert && !gas);
+  bug.hungryAt=age;tick();
+  assert.ok(bug.target);
+  advance(30.1);
+  assert.ok(!bug.target && dirty);
+  bug=null;dirty=false;syncBug([line(200,240)]);
+  robotAt(220);place('fly',228);bug.ledge=null;
+  bug.hungryAt=age;tick();
+  assert.ok(bug.flight.meal && !bug.flight.evading);
   assert.equal(celebrations,score);
 }}
 `)(assert,ctx,render,countCrosses);

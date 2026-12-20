@@ -1,6 +1,7 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const source = require('node:fs').readFileSync('outputs/PageHop/game.js', 'utf8');
+const start = require('node:fs').readFileSync('outputs/PageHop/start.js', 'utf8');
 let now = 0, removed = false, armed = false;
 const window = {addEventListener() {}, __pageHopArm() {armed = true;}};
 class Observer { observe() {} disconnect() {} }
@@ -12,22 +13,35 @@ const element = () => ({
     document.activeElement = this;
   },
   style: {}, isConnected:true, children:[], append(...items) { this.children.push(...items); },
-  setAttribute() {}, attachShadow: element, getContext: () => ({setTransform(){}}),
+  setAttribute() {}, attachShadow: element, getContext: () => ({
+    setTransform(){}, clearRect(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
+    fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){},
+  }),
   getBoundingClientRect: () => rect,
-  setPointerCapture() {}, hasPointerCapture: () => false, remove() {removed = true;},
+  setPointerCapture(id) {this.capture=id;}, hasPointerCapture(id) {return this.capture===id;},
+  releasePointerCapture() {delete this.capture;}, remove() {removed = true;},
+  matches:()=>false, closest:()=>null, getAttribute:()=>null, hasAttribute:()=>false,
 });
 const rect = {left: 0, right: 16, top: 20, width: 16, height: 20};
 const document = {
   documentElement: element(), createElement: element, createElementNS: element, adoptedStyleSheets: [],
   querySelectorAll: () => [],
   createRange: () => ({
-    setStart() {}, setEnd() {}, getClientRects: () => [rect],
-    getBoundingClientRect: () => rect, cloneRange() {return this;},
+    setStart(node,i) {this.startContainer=node;this.startOffset=i;},
+    setEnd(node,i) {this.endContainer=node;this.endOffset=i;},
+    toString() {return this.startContainer.data.slice(this.startOffset,this.endOffset);},
+    getClientRects() {return [this.getBoundingClientRect()];},
+    getBoundingClientRect() {
+      if(!this.startContainer.nodeType)return rect;
+      const left=320+this.startOffset*16, right=320+this.endOffset*16;
+      return {left,right,width:right-left,top:218,bottom:238,height:20};
+    },
+    cloneRange() {return {...this};},
   }),
 };
 const CSS = {highlights: new Map()};
-// Run the real handlers with a fixed viewport in place of the animation loop.
-const setup = source.slice(0, source.indexOf("  on('keydown',input)"));
+// Run the real handlers and advance requested frames on a controlled clock.
+const setup = source.slice(0, source.lastIndexOf('\n};'));
 vm.runInNewContext(source,{window});
 window.navigator={language:'en-GB',systemLanguage:'zh-CN'};
 assert.equal(window.__pageHopLanguage(),'en');
@@ -40,6 +54,15 @@ window.navigator={systemLanguage:'en-US'};
 assert.equal(window.__pageHopLanguage(),'en');
 function testGame(lang, firstInput) {
   now=0; removed=false; armed=false;
+  let pending;
+  function runFrames(count) {
+    for(let i=0;i<count;i++){
+      const next=pending;
+      assert.ok(next,'A frame must stay scheduled after the splash ends');
+      pending=null;
+      next(now+=50);
+    }
+  }
   const listeners=new Map();
   window.addEventListener=(type,fn,{signal})=>{
     if(!listeners.has(type))listeners.set(type,[]);
@@ -76,6 +99,11 @@ function testGame(lang, firstInput) {
   W=800; H=600; dirty=false; x=100; y=100;
   assert.equal(card.hidden,true);
   assert.ok(card.children.includes(repo));
+  assert.ok(card.children.includes(closeButton));
+  assert.equal(closeButton.type,'button');
+  assert.equal(closeButton.children.length,1);
+  assert.equal(closeButton.children[0],cross);
+  assert.ok(!closeButton.textContent);
   assert.ok(!root.children.includes(repo));
   assert.equal(card.children[0],lang==='en'?'Break time':'划水时间');
   assert.equal(stopButton.textContent,lang==='en'?'Stop game':'停止游戏');
@@ -117,12 +145,18 @@ function testGame(lang, firstInput) {
   assert.equal(rightArrow('keyup'), true);
   x=100; y=100;
 
-  const pointer = clientX => ({clientX, clientY:100, pointerId:1, button:0,
+  const pointer = (clientX,clientY=100) => ({clientX, clientY, pointerId:1, button:0,
     isPrimary:true, preventDefault(){}, stopPropagation(){}});
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(103));
   assert.equal(card.hidden,false);
   assert.equal(duration.textContent,'00:14');
+  document.activeElement=closeButton;
+  closeButton.onclick();
+  assert.ok(card.hidden && document.activeElement===canvas);
+  assert.equal(window.__pageHop_v1.state,'playing');
+  handle.onpointerdown(pointer(100));
+  handle.onpointerup(pointer(100));
   tick(46000);
   frame(performance.now());
   assert.equal(duration.textContent,'01:00');
@@ -175,6 +209,124 @@ function testGame(lang, firstInput) {
   reset();
   assert.equal(knockback,0);assert.equal(gas,null);assert.equal(bug,null);
 
+  // A single pointer move can cross the whole warning zone between frames.
+  ground={a:0,b:800,h:260};platforms=[ground];
+  x=560;y=260;
+  bug={x:380,y:y-foot,kind:'bombardier',facing:1,ledge:ground};
+  wander();
+  handle.onpointerdown(pointer(x,y-16));
+  handle.onpointermove(pointer(180,y-16));
+  handle.onpointerup(pointer(180,y-16));
+  for(let i=0;i<48 && bug && !knockback;i++)simulate();
+  assert.ok(bug && !score && x>bug.x && vx>0 && vy<0 && !drag,'fast frontal drag');
+  reset();
+
+  // A wall can block horizontal knockback. The robot must still rise clear.
+  ground={a:0,b:800,h:260};platforms=[ground];
+  x=15;y=260;vx=255;
+  bug={x:34,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  wander();keys.add('ArrowRight');simulate();
+  const firstBurst=gas;
+  for(let i=0;i<15;i++)simulate();
+  assert.ok(firstBurst && gas===firstBurst && y<245 && bug && !score);
+  reset();
+
+  const html=document.documentElement;
+  html.textContent='字'.repeat(24);
+  html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true};
+  scan();
+
+  // A feeding beetle turns back to its food after each burst. Holding Right
+  // must not sneak through, even starting one step away at full speed.
+  ground=platforms[0];x=588;y=ground.h;vx=255;
+  const defender=bug={x:612,y:y-foot,kind:'bombardier',facing:-1,ledge:ground};
+  startMeal(foodAt(food[0],bug.x-11));keys.add('ArrowRight');
+  let repels=0;
+  for(let i=0;i<480 && bug;i++){
+    const incoming=vx>0;
+    simulate();
+    if(incoming && vx<0)repels++;
+  }
+  assert.ok(bug===defender && score===0 && repels>=3,'consecutive frontal rushes');
+  reset();
+
+  // Drowning pauses the clock but the same bug keeps eating on the page.
+  const row=ledges[0];
+  const crawler=bug={kind:'ant',x:628,y:row.h-foot,facing:1,ledge:row,scrollX:0,scrollY:0};
+  const previous=foodAt(food[0],328);
+  startMeal(previous);previous.arrival-=biteTime+1;bite(previous);scan();
+  const meal=foodAt(food[0],bug.x+11);
+  startMeal(meal);
+  score=3;x=100;y=H-1;vy=200;ground=null;
+  runFrames(1);
+  assert.ok(dead && handle.hidden && !bugHandle.hidden);
+  const paused=activeMs();
+  dirty=true;
+  runFrames(44);
+  assert.equal(activeMs(),paused);
+  assert.equal(bug.target,meal);
+  assert.ok(meal.stage>=2 && holes.has(meal.range));
+
+  // A tiny movement opens the shared card beside the bug, even after drowning.
+  card.offsetWidth=164;card.offsetHeight=120;
+  bugHandle.onpointerdown(pointer(bug.x,bug.y));
+  bugHandle.onpointerup(pointer(bug.x+4,bug.y));
+  assert.equal(card.hidden,false);
+  assert.equal(duration.dateTime,'PT'+Math.floor(paused/1000)+'S');
+  assert.ok(parseFloat(card.style.left)>400 && Math.abs(parseFloat(card.style.top)+60-bug.y)<5);
+  closeButton.onclick();
+  assert.ok(card.hidden && activeMs()===paused);
+  assert.equal(window.__pageHop_v1.state,'dead');
+  bugHandle.onpointerdown(pointer(bug.x,bug.y));
+  bugHandle.onpointerup(pointer(bug.x,bug.y));
+  assert.equal(card.hidden,false);
+  assert.equal(bug.target,meal);
+  document.activeElement=search;
+  toolbarClick();
+  assert.ok(!dead && card.hidden && document.activeElement===canvas);
+  assert.equal(bug,crawler);assert.equal(bug.target,meal);
+  assert.ok(holes.has(previous.range) && holes.has(meal.range) && score===3 && eaten===1);
+  runFrames(2);
+  assert.ok(!handle.hidden && activeMs()===paused+100);
+
+  // Only crossing the threshold releases the partial bite. Transport is safe
+  // even across the robot, and putting the bug down must not open the card.
+  bugHandle.onpointerdown(pointer(bug.x,bug.y));
+  bugHandle.onpointermove(pointer(bug.x-5,bug.y));
+  assert.ok(bug.held && !bug.target && !holes.has(meal.range));
+  bugHandle.onpointermove(pointer(x,y-16));
+  dirty=true;
+  runFrames(1);
+  assert.equal(bug,crawler);assert.equal(score,3);
+  bugHandle.onpointerup(pointer(370,row.h-foot));
+  assert.ok(!bug.held && !bug.falling && card.hidden && !bugHandle.hasPointerCapture(1));
+  assert.equal(bug.x,370);assert.equal(bug.y,bug.ledge.h-foot);
+  bugHandle.onpointerdown(pointer(bug.x,bug.y));
+  bugHandle.onpointermove(pointer(200,150));
+  bugHandle.onpointercancel(pointer(200,150));
+  assert.ok(!bug.held && bug.falling && !bugHandle.hasPointerCapture(1) && card.hidden);
+
+  // A fly can still be moved after drowning and must abandon its old curve.
+  bug={kind:'fly',x:200,y:150,facing:1};
+  setFlight(260,200,null);
+  const oldFlight=bug.flight;
+  drown();
+  bugHandle.onpointerdown(pointer(200,150));
+  bugHandle.onpointermove(pointer(430,130));
+  bugHandle.onpointerup(pointer(430,130));
+  assert.ok(!bug.held && !bug.falling && card.hidden && bug.flight!==oldFlight);
+  assert.equal(bug.x,430);
+  // If the only line is occupied, revive beside the bug, without a free kill.
+  const only=platforms[0];
+  bug.x=(only.a+only.b)/2;bug.y=only.h-foot;
+  toolbarClick();
+  assert.equal(ground,only);
+  assert.ok(Math.abs(x-bug.x)>45);
+  runFrames(1);
+  assert.equal(score,3);assert.equal(bug.kind,'fly');
+  html.firstChild=null;
+  reset();
+
   const node={isConnected:true,data:'跳',parentElement:{isContentEditable:true}};
   const line={node,start:0,end:1,top:20,a:0,b:16};
   const shot={x:8,dx:680};
@@ -191,8 +343,10 @@ window.__pageHopStart(firstInput?{idle:true}:undefined);`, {
     lang, firstInput, dispatch, assert, window, document, CSS, AbortController, Highlight: Set, search,
     innerWidth:800, innerHeight:600, devicePixelRatio:1,
     CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
-    scrollX:0, scrollY:0, location:{}, cancelAnimationFrame() {}, requestAnimationFrame() {},
-    getComputedStyle: () => ({display:'none'}),
+    scrollX:0, scrollY:0, location:{}, runFrames,
+    toolbarClick:()=>vm.runInNewContext(source+'\n'+start,{window}),
+    cancelAnimationFrame() {pending=null;}, requestAnimationFrame(fn) {pending=fn;return 1;},
+    getComputedStyle: el => el.firstChild?{display:'block',visibility:'visible'}:{display:'none'},
     performance:{now: () => now}, tick: ms => {now += ms;},
   }, {timeout: 2000});
   assert.equal(window.__pageHop_v1, undefined);
@@ -205,4 +359,4 @@ testGame('zh');
 for(const input of ['mousemove','pointerdown','keydown','wheel','reset']){
   testGame(input==='keydown'?'en':'zh',input);
 }
-console.log('languages, card, clock, click vs drag, bug contact and shooting, text effects and cleanup passed');
+console.log('languages, shared card, clock, robot and bug drags, drowning and revival, contact, shooting, text effects and cleanup passed');
