@@ -146,7 +146,7 @@ return {firstTouch,test(){
   syncBug([]);dirty=false;assert.ok(bugs[0].falling);
   hitBug(bugs[0],null);assert.equal(eatenIcons.size,1);assert.equal(cancelled,1);
   finishFall();
-  const textNode={...base,left:200,parentElement:base};
+  const textNode={...base,left:200,parentElement:base,getRootNode:()=>({nodeType:9})};
   const line=(a,b,h=150,flow=textNode)=>({node:textNode,a,b,top:h-2,bottom:h+18,h,flow,icon:false});
   function place(kind,at,facing=1){
     bugs.length=0;

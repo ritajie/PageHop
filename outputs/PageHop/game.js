@@ -147,6 +147,7 @@ window.__pageHopStart = () => {
   sheet.replaceSync('::highlight('+name+'){color:transparent;text-shadow:none;text-decoration-color:transparent}');
   document.adoptedStyleSheets.push(sheet);
   const holes=new Highlight(), cuts=new Map();
+  const styledRoots=new Set();
   CSS.highlights.set(name,holes);
   const segments=new Intl.Segmenter(undefined,{granularity:'grapheme'});
   const shots=[], bits=[];
@@ -158,6 +159,8 @@ window.__pageHopStart = () => {
     for(const anim of eatenIcons.values())anim.cancel();
     eatenIcons.clear();
     holes.clear();cuts.clear();shots.length=bits.length=0;
+    for(const tree of styledRoots)tree.adoptedStyleSheets=tree.adoptedStyleSheets.filter(s=>s!==sheet);
+    styledRoots.clear();
     cooldown=0;dirty=true;
   }
   function fire(){
@@ -355,6 +358,18 @@ window.__pageHopStart = () => {
   const loads=[];
   const fields=new Map();
   let lastFieldCheck=-Infinity;
+  const watchOptions={childList:true,subtree:true,characterData:true,attributes:true,
+    attributeFilter:['class','style','hidden','open','placeholder','type','slot','name']};
+  function* renderedChildren(el){
+    // Follow the rendered tree. Assigned nodes replace a slot's fallback.
+    if(el.tagName==='SLOT'){
+      const assigned=el.assignedNodes();
+      if(assigned.length){yield* assigned;return}
+    }
+    const shadow=el.shadowRoot;
+    if(shadow)changes.observe(shadow,watchOptions);
+    for(let n=(shadow||el).firstChild;n;n=n.nextSibling)yield n;
+  }
   function scan(){
     dirty=false;
     fields.clear();
@@ -370,6 +385,10 @@ window.__pageHopStart = () => {
     const next=[];
     const range=document.createRange();
     const html=document.documentElement,body=document.body;
+    // Document observers don't cross shadow boundaries. Drop stale roots
+    // and subscribe again as we discover the currently visible components.
+    changes.disconnect();
+    changes.observe(html,watchOptions);
     let bodyOverflowOnViewport=false;
     // Walk visible subtrees, preserving wrapped lines as separate ledges.
     function visit(el, left, top, right, bottom, fixed, flow){
@@ -403,7 +422,7 @@ window.__pageHopStart = () => {
       if(visible && nearby && !el.matches('button,a,select')){
         const named=/(icon|symbol|octicon|\bfa[srbld]?\b)/i.test(el.getAttribute('class')||'') || el.hasAttribute('data-icon');
         const picture=el.matches('svg,img');
-        const graphic=picture || (!el.firstElementChild && !el.textContent.trim() &&
+        const graphic=picture || (!el.shadowRoot && !el.firstElementChild && !el.textContent.trim() &&
           (named || el.matches('[role="img"],i') || (css.maskImage && css.maskImage!=='none') || css.backgroundImage.startsWith('url(')));
         if(graphic && r.width<=(named?160:64) && r.height<=(named?160:64)){
           const padding=side=>parseFloat(css['padding'+side])+parseFloat(css['border'+side+'Width']);
@@ -430,7 +449,7 @@ window.__pageHopStart = () => {
         if(right<=left||bottom<=top) return;
         if(!nearby && r.height>0 && r.width>0 && el!==body) return;
       }
-      for(let n=el.firstChild;n;n=n.nextSibling){
+      for(const n of renderedChildren(el)){
         if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow);
         else if(visible && n.nodeType===3 && n.length){
           let cursor=0;
@@ -1442,8 +1461,17 @@ window.__pageHopStart = () => {
     bug.target=t;
     bug.flight=null;
   }
-  function cutLetter(node,range){
+  function hideLetter(range){
+    // The document's ::highlight rule doesn't style text inside a shadow root.
+    const tree=range.startContainer.getRootNode();
+    if(tree.nodeType===11 && !styledRoots.has(tree)){
+      tree.adoptedStyleSheets.push(sheet);
+      styledRoots.add(tree);
+    }
     holes.add(range);
+  }
+  function cutLetter(node,range){
+    hideLetter(range);
     if(!cuts.has(node))cuts.set(node,[]);
     cuts.get(node).push(range);
     dirty=true;
@@ -1850,7 +1878,7 @@ window.__pageHopStart = () => {
     const stage=Math.min(t.duration,Math.floor(age-t.arrival));
     if(stage<=t.stage)return;
     t.stage=stage;
-    if(t.range)holes.add(t.range);
+    if(t.range)hideLetter(t.range);
     else{
       if(!t.mask){
         t.mask=t.node.animate([{clipPath:'inset(0% 0% 0% 0%)'},{clipPath:'inset(100% 0% 0% 0%)'}],{duration:1000,fill:'both'});
@@ -2495,7 +2523,6 @@ window.__pageHopStart = () => {
       if(fields.has(target) && (type!=='input'||target.matches(':placeholder-shown')!==fields.get(target)))dirty=true;
     });
   }
-  changes.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['class','style','hidden','open','placeholder','type']});
   size.observe(document.documentElement);size.observe(host);
   raf=requestAnimationFrame(frame);
 };

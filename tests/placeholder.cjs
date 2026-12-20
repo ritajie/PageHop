@@ -114,6 +114,7 @@ vm.runInNewContext([
   assert.equal(platforms[1].h,231.8);
 `, {
   assert, document, field, hint, line, css, range, host: {}, root: {append() {}}, syncBug() {}, eatenIcons:new Map(),
+  changes: {observe() {}, disconnect() {}},
   getComputedStyle: (el, pseudo) => pseudo === '::placeholder' ? hint : css,
   scrollX: 0, scrollY: 0,
 }, {timeout: 2000});

@@ -489,7 +489,7 @@ async function testGame(lang) {
 
   const html=document.documentElement;
   html.textContent='字'.repeat(24);
-  html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true};
+  html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true,getRootNode:()=>document};
   scan();
 
   // A feeding hornet ignores the blind side. A frontal approach interrupts
@@ -856,7 +856,8 @@ async function testGame(lang) {
   html.firstChild=null;
   reset();
 
-  const node={isConnected:true,data:'跳',parentElement:{isContentEditable:true}};
+  const originalSheet={},shadow={nodeType:11,adoptedStyleSheets:[originalSheet]};
+  const node={isConnected:true,data:'跳',parentElement:{isContentEditable:true},getRootNode:()=>shadow};
   const line={node,start:0,end:1,top:20,a:0,b:16};
   const shot={x:8,dx:680};
   assert.equal(breakText(line,shot),false);
@@ -865,7 +866,9 @@ async function testGame(lang) {
   assert.equal(holes.size,1);
   assert.equal(bits.length,16);
   assert.equal(node.data,'跳');
+  assert.deepEqual(shadow.adoptedStyleSheets,[originalSheet,sheet]);
   stopButton.onclick();
+  assert.deepEqual(shadow.adoptedStyleSheets,[originalSheet]);
   assert.equal(holes.size+cuts.size+bits.length,0);
 };
 window.__pageHopStart();`, context, {timeout: 2000});
