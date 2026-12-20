@@ -30,13 +30,13 @@ outputs/store/360.txt
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.cache_read_tokens": "4651537",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797732000,58763,8247,1403305,0],[1797735600,62159,8223,3248232,0]]}",
-        "tlab.token_usage.input_tokens": "120922",
-        "tlab.token_usage.output_tokens": "16470",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797732000,58763,8247,1403305,0],[1797735600,62586,8276,3377594,0]]}",
+        "tlab.token_usage.input_tokens": "121349",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "16523",
         "tlab.session_started_at": "2026-12-20T02:52:42Z",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":6,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"aaafd10d0c9016cc896cc96eef25093e83776d5baae876b51f4dd4dad4b8a122\",\"start_ms\":1797735162096,\"end_ms\":1797735423464,\"method\":\"native_interval\"},{\"source_key\":\"27adc1d2a7b0a02542262c6d731695abecfa769f6de1021db202fe3fa5cdf3b2\",\"start_ms\":1797735481014,\"end_ms\":1797735542840,\"method\":\"native_interval\"},{\"source_key\":\"1eed8c2389b1e8a5e47bc982198c3bf892485470f827f8622aa22a6b94c48433\",\"start_ms\":1797735560845,\"end_ms\":1797735617294,\"method\":\"native_interval\"},{\"source_key\":\"3c9c529e018814eea4c97b6a341fa0f5e360b0a1b83d993f55b93ba093450bc9\",\"start_ms\":1797735696229,\"end_ms\":1797735743348,\"method\":\"native_interval\"},{\"source_key\":\"050ca58a9303201459928ed60d751ba85a23b6223687822479226f8a2ec1ff89\",\"start_ms\":1797735777285,\"end_ms\":1797736096972,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"8174642b52d4d1ba2175fd8dc57533d533e8d4f62b0fc8e3a23499f042d20658\",\"reason\":\"missing_boundary\",\"start_ms\":1797739042194}]}",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.token_usage.cache_read_tokens": "4780899"
       }
     }
   },
