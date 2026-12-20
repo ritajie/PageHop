@@ -154,7 +154,8 @@ window.__pageHopStart = ({idle=false}={}) => {
   const shots=[], bits=[];
   let cooldown=0;
   function restore(){
-    releaseBite();
+    while(bugs.length)disappear(bugs[bugs.length-1]);
+    knockouts.length=0;
     for(const anim of eatenIcons.values())anim.cancel();
     eatenIcons.clear();
     holes.clear();cuts.clear();shots.length=bits.length=0;
@@ -194,7 +195,10 @@ window.__pageHopStart = ({idle=false}={}) => {
     const hit=findLetter(p,shot.x,4);
     const n=p.node;
     if(!hit)return false;
-    if(bug?.target?.range && bug.target.range.startContainer===n && bug.target.range.startOffset===hit.startOffset)releaseBite();
+    for(const bug of bugs){
+      const range=bug.target?.range;
+      if(range?.startContainer===n && range.startOffset===hit.startOffset)releaseBite(bug);
+    }
     const rect=hit.getBoundingClientRect();
     holes.add(hit);
     if(!cuts.has(n))cuts.set(n,[]);
@@ -214,8 +218,15 @@ window.__pageHopStart = ({idle=false}={}) => {
       const s=shots[i];
       const from=s.x;
       s.x+=s.dx*dt;
-      if(bug && !bug.held && Math.abs(s.y-bug.y)<=12 && bug.x>=Math.min(from,s.x)-14 && bug.x<=Math.max(from,s.x)+14){
-        hitBug(null,Math.sign(s.dx));
+      let first=null;
+      for(const bug of bugs){
+        const radius=bug.young?8:14;
+        if(bug.held || Math.abs(s.y-bug.y)>radius-2 ||
+           bug.x<Math.min(from,s.x)-radius || bug.x>Math.max(from,s.x)+radius)continue;
+        if(!first || (bug.x-first.x)*s.dx<0)first=bug;
+      }
+      if(first){
+        hitBug(first,null,Math.sign(s.dx));
         shots.splice(i,1);
         continue;
       }
@@ -475,29 +486,33 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(!next)return null;
     return overlaps(next) ? next : from;
   }
-  function spawn(avoid=null){
+  function spawn(avoid=[]){
     const score=p=>Math.abs(p.h-H*.56)+Math.abs((p.a+p.b)/2-W*.42)*.35+Math.max(0,22-(p.b-p.a));
     // If a bug occupies the middle, try the far end of the same line.
     function startX(p){
       const mid=Math.max(15,Math.min(W-15,(p.a+p.b)/2));
-      if(!avoid)return mid;
-      const safe=cx=>Math.hypot(cx-avoid.x,p.h-16-avoid.y)>45 &&
-        !(avoid.kind==='bombardier' && Math.abs(p.h-avoid.y-foot)<18 &&
-          (cx-avoid.x)*avoid.facing>0 && Math.abs(cx-avoid.x)<=sight);
+      if(!avoid.length)return mid;
+      const safe=cx=>avoid.every(b=>Math.hypot(cx-b.x,p.h-16-b.y)>45 &&
+        !(b.kind==='bombardier' && Math.abs(p.h-b.y-foot)<18 &&
+          (cx-b.x)*b.facing>0 && Math.abs(cx-b.x)<=sight));
       if(safe(mid))return mid;
       const left=Math.max(15,p.a+8),right=Math.min(W-15,p.b-8);
       if(left>right)return null;
-      const far=mid>avoid.x?right:left;
+      const far=mid>avoid[0].x?right:left;
       if(safe(far))return far;
       const other=far===right?left:right;
-      return safe(other)?other:null;
+      if(safe(other))return other;
+      for(let cx=left+24;cx<right;cx+=24)if(safe(cx))return cx;
+      return null;
     }
     const candidates=platforms.filter(p=>p.h>=33 && p.b>15 && p.a<=W-15 && startX(p)!==null);
     const marked=candidates.filter(p=>p.node?.parentElement?.hasAttribute("data-pagehop-start"));
     ground=marked.sort((a,b)=>(b.b-b.a)-(a.b-a.a))[0] || candidates.sort((a,b)=>score(a)-score(b))[0] || null;
     x=ground?startX(ground):W/2;
     y=ground?ground.h:Math.max(33,H*.25);
-    if(!ground && avoid && Math.abs(x-avoid.x)<45)x=avoid.x<W/2?W*.75:W*.25;
+    if(!ground && avoid.some(b=>Math.abs(x-b.x)<45)){
+      x=[W*.25,W*.75,15,W-15].find(cx=>avoid.every(b=>Math.abs(cx-b.x)>=45))??x;
+    }
     airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
   const english=window.__pageHopLanguage()==='en';
@@ -668,7 +683,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   function paintQuip(){
     if(!quip)return;
     // Keep the speech bubble clear of the tumble, especially after an upward hit.
-    if(fallen){quip.at=performance.now();return}
+    if(knockouts.length){quip.at=performance.now();return}
     const t=(performance.now()-quip.at)/1000;
     if(t>=2){quip=null;return}
     ctx.save();
@@ -758,7 +773,7 @@ window.__pageHopStart = ({idle=false}={}) => {
   function drown(){
     elapsed=activeMs();quip=null;
     impact=null;
-    if(bug?.alert){
+    for(const bug of bugs)if(bug.alert){
       if(bug.target)bug.facing=bug.alert.side;
       bug.alert=null;
     }
@@ -809,7 +824,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     root.append(el);
     return el;
   }
-  const handle=makeHandle(40,36),bugHandle=makeHandle(36,26);
+  const handle=makeHandle(40,36);
   const repo=document.createElement('a');
   repo.id='repo';
   repo.href='https://github.com/ritajie/PageHop';
@@ -877,8 +892,8 @@ window.__pageHopStart = ({idle=false}={}) => {
   card.append(english?'Break time':'划水时间',repo,closeButton,duration,stopButton);
   let cardAnchor=handle;
   function positionCard(){
-    const insect=cardAnchor===bugHandle && bug;
-    const cx=insect?bug.x:x,cy=insect?bug.y:y-16;
+    const bug=cardAnchor===handle?null:cardAnchor;
+    const cx=bug?bug.x:x,cy=bug?bug.y:y-16;
     const w=card.offsetWidth,h=card.offsetHeight;
     const side=cx+30+w<=W-8?cx+30:cx-30-w>=8?cx-30-w:null;
     const top=side!==null?cy-h/2:cy-26-h>=8?cy-26-h:cy+26;
@@ -902,10 +917,10 @@ window.__pageHopStart = ({idle=false}={}) => {
     positionCard();
   }
   on('pointerdown',e=>{
-    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle||el===bugHandle))card.hidden=true;
+    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle||bugs.some(b=>b.handle===el)))card.hidden=true;
   });
   on('resize',()=>{if(!card.hidden)positionCard()});
-  let drag=null,press=null;
+  let drag=null,press=null,heldBug=null;
   function moveDrag(e){
     if(press?.id===e.pointerId){
       if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<5)return;
@@ -913,9 +928,11 @@ window.__pageHopStart = ({idle=false}={}) => {
       const pointer=press;
       press=null;card.hidden=true;
       pointer.el.style.cursor='grabbing';
-      if(pointer.el===bugHandle){
-        releaseBite();
+      if(pointer.bug){
+        const bug=heldBug=pointer.bug;
+        releaseBite(bug);
         bug.held=pointer;
+        bug.departure=null;
         bug.alert=bug.flight=bug.ledge=null;
         bug.falling=false;
       }else{
@@ -924,7 +941,8 @@ window.__pageHopStart = ({idle=false}={}) => {
         vx=vy=grace=drop=buffer=flash=knockback=0;
       }
     }
-    if(bug?.held?.id===e.pointerId){
+    if(heldBug?.held?.id===e.pointerId){
+      const bug=heldBug;
       e.stopPropagation();
       const hold=bug.held;
       const next=clamp(e.clientX+hold.ox,15,W-15);
@@ -932,7 +950,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       hold.movedAt=age;
       bug.x=next;
       bug.y=clamp(e.clientY+hold.oy,16,H-foot);
-      hold.landing=bugLanding();
+      hold.landing=bugLanding(bug);
       return;
     }
     if(!drag||e.pointerId!==drag.id)return;
@@ -942,10 +960,10 @@ window.__pageHopStart = ({idle=false}={}) => {
     const oldX=x,oldY=y;
     x=next;
     y=Math.max(33,Math.min(H-1,e.clientY+drag.oy));
-    touchBug(oldX,oldY);
+    for(let i=bugs.length-1;i>=0;i--)touchBug(bugs[i],oldX,oldY);
   }
   function release(e){
-    const pointer=press||drag||bug?.held;
+    const pointer=press||drag||heldBug?.held;
     if(!pointer || (e && e.pointerId!==pointer.id))return;
     const {el,id}=pointer,click=!!press;
     press=drag=null;
@@ -955,14 +973,15 @@ window.__pageHopStart = ({idle=false}={}) => {
     buffer=0;
     // A drop just inside a line should land on its top edge.
     if(dirty){sx=scrollX;sy=scrollY;scan()}
-    if(el===bugHandle){
-      bug.held=null;
+    if(pointer.bug){
+      const bug=pointer.bug;
+      heldBug=bug.held=null;
       bug.scrollX=sx;bug.scrollY=sy;
-      wander();
+      wander(bug);
       if(bug.kind!=='fly'){
-        bug.ledge=bugLanding();
+        bug.ledge=bugLanding(bug);
         if(bug.ledge)bug.y=bug.ledge.h-foot;
-        else{fall();bug.waitUntil=age}
+        else{fall(bug);bug.waitUntil=age}
       }
       return;
     }
@@ -970,21 +989,21 @@ window.__pageHopStart = ({idle=false}={}) => {
     const ledge=platforms.filter(p=>p.h>=33&&overlaps(p)&&p.h<=y+4&&p.h>=y-18).sort((a,b)=>Math.abs(a.h-y)-Math.abs(b.h-y))[0];
     if(ledge){ground=ledge;y=ledge.h;flash=.14}
   }
-  for(const el of [handle,bugHandle]){
+  bindHandle(handle);
+  function bindHandle(el,bug=null){
     el.onpointerdown=e=>{
-      const insect=el===bugHandle;
-      if((insect?!bug:dead)||drag||press||bug?.held||e.button!==0||!e.isPrimary)return;
+      if((!bug&&dead)||drag||press||heldBug||e.button!==0||!e.isPrimary)return;
       e.preventDefault();e.stopPropagation();
       el.setPointerCapture(e.pointerId);
-      press={el,id:e.pointerId,x:e.clientX,y:e.clientY,
-        ox:(insect?bug.x:x)-e.clientX,oy:(insect?bug.y:y)-e.clientY};
+      press={el,bug,id:e.pointerId,x:e.clientX,y:e.clientY,
+        ox:(bug?bug.x:x)-e.clientX,oy:(bug?bug.y:y)-e.clientY};
     };
     el.onpointermove=moveDrag;
     el.onpointerup=e=>{
       moveDrag(e);
       const click=press?.id===e.pointerId;
       release(e);
-      if(click)toggleCard(el);
+      if(click)toggleCard(bug||handle);
     };
     el.onpointercancel=el.onlostpointercapture=release;
     el.onclick=e=>{e.preventDefault();e.stopPropagation()};
@@ -1011,22 +1030,27 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     ctx.shadowBlur=0;
   }
-  const types=['worm','ant','snail','beetle','fly','bombardier'];
+  const types=['worm','ant','snail','beetle','fly','bombardier','aphid'];
   const eatenIcons=new Map();
-  let bug=null, fallen=null, impact=null, gas=null, score=0, eaten=0, nextBug=0, lastAttack='';
+  const bugs=[], knockouts=[];
+  let impact=null, gas=null, score=0, eaten=0, nextBug=0, lastAttack='';
   let food=[], ledges=[];
   const choose=list=>list[Math.floor(Math.random()*list.length)];
-  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17};
+  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
   const biteTime=30, respawn=.72, dropChance=.1, foot=9;
+  const colonyLimit=12, birthPose=.95, stride=14;
+  const nextBirth=()=>age+18+Math.random()*6;
+  const canBreed=bug=>bug.kind==='aphid' && !bug.young && bug.ledge && !bug.target && !bug.departure;
+  const preparingBirth=bug=>canBreed(bug) && bugs.length<colonyLimit && age>=bug.birthAt-birthPose;
   const knockoutGravity=1120;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const covers=(p,cx)=>p.a<=cx && cx<p.b;
   const sameLine=(a,b)=>a.icon||b.icon ? a.node===b.node :
     a.flow===b.flow && Math.abs(a.h-b.h)<3;
 
-  function bugLanding(){
+  function bugLanding(bug){
     if(bug.kind==='fly')return null;
     const feet=bug.y+foot;
     let best=null;
@@ -1036,28 +1060,33 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     return best;
   }
-  function wander(){
+  function wander(bug){
+    // Leave a short walk and the full birth animation after an overdue meal.
+    if(bug.kind==='aphid' && !bug.young)bug.birthAt=Math.max(bug.birthAt,age+3+birthPose);
     bug.hungryAt=age+4+Math.random()*4;
     bug.waitUntil=age+.25;
     bug.flight=null;
     bug.falling=false;
     bug.corner=0;
   }
-  function fall(){
+  function fall(bug){
     bug.ledge=null;
     bug.alert=null;
     bug.falling=true;
     bug.vy=0;
   }
-  function disappear(){
-    releaseBite();
-    bug=null;
+  function disappear(bug){
+    if(press?.bug===bug)release();
+    releaseBite(bug);
+    bug.handle?.remove();
+    if(cardAnchor===bug)cardAnchor=handle;
+    bugs.splice(bugs.indexOf(bug),1);
     nextBug=age+respawn;
   }
 
   // Keep the partial bite separate from permanent (per round) platform cuts.
   // A paused Web Animation masks an icon without overwriting its inline style.
-  function releaseBite(){
+  function releaseBite(bug){
     const t=bug?.target;
     if(!t)return;
     if(t.range)holes.delete(t.range);
@@ -1099,9 +1128,11 @@ window.__pageHopStart = ({idle=false}={}) => {
     });
     food=paths.filter(p=>!p.space);
     ledges=joinTextLines(paths);
-    if(!bug)return;
+    for(let i=bugs.length-1;i>=0;i--)syncPosition(bugs[i]);
+  }
+  function syncPosition(bug){
     if(bug.held){
-      bug.held.landing=bugLanding();
+      bug.held.landing=bugLanding(bug);
       return;
     }
     if(bug.target){
@@ -1109,20 +1140,21 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(refreshTarget(t)){
         bug.x+=t.x-oldX;bug.y+=t.y-oldY;
       }else{
-        releaseBite();
-        wander();
+        releaseBite(bug);
+        wander(bug);
       }
     }else if(bug.ledge && !bug.ledge.fixed){
       bug.x+=bug.scrollX-sx;bug.y+=bug.scrollY-sy;
     }
     bug.scrollX=sx;bug.scrollY=sy;
-    if(bug.x<0||bug.x>W||bug.y<0||bug.y>H){disappear();return}
-    if(bug.kind==='fly'||bug.falling)return;
+    if(bug.x<0||bug.x>W||bug.y<0||bug.y>H){disappear(bug);return}
+    if(bug.kind==='fly'||bug.flight||bug.falling)return;
     const old=bug.ledge;
     bug.ledge=ledges.find(p=>covers(p,bug.x) && Math.abs(p.h-bug.y-foot)<3 &&
       (old.icon?p.node===old.node:!p.icon&&p.flow===old.flow));
     if(bug.ledge)bug.y=bug.ledge.h-foot;
-    else if(!bug.target)fall();
+    else if(bug.departure)relocate(bug);
+    else if(!bug.target)fall(bug);
     else bug.ledge=old; // Finish the current bite even when a neighbouring character disappears.
   }
   function spawnBug(){
@@ -1131,19 +1163,99 @@ window.__pageHopStart = ({idle=false}={}) => {
     const ledge=choose(near.length&&Math.random()<.75?near:options);
     if(!ledge){nextBug=age+.4;return}
     const kind=choose(types);
-    bug={kind,x:(ledge.a+ledge.b)/2,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
+    const bug={kind,x:(ledge.a+ledge.b)/2,y:ledge.h-foot,facing:Math.random()<.5?-1:1,
       ledge:kind==='fly'?null:ledge,scrollX:sx,scrollY:sy,target:null};
+    bugs.push(bug);
+    if(kind==='aphid')bug.birthAt=nextBirth();
     // Avoid an unavoidable shot from a newly spawned neighbour.
     if(!dead && kind==='bombardier' && Math.abs(bug.x-x)<=sight && Math.abs(bug.y-y+16)<33)
       bug.facing=Math.sign(bug.x-x)||bug.facing;
-    wander();
+    wander(bug);
   }
-  function startMeal(t){
+  function breed(mother){
+    if(!canBreed(mother) || age<mother.birthAt)return;
+    mother.birthAt=nextBirth();
+    if(bugs.length>=colonyLimit)return;
+    const p=mother.ledge;
+    // One full stride is two alternating steps. Turn if only the other side fits.
+    const room=dir=>covers(p,mother.x+dir*stride);
+    if(!room(mother.facing) && room(-mother.facing))mother.facing*=-1;
+    mother.departure={at:age,walking:room(mother.facing),distance:0};
+    mother.waitUntil=age;
+    const rear=clamp(mother.x-mother.facing*12,p.a,p.b-.01);
+    const child={kind:'aphid',young:true,ledge:p,scrollX:sx,scrollY:sy,
+      x:rear,y:mother.y,facing:mother.facing,target:null};
+    wander(child);
+    bugs.push(child);
+  }
+  function beforeTakeoff(bug){
+    const d=bug.departure,elapsed=age-d.at;
+    if(!d.walking){
+      if(elapsed>=1)relocate(bug);
+      return;
+    }
+    // Ease in and out of each footfall. Relative movement survives page scrolling.
+    const steps=Math.min(2,elapsed*pace.aphid*2/stride);
+    const u=steps%1;
+    const distance=(Math.floor(steps)+u*u*(3-2*u))*stride/2;
+    const next=bug.x+bug.facing*(distance-d.distance);
+    if(!covers(bug.ledge,next)){
+      // A neighbouring glyph disappeared during the walk.
+      d.walking=false;
+      d.at=age;
+      return;
+    }
+    bug.x=next;
+    d.distance=distance;
+    if(steps>=2)relocate(bug);
+  }
+  function relocate(bug){
+    bug.departure=null;
+    // Prefer another row with room to feed. On a single long line try its far end.
+    let best=-Infinity,ex,ey;
+    for(const p of ledges){
+      const inset=Math.min(16,(p.b-p.a)/2);
+      for(const cx of [p.a+inset,(p.a+p.b)/2,p.b-inset]){
+        const cy=p.h-foot,dist=Math.hypot(cx-bug.x,cy-bug.y);
+        if(dist<42)continue;
+        const occupied=bugs.some(b=>b!==bug && Math.hypot((b.flight?.ex??b.x)-cx,(b.flight?.ey??b.y)-cy)<45);
+        const unsafe=!dead && Math.hypot(cx-x,cy-y+16)<avoidRadius;
+        const rank=(Math.abs(cy-bug.y)>12?4:0)-(occupied?5:0)-(unsafe?7:0)
+          +Math.min(1,dist/150)-dist/1000+Math.random()*.6;
+        if(rank>best){best=rank;ex=cx;ey=cy}
+      }
+    }
+    bug.ledge=null;
+    bug.waitUntil=age;
+    if(ex===undefined){
+      // No other landing site in view. Leave this patch to the newborn.
+      ex=bug.x<W/2?-20:W+20;
+      ey=Math.max(20,bug.y-100);
+    }
+    setFlight(bug,ex,ey,null);
+    const f=bug.flight;
+    f.duration=clamp(f.duration*.34,1,3.6);
+    f.cx=clamp(f.ax+(ex-f.ax)*.24+(f.cx-(f.ax+ex)/2)*.65,14,W-14);
+    f.cy=Math.max(12,Math.min(f.ay,ey)-Math.min(100,45+Math.abs(ex-f.ax)*.15));
+    bug.facing=Math.sign(ex-bug.x)||bug.facing;
+  }
+  function moveAphid(bug){
+    if(!followCurve(bug))return;
+    if(bug.x<0||bug.x>W){disappear(bug);return true}
+    bug.ledge=bugLanding(bug);
+    wander(bug);
+    if(bug.ledge){
+      bug.y=bug.ledge.h-foot;
+      bug.scrollX=sx;bug.scrollY=sy;
+      bug.facing=bug.x<(bug.ledge.a+bug.ledge.b)/2?1:-1;
+    }else fall(bug);
+  }
+  function startMeal(bug,t){
     t.arrival=age;
     bug.target=t;
     bug.flight=null;
   }
-  function spray(side,hit){
+  function spray(bug,side,hit){
     bug.facing=-side;
     bug.alert={at:age,side,fired:true};
     gas={x:bug.x+14*side,y:bug.y-5,side,at:age};
@@ -1153,7 +1265,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     vx=side*370;vy=-290;knockback=.21;
     airJumpReady=true;
   }
-  function defend(){
+  function defend(bug){
     if(bug.alert?.fired){
       if(age-bug.alert.at<.2)return;
       bug.facing=bug.alert.side;
@@ -1172,9 +1284,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     // Keep the full jump warning at range, but never wait out a point-blank rush.
     const urgent=level && ahead>contactRadius && ahead<=urgentRange;
     if(urgent || elapsed>=sprayTime)
-      spray(a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
+      spray(bug,a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
-  function crawl(dt){
+  function crawl(bug,dt){
     const p=bug.ledge,width=p.b-p.a;
     const dxToPlayer=bug.x-x;
     const distance=bug.kind==='bombardier'?sight:avoidRadius;
@@ -1191,13 +1303,14 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     // Inspect only the glyph at the mouth, never one across an empty gap.
     if(!flee && age>=bug.hungryAt){
-      const at=clamp(bug.x+bug.facing*11,p.a, p.b-.01);
+      const at=clamp(bug.x+bug.facing*(bug.young?7:11),p.a, p.b-.01);
       const part=food.find(g=>sameLine(g,p)&&covers(g,at));
       const t=part&&foodAt(part,at);
       // Keep the feet on an adjacent letter where possible. A lone letter
       // or icon eventually disappears from under the bug and it drops.
-      if(t&&(!t.range||t.left>bug.x||t.left+t.width<bug.x||t.width>=width-1)){
-        startMeal(t);
+      if(t&&(!t.range||t.left>bug.x||t.left+t.width<bug.x||t.width>=width-1) &&
+        !bugs.some(b=>b.target?.node===t.node && b.target.range?.startOffset===t.range?.startOffset)){
+        startMeal(bug,t);
         return;
       }
       bug.hungryAt=age+.18;
@@ -1212,14 +1325,14 @@ window.__pageHopStart = ({idle=false}={}) => {
     // Exactly one roll per edge encounter, regardless of frame rate.
     if(Math.random()<dropChance){
       bug.x+=bug.facing*.5;
-      fall();
+      fall(bug);
     }else{
       bug.corner=bug.facing;
       if(!flee)bug.facing*=-1;
       bug.waitUntil=age+.25+Math.random()*.35;
     }
   }
-  function fallStep(dt){
+  function fallStep(bug,dt){
     const from=bug.y+foot;
     bug.vy=Math.min(380,bug.vy+810*dt);
     bug.y+=bug.vy*dt;
@@ -1227,12 +1340,12 @@ window.__pageHopStart = ({idle=false}={}) => {
     if(landing){
       bug.ledge=landing;bug.y=landing.h-foot;
       bug.facing=bug.x<(landing.a+landing.b)/2?1:-1;
-      wander();
-    }else if(bug.y>H+12)disappear();
+      wander(bug);
+    }else if(bug.y>H+12){disappear(bug);return true}
   }
   // An eased quadratic Bézier bows away from the direct line even when
   // travelling almost vertically. Duration scales with length, not a fixed cap.
-  function setFlight(ex,ey,meal,evading=false){
+  function setFlight(bug,ex,ey,meal,evading=false){
     const ax=bug.x,ay=bug.y,dx=ex-ax,dy=ey-ay,len=Math.hypot(dx,dy)||1;
     const bend=clamp(len*.58,30,120)*(Math.random()<.5?-1:1);
     const mx=ax+dx/2,my=ay+dy/2;
@@ -1249,7 +1362,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     const speed=evading?pace.fly*1.65:pace.fly;
     bug.flight={ax,ay,cx,cy,ex,ey,meal,evading,begin:age,duration:Math.max(1,length/speed)};
   }
-  function dodgeFlight(dx,dy){
+  function dodgeFlight(bug,dx,dy){
     // Try the direction away from the player first, then either side.
     // At a screen edge, fly along it instead of getting stuck against it.
     const heading=Math.atan2(dy,dx);
@@ -1262,10 +1375,10 @@ window.__pageHopStart = ({idle=false}={}) => {
       const clearance=Math.hypot(px-x,py-y+16);
       if(clearance>best){best=clearance;ex=px;ey=py}
     }
-    if(best>0)setFlight(ex,ey,null,true);
+    if(best>0)setFlight(bug,ex,ey,null,true);
     else bug.flight=null;
   }
-  function planFlight(){
+  function planFlight(bug){
     if(age>=bug.hungryAt && food.length){
       const safe=dead?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
       const near=safe.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
@@ -1273,39 +1386,46 @@ window.__pageHopStart = ({idle=false}={}) => {
       const t=p&&foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
       if(t && (dead || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
         const aim=t.x>W-24?-1:t.x<24?1:t.x>=bug.x?1:-1;
-        setFlight(t.x-aim*8,t.y,t);
+        setFlight(bug,t.x-aim*8,t.y,t);
         return;
       }
     }
     const dirX=bug.x>W-120?-1:bug.x<120?1:bug.facing;
-    setFlight(clamp(bug.x+dirX*(60+Math.random()*64),18,W-18),
+    setFlight(bug,clamp(bug.x+dirX*(60+Math.random()*64),18,W-18),
       clamp(bug.y+Math.random()*114-76,42,H-32),null);
   }
-  function flyStep(){
+  function flyStep(bug){
     const dx=bug.x-x,dy=bug.y-y+16;
     const route=bug.flight;
     if(!dead && Math.hypot(dx,dy)<avoidRadius && (!route?.evading ||
         dx*(route.ex-bug.x)+dy*(route.ey-bug.y)<-.01)){
-      dodgeFlight(dx,dy);
+      dodgeFlight(bug,dx,dy);
       if(!bug.flight)return;
     }
-    if(!bug.flight)planFlight();
+    if(!bug.flight)planFlight(bug);
     const f=bug.flight;
-    const u=clamp((age-f.begin)/f.duration,0,1),v=u*u*(3-2*u),w=1-v;
+    if(!followCurve(bug))return;
+    if(f.meal&&refreshTarget(f.meal)&&Math.abs(f.meal.y-bug.y)<1&&Math.abs(f.meal.x-bug.x)<12){
+      bug.facing=f.meal.x>=bug.x?1:-1;
+      startMeal(bug,f.meal);
+    }
+  }
+  function followCurve(bug){
+    const f=bug.flight;
+    const u=clamp((age-f.begin)/f.duration,0,1);
+    // Aphids lift off briskly and ease into the new landing.
+    const v=bug.kind==='aphid'?u*(2-u):u*u*(3-2*u),w=1-v;
     const slope=w*(f.cx-f.ax)+v*(f.ex-f.cx);
     if(Math.abs(slope)>1)bug.facing=Math.sign(slope);
     bug.x=w*w*f.ax+2*v*w*f.cx+v*v*f.ex;
     bug.y=w*w*f.ay+2*v*w*f.cy+v*v*f.ey;
-    if(u<1)return;
+    if(u<1)return false;
     bug.flight=null;
-    if(f.meal&&refreshTarget(f.meal)&&Math.abs(f.meal.y-bug.y)<1&&Math.abs(f.meal.x-bug.x)<12){
-      bug.facing=f.meal.x>=bug.x?1:-1;
-      startMeal(f.meal);
-    }
+    return true;
   }
-  function bite(t){
+  function bite(bug,t){
     if(!t.node.isConnected || (t.range && (t.range.toString()!==t.letter || t.node.parentElement?.isContentEditable))){
-      releaseBite();wander();return;
+      releaseBite(bug);wander(bug);return;
     }
     const stage=Math.min(biteTime,Math.floor(age-t.arrival));
     if(stage<=t.stage)return;
@@ -1328,38 +1448,45 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(!cuts.has(t.node))cuts.set(t.node,[]);
       cuts.get(t.node).push(t.range);
     }else eatenIcons.set(t.node,t.mask);
-    eaten++;bug.target=null;dirty=true;wander();
+    eaten++;bug.target=null;dirty=true;wander(bug);
   }
   function advanceBug(oldX,oldY,dt){
-    if(fallen){
+    for(let i=knockouts.length-1;i>=0;i--){
+      const fallen=knockouts[i];
       // A defeated bug passes through platforms and can no longer be hit.
       fallen.x+=fallen.vx*dt;
       fallen.vx*=Math.exp(-1.3*dt);
       fallen.y+=(fallen.vy+.5*knockoutGravity*dt)*dt;
       fallen.vy+=knockoutGravity*dt;
-      if(fallen.y<H+18)return;
-      fallen=null;
+      if(fallen.y>=H+18)knockouts.splice(i,1);
     }
-    if(!bug && !dirty && age>=nextBug)spawnBug();
-    if(!bug||bug.held)return;
+    if(!bugs.length&&!knockouts.length&&!dirty&&age>=nextBug)spawnBug();
+    // A step can remove this insect or append one newborn. Update each only once.
+    for(let i=bugs.length-1;i>=0;i--)advanceOne(bugs[i],oldX,oldY,dt);
+  }
+  function advanceOne(bug,oldX,oldY,dt){
+    if(bug.held)return;
     const prevX=bug.x,prevY=bug.y,t=bug.target;
     // A pending page rescan pauses roaming, never the response to a rush.
-    if(!dead && !bug.falling && bug.kind==='bombardier')defend();
-    if(!bug)return;
+    if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
     if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
-      if(bug.falling)fallStep(dt);
-      else if(bug.kind==='fly')flyStep();
-      else crawl(dt);
+      if(bug.falling){
+        if(fallStep(bug,dt))return;
+      }else if(bug.kind==='fly')flyStep(bug);
+      else if(bug.flight){
+        if(moveAphid(bug))return;
+      }else if(bug.departure)beforeTakeoff(bug);
+      else if(!preparingBirth(bug))crawl(bug,dt);
     }
-    if(!bug)return;
-    touchBug(oldX,oldY,prevX,prevY);
-    if(bug&&t&&!dirty)bite(t);
+    if(touchBug(bug,oldX,oldY,prevX,prevY))return;
+    if(dirty)return;
+    if(t)bite(bug,t);
+    else if(bug.kind==='aphid')breed(bug);
   }
   // Relative motion of the two centres. Use the first point of contact, not
   // the nearest point, so crossing a bug never flips the direction of attack.
-  function firstTouch(ax,ay,bx,by){
+  function firstTouch(ax,ay,bx,by,radius=contactRadius){
     const dx=bx-ax,dy=by-ay;
-    const radius=contactRadius;
     const a=dx*dx+dy*dy,b=ax*dx+ay*dy,c=ax*ax+ay*ay-radius*radius;
     let time=0;
     if(c>0){
@@ -1375,9 +1502,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     const move=vertical?(hy<0?'up':'down'):side?'side':'diagonal';
     return {time,angle,move,hand:Math.sign(hx)||dir};
   }
-  function touchBug(fromX,fromY,bx=bug?.x,by=bug?.y){
+  function touchBug(bug,fromX,fromY,bx=bug?.x,by=bug?.y){
     if(!bug||bug.held||dead)return;
-    const touch=firstTouch(bx-fromX,by-fromY+16,bug.x-x,bug.y-y+16);
+    const touch=firstTouch(bx-fromX,by-fromY+16,bug.x-x,bug.y-y+16,bug.young?18:contactRadius);
     if(!touch)return;
     if(bug.kind==='bombardier' && !bug.falling){
       // A pointer move can cross the entire bug in one event. Use the side at
@@ -1390,13 +1517,14 @@ window.__pageHopStart = ({idle=false}={}) => {
       if(horizontal && touch.hand===-front){
         x=clamp(bug.x+front*(contactRadius+1),15,W-15);
         y=fromY+(y-fromY)*touch.time;
-        spray(front,true);
+        spray(bug,front,true);
         return;
       }
     }
-    hitBug(touch);
+    hitBug(bug,touch);
+    return true;
   }
-  function hitBug(touch,shotDir=0){
+  function hitBug(bug,touch,shotDir=0){
     if(!bug||dead)return;
     const {x:cx,y:cy,kind,facing}=bug;
     lastAttack=touch?.move||'shot';
@@ -1407,13 +1535,13 @@ window.__pageHopStart = ({idle=false}={}) => {
     const down=touch?Math.sin(touch.angle):0;
     const launch=-165+down*(down>0?255:150);
     const room=push>0?W-cx:cx;
-    fallen={kind,facing,x:cx,y:cy,at:age,spin:Math.sign(push)||facing,
+    knockouts.push({kind,facing,young:bug.young,x:cx,y:cy,at:age,spin:Math.sign(push)||facing,
       vx:push*clamp((room-10)/64,0,1),
-      vy:Math.max(launch,-Math.sqrt(2*knockoutGravity*Math.max(0,cy-16)))};
-    releaseBite();bug=null;nextBug=age+respawn;score++;
+      vy:Math.max(launch,-Math.sqrt(2*knockoutGravity*Math.max(0,cy-16)))});
+    disappear(bug);score++;
     celebrate();
   }
-  function drawBug(){
+  function drawBug(bug){
     if(!bug)return;
     if(bug.held){
       const {tilt,movedAt,landing}=bug.held;
@@ -1430,7 +1558,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       ctx.save();
       ctx.translate(cx,cy-10);
       ctx.rotate(tilt*Math.exp(-10*(age-movedAt))+.09*Math.sin(age*10));
-      paintBug(bug.kind,0,9+Math.round(Math.sin(age*8)),bug.facing,age*2,false);
+      paintBug(bug.kind,0,9+Math.round(Math.sin(age*8)),bug.facing,age*2,false,false,bug);
       ctx.restore();
       ctx.fillStyle=colors.k;
       ctx.fillRect(cx-5,cy-20,10,8);
@@ -1461,7 +1589,7 @@ window.__pageHopStart = ({idle=false}={}) => {
       ctx.fillStyle=t.ink;ctx.fillText(t.letter,t.x,top+height*.53,width);
       ctx.restore();
     }
-    paintBug(bug.kind,bug.x,bug.y,bug.facing,age,!!t&&!bug.alert,false,bug.alert);
+    paintBug(bug.kind,bug.x,bug.y,bug.facing,age,!!t&&!bug.alert,false,bug);
   }
   function paintGas(){
     if(!gas)return;
@@ -1533,11 +1661,12 @@ window.__pageHopStart = ({idle=false}={}) => {
     }
     ctx.restore();
   }
-  function paintBug(kind, cx, cy, facing, tick, feeding, knockedOut=false, alert=null) {
+  function paintBug(kind, cx, cy, facing, tick, feeding, knockedOut=false, state={}) {
+    const alert=state.alert;
     const ink = '#172438', white = '#fffdf0';
     // One relaxed stride per 14px. The head dips and rises in single pixel steps.
-    const phase = tick * 2 * Math.PI * pace[kind] / 14;
-    const still = feeding || knockedOut || alert;
+    const phase = (tick-(state.departure?.at??0)) * 2 * Math.PI * pace[kind] / stride;
+    const still = feeding || knockedOut || alert || state.departure?.walking===false;
     const step = still ? 0 : Math.round(Math.sin(phase));
     const dip = feeding ? Math.round(1 - Math.cos(tick * 6.5)) : 0;
     const bite = dip === 2 ? 1 : 0;
@@ -1593,7 +1722,54 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy));
     ctx.scale(facing < 0 ? -1 : 1, 1);
-    if (kind === 'worm') {
+    if (kind === 'aphid') {
+      if(state.young){
+        // Draw the paler nymph at native pixel size, with its feet on the same ledge.
+        const bob=feeding?bite:step;
+        for(const leg of [-5,-1,3])box(leg+step,7,2,3);
+        box(-7,2,9,6);
+        box(-6,1,7,8);
+        box(-6,3,7,4,'#98d754');
+        box(-5,2,5,4,'#d5f583');
+        box(-5,3,2,1,white);
+        box(-6,0,1,3);
+        box(4,-1+bob,1,5);
+        box(5,-2+bob,2,2);
+        box(0,2+bob,7,6);
+        box(1,1+bob,5,8);
+        box(1,3+bob,5,4,'#c5ee73');
+        box(2,3+bob,4,4,white);
+        if(knockedOut){
+          for(const i of [-1,0,1]){
+            box(4+i,5+i,1,1);
+            box(4-i,5+i,1,1);
+          }
+        }else box(4,4+bob,2,2);
+      }else{
+        const flying=!knockedOut && state.flight;
+        const swell=!knockedOut && preparingBirth(state)
+          ? Math.round(3*Math.sin(Math.PI*.65*(1-(state.birthAt-age)/birthPose))) : 0;
+        const top=-7-swell+(flying?0:step);
+        legs(-9,6);
+        // Paired cornicles, pear-shaped abdomen, long antennae and translucent wings.
+        box(-12,top-2,2,6);
+        box(-14,top-3,3,3);
+        box(-7,top-3,2,5);
+        lobe(-13-swell,top,17+swell,15+swell,'#93d936','#339751','#e5ff84');
+        box(-11,top+6,3,2,'#61b72b');
+        box(-6,top+8,2,2,'#61b72b');
+        if(flying){
+          const up=Math.sin(tick*44)>0;
+          lobe(-6,up?-14:-9,10,10,'#c7f9ee','#5fb9b8',white);
+          lobe(-15,up?-12:-6,15,9,'#b2f4ed','#66c4ca',white);
+        }
+        box(4,-9+dip,2,6);
+        box(2,-11+dip,3,3);
+        box(9,-8+dip,2,5);
+        box(11,-10+dip,3,3);
+        head(-5,'#addf40','#419540','#e3ff99');
+      }
+    } else if (kind === 'worm') {
       for (let i = 0; i < 3; i++) {
         const x = -13 + i * 6, arch = still ? 0 : Math.round(1.5 * Math.sin(phase - i * 1.5));
         box(x + 2, 5, 4, 5);
@@ -1691,7 +1867,9 @@ window.__pageHopStart = ({idle=false}={}) => {
     ctx.restore();
   }
   function paintFallen(){
-    if(!fallen)return;
+    for(const fallen of knockouts)paintKnockout(fallen);
+  }
+  function paintKnockout(fallen){
     const {kind,x,y,facing,spin,at}=fallen;
     const t=Math.min(1,(age-at)/.18);
     ctx.save();
@@ -1699,7 +1877,7 @@ window.__pageHopStart = ({idle=false}={}) => {
     // Finish the half-turn early so the inverted pose stays readable.
     if(t<1)ctx.rotate(spin*Math.PI*t*(2-t));
     else ctx.scale(-1,-1);
-    paintBug(kind,0,0,facing,at,false,true);
+    paintBug(kind,0,0,facing,at,false,true,fallen);
     ctx.restore();
   }
   function reset(){
@@ -1713,20 +1891,27 @@ window.__pageHopStart = ({idle=false}={}) => {
     quip=null;
     if(fresh){
       restore();
-      bug=fallen=impact=gas=null;score=eaten=nextBug=0;lastAttack='';
+      impact=gas=null;score=eaten=nextBug=0;lastAttack='';
     }
     dead=false;drops.length=0;keys.clear();grace=0;dir=1;
     if(dirty){sx=scrollX;sy=scrollY;scan()}
-    spawn(bug);
+    spawn(bugs);
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);
   }
   function draw(){
     ctx.clearRect(0,0,W,H);
     handle.hidden=dead;
-    bugHandle.hidden=!bug;
-    if(bug)bugHandle.style.transform='translate('+Math.round(bug.x-18)+'px,'+Math.round(bug.y-13)+'px)';
+    for(const bug of bugs){
+      if(!bug.handle){
+        bug.handle=makeHandle(36,26);
+        bindHandle(bug.handle,bug);
+        bug.handle.hidden=false;
+      }
+      bug.handle.style.transform='translate('+Math.round(bug.x-18)+'px,'+Math.round(bug.y-13)+'px)'+(bug.young?' scale(.68)':'');
+    }
     if(dead && waterTime<1.1)paintWater();
-    paintEffects();paintGas();drawBug();
+    paintEffects();paintGas();
+    for(const bug of bugs)drawBug(bug);
     if(dead){paintFallen();return}
     handle.style.transform='translate('+Math.round(x-20)+'px,'+Math.round(y-34)+'px)';
     if(show){
@@ -1781,7 +1966,7 @@ window.__pageHopStart = ({idle=false}={}) => {
         positionGreeting();
       }else if(!dead){
         if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
-        else if(y>=H)drown();else if(y<32)spawn(bug);
+        else if(y>=H)drown();else if(y<32)spawn(bugs);
       }
     }
     let dt=Math.min(.05,(now-last)/1000);last=now;

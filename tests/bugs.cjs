@@ -40,8 +40,9 @@ const {firstTouch,test}=new Function('assert','ctx','render','countCrosses',`
 let dir=1,x=120,y=120,age=0,dirty=false,dead=false,W=1000,H=500,jumpHeight=72;
 let bits=[],cuts=new Map(),holes=new Set(),colors={},sx=0,sy=0,fields=new Map();
 let vx=0,vy=0,ground=null,grace=0,buffer=0,drop=0,airJumpReady=true,flash=0,drag=null,knockback=0;
-function release(){drag=null}
-let celebrations=0;
+let press=null;
+function release(){drag=press=null}
+let celebrations=0,cardAnchor=null;
 function celebrate(){celebrations++}
 let sample=.45;
 const Math=Object.create(globalThis.Math);
@@ -51,7 +52,7 @@ function findLetter(p,at){
   const n=p.node;
   const which=Math.floor((at-n.left)/20);
   const left=n.left+which*20,top=p.h-2;
-  return {startContainer:n,toString:()=>'字',getBoundingClientRect:()=>({left,top,right:left+20,bottom:top+20,width:20,height:20})};
+  return {startContainer:n,startOffset:which,toString:()=>'字',getBoundingClientRect:()=>({left,top,right:left+20,bottom:top+20,width:20,height:20})};
 }
 `+code+`
 return {firstTouch,test(){
@@ -60,43 +61,53 @@ return {firstTouch,test(){
   function finishFall(){
     const points=score;
     let lastY;
-    for(let i=0;i<360&&fallen;i++){
-      assert.equal(bug,null,'no live bug during knockout');
-      lastY=fallen.y;
+    for(let i=0;i<360&&knockouts.length;i++){
+      assert.equal(bugs.length,0,'no live bug during knockout');
+      lastY=knockouts[0].y;
       tick();
     }
-    assert.equal(fallen,null);
+    assert.equal(knockouts.length,0);
     assert(lastY>=H-16,'the bug must drop past the ledges to the screen bottom');
     assert.equal(score,points);
   }
   function awaitSpawn(){
-    for(let i=0;i<240&&!bug;i++)tick();
-    assert(bug && !fallen);
+    for(let i=0;i<240&&!bugs[0];i++)tick();
+    assert(bugs[0] && !knockouts[0]);
   }
   const base={closest:()=>null,isConnected:true};
   const node={...base,getBoundingClientRect:()=>({left:160,top:130,right:190,bottom:160,height:30,width:30})};
   const icon={node,a:160,b:190,top:130,bottom:160,h:130,icon:true};
   syncBug([icon]);
+  // Sample evenly across the full random range, including both ends of each slot.
+  const counts=new Map();
+  for(let i=0;i<700;i++){
+    sample=(i+.5)/700;
+    spawnBug();
+    const {kind}=bugs.pop();
+    counts.set(kind,(counts.get(kind)||0)+1);
+  }
+  assert.equal(counts.size,7);
+  for(const kind of types)assert.equal(counts.get(kind),100,kind);
   for(let i=0;i<types.length;i++){
     sample=(i+.5)/types.length;
-    if(fallen)finishFall();
+    if(knockouts[0])finishFall();
     awaitSpawn();
-    assert.equal(bug.kind,types[i]);
-    assert.equal(bug.target,null);
-    assert.equal(countCrosses(render(drawBug).pixels),0);
-    const prior=bug;
+    assert.equal(bugs[0].kind,types[i]);
+    assert.equal(bugs[0].target,null);
+    assert.equal(countCrosses(render(()=>drawBug(bugs[0])).pixels),0);
+    const prior=bugs[0];
     advanceBug(x,y,1/120);
-    assert.equal(bug,prior);
-    bug.x=100;bug.y=80;
+    assert.equal(bugs[0],prior);
+    bugs[0].x=100;bugs[0].y=80;
     x=100;y=58;
-    touchBug(100,168);
-    assert.equal(impact.touch.move,'up');assert.equal(bug,null);assert.equal(score,i+1);
-    assert.equal(fallen.kind,types[i]);assert.equal(fallen.facing,prior.facing);
-    assert.equal(fallen.at,age);assert.equal(fallen.y,80);
-    touchBug(100,168);assert.equal(score,i+1);
+    touchBug(bugs[0],100,168);
+    assert.equal(impact.touch.move,'up');assert.equal(bugs.length,0);assert.equal(score,i+1);
+    assert.equal(knockouts[0].kind,types[i]);assert.equal(knockouts[0].facing,prior.facing);
+    assert.equal(knockouts[0].at,age);assert.equal(knockouts[0].y,80);
+    touchBug(bugs[0],100,168);assert.equal(score,i+1);
     assert.equal(celebrations,score);
-    advance(.7);assert.equal(bug,null);
-    assert(Math.abs(fallen.x-100)<1e-6);
+    advance(.7);assert.equal(bugs.length,0);
+    assert(Math.abs(knockouts[0].x-100)<1e-6);
     const pose=render(paintFallen);
     const cos=Math.cos(pose.angle);
     assert.deepEqual([pose.sx*cos,pose.sy*cos],[-prior.facing,-1],'the last pose is upside down');
@@ -111,114 +122,115 @@ return {firstTouch,test(){
   node.animate=()=>({pause(){},cancel(){cancelled++}});
   sample=.4;
   finishFall();awaitSpawn();advance(3);
-  assert.equal(bug.target,null);
-  advance(5);assert.equal(bug.target.node,node);
-  const partial=bug.target;
-  age=partial.arrival+15.01;bite(partial);
+  assert.equal(bugs[0].target,null);
+  advance(5);assert.equal(bugs[0].target.node,node);
+  const partial=bugs[0].target;
+  age=partial.arrival+15.01;bite(bugs[0],partial);
   assert.equal(partial.mask.currentTime,500);
-  hitBug(null);assert.equal(cancelled,1);assert.equal(eatenIcons.size,0);
-  finishFall();awaitSpawn();advance(8);const full=bug.target;
-  age=full.arrival+30.1;bite(full);
+  hitBug(bugs[0],null);assert.equal(cancelled,1);assert.equal(eatenIcons.size,0);
+  finishFall();awaitSpawn();advance(8);const full=bugs[0].target;
+  age=full.arrival+30.1;bite(bugs[0],full);
   assert.equal(eatenIcons.size,1);assert.equal(eaten,1);
-  syncBug([]);dirty=false;assert.ok(bug.falling);
-  hitBug(null);assert.equal(eatenIcons.size,1);assert.equal(cancelled,1);
+  syncBug([]);dirty=false;assert.ok(bugs[0].falling);
+  hitBug(bugs[0],null);assert.equal(eatenIcons.size,1);assert.equal(cancelled,1);
   finishFall();
   const textNode={...base,left:200,parentElement:base};
   const line=(a,b,h=150,flow=textNode)=>({node:textNode,a,b,top:h-2,bottom:h+18,h,flow,icon:false});
   function place(kind,at,facing=1){
-    bug={kind,x:at,y:150-foot,ledge:ledges[0],scrollX:sx,scrollY:sy,target:null,facing};
-    wander();bug.waitUntil=age;
+    bugs.length=0;
+    bugs.push({kind,x:at,y:150-foot,ledge:ledges[0],scrollX:sx,scrollY:sy,target:null,facing,birthAt:Infinity});
+    wander(bugs[0]);bugs[0].waitUntil=age;
   }
   const row=[line(200,440)];
   syncBug(row);dirty=false;
   for(const kind of types.filter(k=>k!=='fly')){
     place(kind,230);
-    const before=bug.x;
+    const before=bugs[0].x;
     advance(3);
-    assert(Math.abs(bug.x-before-pace[kind]*3)<.001);
-    assert.equal(bug.y,141);assert.equal(bug.target,null);
+    assert(Math.abs(bugs[0].x-before-pace[kind]*3)<.001);
+    assert.equal(bugs[0].y,141);assert.equal(bugs[0].target,null);
     advance(7);
-    const t=bug.target;
+    const t=bugs[0].target;
     assert(t && t.range);
-    const foodX=bug.x;
+    const foodX=bugs[0].x;
     for(let i=0;i<23;i++){
       advance(1);
       syncBug(row);
-      assert.equal(bug.target,t);
-      assert.equal(bug.x,foodX);
-      assert.equal(bug.y,141);
+      assert.equal(bugs[0].target,t);
+      assert.equal(bugs[0].x,foodX);
+      assert.equal(bugs[0].y,141);
     }
     assert.ok(holes.has(t.range));
-    hitBug(null);assert(!holes.has(t.range));
+    hitBug(bugs[0],null);assert(!holes.has(t.range));
     finishFall();
   }
   place('worm',240);advance(9);
-  const prior=bug,meal=bug.target;
+  const prior=bugs[0],meal=bugs[0].target;
   assert(meal);
-  age=meal.arrival+29.99;bite(meal);
-  assert.equal(bug.target,meal);assert.equal(eaten,1);
-  age+=.02;bite(meal);
+  age=meal.arrival+29.99;bite(bugs[0],meal);
+  assert.equal(bugs[0].target,meal);assert.equal(eaten,1);
+  age+=.02;bite(bugs[0],meal);
   assert.equal(holes.size,1);assert.equal(cuts.get(textNode)[0],meal.range);
-  assert.equal(eaten,2);assert.equal(bug.target,null);assert.equal(bug,prior);
+  assert.equal(eaten,2);assert.equal(bugs[0].target,null);assert.equal(bugs[0],prior);
   const split=[line(200,meal.left),line(meal.left+meal.width,440)];
   syncBug(split);dirty=false;advance(2);
-  assert.equal(bug.y,141);assert.equal(bug.target,null);assert(bug.x<meal.left);
+  assert.equal(bugs[0].y,141);assert.equal(bugs[0].target,null);assert(bugs[0].x<meal.left);
   // Walking has no step-over grace. A removed glyph splits a continuous row.
-  bug=null;
+  bugs.length=0;
   syncBug([line(200,240),{...line(240,250),space:true},line(250,300),line(310,440),line(250,450,220)]);
   assert.equal(ledges.length,3);assert.equal(ledges[0].b,300);
   sample=.1;place('ant',299.99);tick();
-  assert.equal(bug.facing,-1);assert(!bug.falling);
-  sample=.01;advance(.6);assert(!bug.falling);assert(bug.x<300);
-  place('worm',299.99);tick();assert(bug.falling);
-  const fallX=bug.x;
-  for(let i=0;i<90&&bug.falling;i++){
-    const prev=bug.y;tick();assert(bug.y>=prev);assert.equal(bug.x,fallX);
+  assert.equal(bugs[0].facing,-1);assert(!bugs[0].falling);
+  sample=.01;advance(.6);assert(!bugs[0].falling);assert(bugs[0].x<300);
+  place('worm',299.99);tick();assert(bugs[0].falling);
+  const fallX=bugs[0].x;
+  for(let i=0;i<90&&bugs[0].falling;i++){
+    const prev=bugs[0].y;tick();assert(bugs[0].y>=prev);assert.equal(bugs[0].x,fallX);
   }
-  assert.equal(bug.y,211);assert(!bug.falling);
-  place('snail',200);bug.facing=-1;tick();assert(bug.falling);
-  for(let i=0;i<150 && bug;i++)tick();
-  assert.equal(bug,null);
+  assert.equal(bugs[0].y,211);assert(!bugs[0].falling);
+  place('snail',200);bugs[0].facing=-1;tick();assert(bugs[0].falling);
+  for(let i=0;i<150 && bugs[0];i++)tick();
+  assert.equal(bugs.length,0);
   // Rebind a moving crawler on scroll, and fall if its support is shot away.
   sample=.42;syncBug(row);place('worm',350);
-  sy=50;syncBug([line(200,440,100)]);assert.equal(bug.y,91);
-  syncBug([line(200,320,100),line(366,440,100)]);assert(bug.falling);
+  sy=50;syncBug([line(200,440,100)]);assert.equal(bugs[0].y,91);
+  syncBug([line(200,320,100),line(366,440,100)]);assert(bugs[0].falling);
   // Check both path curvature and nonuniform speed, including vertical tracks.
   for(const [ex,ey] of [[380,141],[310,244],[410,277]]){
-    place('fly',310);bug.ledge=null;
-    setFlight(ex,ey,null);const f=bug.flight;
-    const sampleAt=u=>{age=f.begin+f.duration*u;flyStep();return [bug.x,bug.y]};
+    place('fly',310);bugs[0].ledge=null;
+    setFlight(bugs[0],ex,ey,null);const f=bugs[0].flight;
+    const sampleAt=u=>{age=f.begin+f.duration*u;flyStep(bugs[0]);return [bugs[0].x,bugs[0].y]};
     const [x1,y1]=sampleAt(.1),[xm,ym]=sampleAt(.5);
     assert(Math.abs((xm-f.ax)*(ey-f.ay)-(ym-f.ay)*(ex-f.ax))>200);
     assert(Math.hypot(x1-f.ax,y1-f.ay)<.09*Math.hypot(ex-f.ax,ey-f.ay));
-    sampleAt(1.01);assert.equal(bug.x,ex);assert.equal(bug.y,ey);
+    sampleAt(1.01);assert.equal(bugs[0].x,ex);assert.equal(bugs[0].y,ey);
   }
-  syncBug(row);place('fly',320);bug.ledge=null;
-  advance(3);assert.equal(bug.target,null);
-  for(let i=0;i<3000&&!bug.target;i++)tick();
-  assert(bug.target);const still=bug.x,flightMeal=bug.target;
-  advance(28);assert.equal(bug.target,flightMeal);assert.equal(bug.x,still);
-  advance(2.1);assert.equal(bug.target,null);assert.equal(eaten,3);
+  syncBug(row);place('fly',320);bugs[0].ledge=null;
+  advance(3);assert.equal(bugs[0].target,null);
+  for(let i=0;i<3000&&!bugs[0].target;i++)tick();
+  assert(bugs[0].target);const still=bugs[0].x,flightMeal=bugs[0].target;
+  advance(28);assert.equal(bugs[0].target,flightMeal);assert.equal(bugs[0].x,still);
+  advance(2.1);assert.equal(bugs[0].target,null);assert.equal(eaten,3);
   // A knockout is visual only. It passes through platforms and cannot score twice.
-  bug=null;dirty=false;
+  bugs.length=0;dirty=false;
   syncBug([...row,line(200,440,260)]);
   function knock(dx,dy,shot=0){
     place('beetle',320,-1);
-    const {x:cx,y:cy}=bug,points=score;
+    const {x:cx,y:cy}=bugs[0],points=score;
     x=cx;y=cy+16;
-    if(shot)hitBug(null,shot);
-    else touchBug(x-dx*100,y-dy*100);
-    assert.equal(bug,null);assert.equal(score,points+1);
-    assert.equal(fallen.x,cx);assert.equal(fallen.y,cy);
-    const {vx,spin}=fallen;
+    if(shot)hitBug(bugs[0],null,shot);
+    else touchBug(bugs[0],x-dx*100,y-dy*100);
+    assert.equal(bugs.length,0);assert.equal(score,points+1);
+    assert.equal(knockouts[0].x,cx);assert.equal(knockouts[0].y,cy);
+    const {vx,spin}=knockouts[0];
     assert.equal(Math.abs(spin),1);
     assert(dx?vx*dx>0:Math.abs(vx)<1e-6);
     advance(.1);
     const angle=render(paintFallen).angle;
     assert(angle*spin>0 && Math.abs(angle)<Math.PI,'the sprite turns in the direction of impact');
-    assert(dx?(fallen.x-cx)*dx>0:Math.abs(fallen.x-cx)<1e-6);
-    const travelY=fallen.y-cy;
-    touchBug(cx,cy+16);assert.equal(score,points+1);
+    assert(dx?(knockouts[0].x-cx)*dx>0:Math.abs(knockouts[0].x-cx)<1e-6);
+    const travelY=knockouts[0].y-cy;
+    touchBug(bugs[0],cx,cy+16);assert.equal(score,points+1);
     x=10;y=490;
     finishFall();
     return {travelY,spin};
@@ -239,10 +251,10 @@ return {firstTouch,test(){
     const oldX=x,oldY=y;
     x=px;y=py;age+=1/120;advanceBug(oldX,oldY,1/120);
   }
-  bug=null;syncBug(row);
+  bugs.length=0;syncBug(row);
   assert(types.includes('bombardier'));
   place('bombardier',280);robotAt(420);advance(.4);
-  assert.equal(bug.facing,1);assert.equal(knockback,0);assert.equal(gas,null);
+  assert.equal(bugs[0].facing,1);assert.equal(knockback,0);assert.equal(gas,null);
   for(const side of [1,-1]){
     gas=null;
     if(side>0){
@@ -252,7 +264,7 @@ return {firstTouch,test(){
     }
     // An approaching robot and a stationary one both trigger the warning turn.
     for(let i=0;i<20;i++)moveTo(x+vx/120);
-    assert.equal(bug.facing,-side);
+    assert.equal(bugs[0].facing,-side);
     assert.equal(vy,0);assert.equal(knockback,0);assert.equal(gas,null);
     for(let i=0;i<24&&!knockback;i++)moveTo(x+vx/120);
     assert(vx*side>0 && vy<0 && knockback>0,'the blast pushes out and up');
@@ -266,9 +278,9 @@ return {firstTouch,test(){
       gas=null;place('bombardier',320,side);
       robotAt(320+distance*side);vx=-side*255;
       const points=score;
-      for(let i=0;i<72 && bug && !knockback;i++)moveTo(x+vx/120);
-      assert.ok(bug && score===points && knockback>0 && gas?.side===side);
-      assert.ok((x-bug.x)*side>0 && vx*side>0);
+      for(let i=0;i<72 && bugs[0] && !knockback;i++)moveTo(x+vx/120);
+      assert.ok(bugs[0] && score===points && knockback>0 && gas?.side===side);
+      assert.ok((x-bugs[0].x)*side>0 && vx*side>0);
     }
   }
   dirty=false;
@@ -276,7 +288,7 @@ return {firstTouch,test(){
   for(const [px,py] of [[417,70],[235,150]]){
     gas=null;place('bombardier',320);
     robotAt(417);advance(.13);
-    assert.equal(bug.facing,-1);
+    assert.equal(bugs[0].facing,-1);
     robotAt(px,py);advance(.35);
     assert.equal(gas.side,1,'a missed blast stays on the original side');
     assert.equal(knockback,0);assert.equal(vx,0);assert.equal(vy,0);
@@ -284,65 +296,187 @@ return {firstTouch,test(){
   // Turning to defend must not abandon the partially eaten letter.
   place('bombardier',310);
   robotAt(10,490);
-  startMeal(foodAt(food[0],321));
+  startMeal(bugs[0],foodAt(food[0],321));
   advance(3.1);
-  const current=bug.target,stage=current.stage;
+  const current=bugs[0].target,stage=current.stage;
   assert(stage>0 && holes.has(current.range));
   robotAt(407);advance(.35);
-  assert(knockback>0);assert.equal(bug.target,current);
+  assert(knockback>0);assert.equal(bugs[0].target,current);
   assert(current.stage>=stage && holes.has(current.range));
   robotAt(10,490);advance(2);
-  assert.equal(bug.target,current);assert(current.stage>stage);
-  releaseBite();
+  assert.equal(bugs[0].target,current);assert(current.stage>stage);
+  releaseBite(bugs[0]);
   // Approaches from the rear and direct jumps still score on first contact.
   for(const [px,py,move] of [[240,150,'side'],[320,235,'up']]){
     const points=score;
     gas=null;place('bombardier',320);robotAt(px,py);advance(.4);
     assert.equal(gas,null);
-    assert.equal(knockback,0);assert.equal(bug.facing,1);
-    moveTo(bug.x,bug.y+16);
-    assert.equal(bug,null);assert.equal(score,points+1);assert.equal(lastAttack,move);
+    assert.equal(knockback,0);assert.equal(bugs[0].facing,1);
+    moveTo(bugs[0].x,bugs[0].y+16);
+    assert.equal(bugs.length,0);assert.equal(score,points+1);assert.equal(lastAttack,move);
     robotAt(10,490);finishFall();
   }
   // Ordinary crawlers escape on foot and do not oscillate when cornered.
   for(const kind of types.filter(k=>k!=='bombardier'&&k!=='fly')){
     place(kind,320);robotAt(375);advance(.6);
-    assert.equal(bug.facing,-1);assert(bug.x<320);assert.equal(bug.y,141);
+    assert.equal(bugs[0].facing,-1);assert(bugs[0].x<320);assert.equal(bugs[0].y,141);
   }
   place('ant',439.99);robotAt(385);
   let reversals=0;
   for(let i=0;i<144;i++){
-    const before=bug.facing;tick();
-    if(before!==bug.facing)reversals++;
-    assert.equal(bug.y,141);
+    const before=bugs[0].facing;tick();
+    if(before!==bugs[0].facing)reversals++;
+    assert.equal(bugs[0].y,141);
   }
   assert(reversals<=2,'a cornered crawler must not flip every frame');
   // A collision course bends away, and safer food wins when both are in reach.
-  place('fly',320);bug.ledge=null;robotAt(380,157);
-  setFlight(400,141,null);tick();
-  const dodge=bug.flight;
+  place('fly',320);bugs[0].ledge=null;robotAt(380,157);
+  setFlight(bugs[0],400,141,null);tick();
+  const dodge=bugs[0].flight;
   assert(dodge.ex<320);
   assert(Math.abs((dodge.cx-dodge.ax)*(dodge.ey-dodge.ay)-(dodge.cy-dodge.ay)*(dodge.ex-dodge.ax))>100);
-  advance(.6);assert(Math.hypot(bug.x-x,bug.y-y+16)>60);
-  bug=null;syncBug([line(200,240),line(400,440)]);
-  sample=.05;robotAt(220);place('fly',340);bug.ledge=null;
-  bug.hungryAt=age;tick();
-  assert(bug.flight.meal.x>=400,'prefer the unguarded food');
+  advance(.6);assert(Math.hypot(bugs[0].x-x,bugs[0].y-y+16)>60);
+  bugs.length=0;syncBug([line(200,240),line(400,440)]);
+  sample=.05;robotAt(220);place('fly',340);bugs[0].ledge=null;
+  bugs[0].hungryAt=age;tick();
+  assert(bugs[0].flight.meal.x>=400,'prefer the unguarded food');
   // With no robot on the page, its last position is safe to visit and eat at.
-  dead=true;gas=null;bug=null;syncBug(row);
-  robotAt(320);sample=.95;spawnBug();
-  assert.equal(bug.kind,'bombardier');
-  bug.facing=1;robotAt(355);
+  dead=true;gas=null;bugs.length=0;syncBug(row);
+  robotAt(320);sample=.8;spawnBug();
+  assert.equal(bugs[0].kind,'bombardier');
+  bugs[0].facing=1;robotAt(355);
   advance(.9);
-  assert.ok(bug.x>320 && !bug.alert && !gas);
-  bug.hungryAt=age;tick();
-  assert.ok(bug.target);
+  assert.ok(bugs[0].x>320 && !bugs[0].alert && !gas);
+  bugs[0].hungryAt=age;tick();
+  assert.ok(bugs[0].target);
   advance(30.1);
-  assert.ok(!bug.target && dirty);
-  bug=null;dirty=false;syncBug([line(200,240)]);
-  robotAt(220);place('fly',228);bug.ledge=null;
-  bug.hungryAt=age;tick();
-  assert.ok(bug.flight.meal && !bug.flight.evading);
+  assert.ok(!bugs[0].target && dirty);
+  bugs.length=0;dirty=false;syncBug([line(200,240)]);
+  robotAt(220);place('fly',228);bugs[0].ledge=null;
+  bugs[0].hungryAt=age;tick();
+  assert.ok(bugs[0].flight.meal && !bugs[0].flight.evading);
+  // All ages use the same game clock, even while the robot is under water.
+  bugs.length=0;sy=0;sample=.9;
+  const rows=[line(200,440),line(260,600,245),line(390,680,325)];
+  syncBug(rows);
+  spawnBug();
+  const mom=bugs[0], home=mom.ledge;
+  assert.equal(mom.kind,'aphid');
+  assert(mom.birthAt-age>=18 && mom.birthAt-age<=24);
+  sample=.42;
+  advance(14.9);
+  assert.equal(bugs.length,1);
+  const original=mom.target;
+  assert.ok(original?.stage && holes.has(original.range));
+  const priorEaten=eaten;
+  advance(10);
+  assert.equal(bugs.length,1);
+  assert(age>mom.birthAt && !preparingBirth(mom));
+  assert.equal(mom.target,original);
+  assert(!mom.flight);
+  // Two insects must not chew the same letter.
+  const other={...mom,target:null,x:mom.x,hungryAt:age};
+  bugs.push(other);
+  crawl(other,1/120);
+  assert(!other.target);
+  disappear(other);
+  age=original.arrival+biteTime;tick();
+  assert.equal(eaten,priorEaten+1);
+  assert(!mom.target && holes.has(original.range));
+  assert.equal(bugs.length,1);
+  dirty=false;syncBug(rows);
+  assert(mom.birthAt>age+birthPose);
+  advance(mom.birthAt-age-.3);
+  assert(preparingBirth(mom) && !mom.target);
+  mom.hungryAt=age;
+  advance(.2);
+  assert.equal(bugs.length,1);
+  assert(!mom.target);
+  const due=mom.birthAt;
+  while(age<due)tick();
+  const baby=bugs[1],birthX=mom.x,side=mom.facing;
+  assert(mom.departure.walking && !mom.flight && mom.ledge && !mom.target);
+  assert(mom.birthAt-age>=18 && mom.birthAt-age<=24);
+  assert(sameLine(baby.ledge,home));
+  assert(baby.young && !baby.target && !baby.birthAt);
+  advance(.7);
+  assert(Math.abs(mom.x-birthX-side*7)<.01);
+  assert(!mom.flight && !mom.target);
+  syncBug(rows);
+  advance(.69);
+  assert(!mom.flight && !mom.target);
+  tick(.02);
+  const route=mom.flight;
+  assert.ok(route && !mom.ledge && !mom.target && !mom.departure);
+  assert(Math.abs(route.ax-birthX-side*14)<.01);
+  assert.equal(route.begin,age);
+  assert.notEqual(route.ey,home.h-foot);
+  tick();
+  assert(mom.y<route.ay);
+  syncBug(rows);
+  assert.equal(mom.flight,route);
+  advance(route.duration+.05);
+  assert(mom.ledge && mom.ledge.h!==home.h && !mom.flight);
+  // After the mother is gone, a nymph can eat but never grow, fly or reproduce.
+  dead=false;robotAt(10,490);
+  hitBug(mom,null);
+  assert.equal(bugs.length,1);
+  advance(10);
+  assert(baby.target && baby.target!==original);
+  advance(30);
+  assert.equal(eaten,priorEaten+2);
+  dirty=false;syncBug(rows);
+  baby.hungryAt=Infinity;
+  advance(180);
+  assert.equal(bugs.length,1);
+  assert.equal(bugs[0],baby);
+  assert(baby.young && !baby.flight && !preparingBirth(baby));
+  assert.equal(baby.birthAt,undefined);
+  // A short ledge holds the mother completely still for one second.
+  while(bugs.length)disappear(bugs[0]);
+  syncBug([line(200,220),line(260,600,245)]);place('aphid',210);
+  const trapped=bugs[0];trapped.birthAt=age;
+  tick();
+  assert(!trapped.departure.walking && !trapped.flight);
+  const pausedPose=render(()=>drawBug(trapped)).pixels;
+  advance(.99);
+  assert(!trapped.flight && !trapped.target);
+  assert.equal(trapped.x,210);
+  assert.deepEqual(render(()=>drawBug(trapped)).pixels,pausedPose);
+  tick(.02);
+  assert(trapped.flight && trapped.flight.ax===210);
+  // Turn away from the edge when there is room for two steps behind her.
+  syncBug(row);place('aphid',204,-1);
+  const parent=bugs[0];parent.birthAt=age;
+  tick();
+  assert(parent.departure.walking && parent.facing===1);
+  advance(1.41);
+  assert(Math.abs(parent.flight.ax-218)<.01);
+  assert(parent.flight.ex>parent.x+80);
+  advance(4);
+  assert.equal(parent.ledge,ledges[0]);
+  // A single mother at the cap must not queue extra births.
+  parent.birthAt=age;
+  for(let i=0;i<9;i++)bugs.push({...bugs[1],x:210+i*24});
+  tick();
+  assert.equal(bugs.length,12);
+  assert.equal(bugs.filter(b=>b.young).length,11);
+  assert(parent.departure && !parent.flight);
+  advance(1.41);
+  assert.equal(bugs.filter(b=>b.flight).length,1);
+  advance(4);
+  parent.birthAt=age;
+  tick();
+  assert.equal(bugs.length,12);
+  assert(parent.birthAt>age && !parent.flight);
+  dead=false;
+  const points=score;
+  for(const b of [...bugs])hitBug(b,null);
+  assert.equal(score,points+12);
+  assert.equal(bugs.length,0);
+  assert.equal(knockouts.length,12);
+  robotAt(10,490);finishFall();awaitSpawn();
+  assert.equal(bugs.length,1);
   assert.equal(celebrations,score);
 }}
 `)(assert,ctx,render,countCrosses);
@@ -355,4 +489,4 @@ for(const [ax,ay,bx,by,move,rad] of [
  const hit=firstTouch(ax,ay,bx,by);assert.equal(hit.move,move);assert.ok(Math.abs(hit.angle-rad)<1e-6);
 }
 assert.equal(firstTouch(-90,24,100,24),null);assert.equal(firstTouch(-40,0,-100,0),null);
-test();console.log('Bug contact, knockout arcs and sprites, respawn, feeding, roaming, ledges, scrolling, curved flight, avoidance and bombardier defense passed');
+test();console.log('Bug contact, knockout arcs and sprites, respawn, feeding, roaming, ledges, scrolling, curved flight, avoidance, bombardier defense and aphid colonies passed');
