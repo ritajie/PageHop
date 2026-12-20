@@ -318,10 +318,30 @@ return {firstTouch,test(){
     advance(2.86);
     assert(!snail.shellUntil,'a robot behind the snail cannot keep it hidden');
     assert.equal(score,points);
-    for(const [dx,dy,attack] of [[-side*65,0,'side'],[0,-80,'down'],[0,80,'up']]){
+    for(const [dx,dy] of [[-side*65,0],[0,-80],[0,80],[side*60,-60],[-side*60,60]]){
       place('snail',320,side);
       robotAt(320+side*60);tick();
-      assert(bugs[0].shellUntil>age);
+      const shell=bugs[0];
+      assert(shell.shellUntil>age);
+      robotAt(320+dx,150+dy);
+      dir=side;
+      moveTo(320,150);
+      assert(bugs[0]===shell && score===points && !knockouts.length);
+      if(!dy)assert((x-shell.x)*side<0,'a rear shove must not cross the shell');
+      advance(.2);
+      assert.equal(shell.facing,side);
+      assert(Math.abs(shell.x-(320+36*(Math.sign(-dx)||dir)))<.01);
+    }
+    // The head is exposed even during the brief peek with the robot in front.
+    place('snail',320,side);
+    robotAt(320+side*50);tick();
+    age=bugs[0].shellUntil;tick();
+    assert.notDeepEqual(render(()=>drawBug(bugs[0])).pixels,tucked);
+    moveTo(320,150);
+    assert(!bugs.length && score===points+1);
+    robotAt(10,490);finishFall();
+    for(const [dx,dy,attack] of [[-side*65,0,'side'],[0,-80,'down'],[0,80,'up']]){
+      place('snail',320,side);
       robotAt(320+dx,150+dy);
       const before=score;
       moveTo(320,150);

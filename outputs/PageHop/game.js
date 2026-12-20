@@ -1704,6 +1704,9 @@ window.__pageHopStart = () => {
     if(urgent || elapsed>=sprayTime)
       spray(bug,a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
+  function snailHidden(bug){
+    return bug.shellUntil>age && !(bug.peekUntil>age);
+  }
   function hideSnail(bug){
     if(bug.shellUntil>age)return;
     releaseBite(bug);
@@ -1716,7 +1719,7 @@ window.__pageHopStart = () => {
       const ahead=(x-bug.x)*bug.facing;
       if(!dead && ahead>0 && ahead<avoidRadius && Math.abs(bug.y-y+16)<33){
         hideSnail(bug);
-        // Show the head briefly on a recheck without opening a gap in the guard.
+        // The snail is vulnerable while its head is visible.
         if(emerged)bug.peekUntil=age+.1;
       }
     }
@@ -1726,7 +1729,7 @@ window.__pageHopStart = () => {
     const before=bug.slide;
     bug.slide=Math.max(0,before-dt/.18);
     const distance=36*(before*before-bug.slide*bug.slide);
-    bug.x=clamp(bug.x-bug.facing*distance,bug.ledge.a,bug.ledge.b-.01);
+    bug.x=clamp(bug.x+bug.slideDir*distance,bug.ledge.a,bug.ledge.b-.01);
   }
   function crawl(bug,dt){
     const p=bug.ledge,width=p.b-p.a;
@@ -1972,12 +1975,18 @@ window.__pageHopStart = () => {
       if(bug.alert?.fired && knockback>0 && (fromX-bx)*front>0)return;
       const horizontal=touch.move==='side' ||
         (touch.move==='diagonal' && Math.abs(x-fromX)>Math.abs(y-fromY));
-      if(horizontal && touch.hand===-front){
-        x=clamp(bug.x+front*(contactRadius+1),15,W-15);
-        y=fromY+(y-fromY)*touch.time;
+      const frontal=horizontal && touch.hand===-front;
+      if(bug.kind==='snail' && frontal)hideSnail(bug);
+      if(bug.kind==='snail'?snailHidden(bug):frontal){
+        if(horizontal){
+          x=clamp(bug.x-touch.hand*(contactRadius+1),15,W-15);
+          y=fromY+(y-fromY)*touch.time;
+        }
         if(bug.kind==='snail'){
-          hideSnail(bug);
-          if(!bug.slide)bug.slide=1;
+          if(!bug.slide){
+            bug.slideDir=touch.hand;
+            bug.slide=1;
+          }
         }else spray(bug,front,true);
         return;
       }
@@ -1988,9 +1997,9 @@ window.__pageHopStart = () => {
   function hitBug(bug,touch,shotDir=0){
     if(dead||!bugs.includes(bug))return;
     const {x:cx,y:cy,kind,facing}=bug;
-    if(kind==='snail' && shotDir===-facing){
-      hideSnail(bug);
-      return;
+    if(kind==='snail'){
+      if(shotDir===-facing)hideSnail(bug);
+      if(snailHidden(bug))return;
     }
     lastAttack=touch?.move||'shot';
     impacts.push({x:cx,y:cy,at:age,touch});
@@ -2273,7 +2282,7 @@ window.__pageHopStart = () => {
         box(left+9,top+8,2,3,spiral);
         box(left+7,top+8,2,1,spiral);
       }
-      if(state.shellUntil>age && (!state.peekUntil || age>=state.peekUntil)){
+      if(snailHidden(state)){
         shell(-9,-7);
         box(-7,8,15,2);
         box(5,4,4,5);
