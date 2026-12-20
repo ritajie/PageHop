@@ -277,6 +277,28 @@ async function testGame(lang) {
   reset();
   assert.equal(knockback,0);assert.equal(blasts.length,0);assert.equal(bugs.length,0);
 
+  // A frontal shot is absorbed. Sustained pressure can push the shell to
+  // the edge, but cannot pass through it or turn a front hit into a kill.
+  for(const side of [-1,1]){
+    ground={a:0,b:800,h:260};platforms=[ground];
+    x=400+side*150;y=ground.h;dir=-side;
+    const snail=placeBug({kind:'snail',x:400,y:y-foot,facing:side,ledge:{a:320,b:480,h:y}});
+    wander(snail);
+    fire();
+    for(let i=0;i<30;i++)effects(1/120);
+    assert(!shots.length && !score && snail.shellUntil>age && snail.x===400);
+    keys.add(side===1?'ArrowLeft':'ArrowRight');
+    for(let i=0;i<480;i++)simulate();
+    assert(!score && bugs[0]===snail && snail.facing===side && (x-snail.x)*side>0);
+    assert(Math.abs(snail.x-(400-80*side))<.02);
+    keys.clear();
+    x=snail.x-60*side;dir=side;
+    fire();
+    for(let i=0;i<15;i++)effects(1/120);
+    assert(!bugs.length && score===1 && knockouts[0].kind==='snail');
+    reset();
+  }
+
   // A hornet only starts aiming inside its range. It hovers for the whole warning.
   function encounter(side=1){
     reset();

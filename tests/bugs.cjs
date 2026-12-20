@@ -118,8 +118,8 @@ return {firstTouch,test(){
   }
   // These phases put the live wings up and down. Knocked-out wings stay folded.
   const wings=(t,ko)=>render(()=>paintBug('fly',0,0,1,t,false,ko)).pixels;
-  assert.notDeepEqual(wings(.04,false),wings(.12,false));
-  assert.deepEqual(wings(.04,true),wings(.12,true));
+  assert.notDeepEqual(wings(.02,false),wings(.06,false));
+  assert.deepEqual(wings(.02,true),wings(.06,true));
   const hornet=render(()=>paintBug('hornet',0,0,1,.03,false)).pixels;
   const bands=[-16,-13,-12,-9,-7].map(px=>hornet[16][32+px]);
   assert.deepEqual(bands,['#f73623','#181a26','#f73623','#181a26','#f73623']);
@@ -156,6 +156,8 @@ return {firstTouch,test(){
   }
   const row=[line(200,440)];
   syncBug(row);dirty=false;
+  assert.equal(pace.beetle,36);
+  assert.equal(pace.fly,84);
   sample=.6; // Exercise the eating branch for ants too.
   for(const kind of types.filter(k=>!isFlier(k))){
     place(kind,230);
@@ -163,11 +165,12 @@ return {firstTouch,test(){
     advance(3);
     assert(Math.abs(bugs[0].x-before-pace[kind]*3)<.001);
     assert.equal(bugs[0].y,141);assert.equal(bugs[0].target,null);
-    advance(7);
+    for(let i=0;i<840&&!bugs[0].target;i++)tick();
     const t=bugs[0].target;
     assert(t && t.range);
+    assert.equal(t.duration,kind==='worm'?5:15);
     const foodX=bugs[0].x;
-    for(let i=0;i<8;i++){
+    for(let i=0;i<t.duration-1;i++){
       advance(1);
       syncBug(row);
       assert.equal(bugs[0].target,t);
@@ -181,7 +184,7 @@ return {firstTouch,test(){
   place('worm',240);advance(9);
   const prior=bugs[0],meal=bugs[0].target;
   assert(meal);
-  age=meal.arrival+14.99;bite(bugs[0],meal);
+  age=meal.arrival+4.99;bite(bugs[0],meal);
   assert.equal(bugs[0].target,meal);assert.equal(eaten,1);
   age+=.02;bite(bugs[0],meal);
   assert.equal(holes.size,1);assert.equal(cuts.get(textNode)[0],meal.range);
@@ -227,9 +230,11 @@ return {firstTouch,test(){
   sy=50;syncBug([line(200,440,100)]);assert.equal(bugs[0].y,91);
   syncBug([line(200,320,100),line(366,440,100)]);assert(bugs[0].falling);
   // Check both path curvature and nonuniform speed, including vertical tracks.
-  for(const [ex,ey] of [[380,141],[310,244],[410,277]]){
+  for(const [ex,ey] of [[330,141],[380,141],[310,244],[410,277]]){
     place('fly',310);bugs[0].ledge=null;
     setFlight(bugs[0],ex,ey,null);const f=bugs[0].flight;
+    const length=(Math.hypot(f.cx-f.ax,f.cy-f.ay)+Math.hypot(ex-f.cx,ey-f.cy)+Math.hypot(ex-f.ax,ey-f.ay))/2;
+    assert.equal(f.duration,Math.max(1,length/42)/2);
     const sampleAt=u=>{age=f.begin+f.duration*u;flyStep(bugs[0]);return [bugs[0].x,bugs[0].y]};
     const [x1,y1]=sampleAt(.1),[xm,ym]=sampleAt(.5);
     assert(Math.abs((xm-f.ax)*(ey-f.ay)-(ym-f.ay)*(ex-f.ax))>200);
@@ -283,6 +288,56 @@ return {firstTouch,test(){
     x=px;y=py;age+=1/120;advanceBug(oldX,oldY,1/120);
   }
   bugs.length=0;syncBug(row);
+  for(const side of [-1,1]){
+    place('snail',320,side);
+    const snail=bugs[0],points=score;
+    const exposed=render(()=>drawBug(snail)).pixels;
+    robotAt(320+side*55);tick();
+    const until=snail.shellUntil;
+    assert.equal(until,age+3);
+    const tucked=render(()=>drawBug(snail)).pixels;
+    assert.notDeepEqual(tucked,exposed);
+    advance(1);
+    assert.equal(snail.x,320);
+    assert.equal(snail.facing,side);
+    // Swept contact from the front pushes the shell and blocks crossing it.
+    moveTo(320-side*60);
+    assert((x-snail.x)*side>0 && bugs[0]===snail && score===points);
+    advance(.2);
+    assert(Math.abs(snail.x-(320-side*36))<.01);
+    assert.equal(snail.shellUntil,until);
+    assert.equal(snail.slide,0);
+    age=until-.01;tick();
+    assert.equal(snail.shellUntil,until);
+    tick();
+    assert.equal(snail.shellUntil,age+3,'guard again if the front is occupied');
+    assert.notDeepEqual(render(()=>drawBug(snail)).pixels,tucked,'peek out at three seconds');
+    advance(.15);
+    assert.deepEqual(render(()=>drawBug(snail)).pixels,tucked);
+    robotAt(snail.x-side*56);
+    advance(2.86);
+    assert(!snail.shellUntil,'a robot behind the snail cannot keep it hidden');
+    assert.equal(score,points);
+    for(const [dx,dy,attack] of [[-side*65,0,'side'],[0,-80,'down'],[0,80,'up']]){
+      place('snail',320,side);
+      robotAt(320+side*60);tick();
+      assert(bugs[0].shellUntil>age);
+      robotAt(320+dx,150+dy);
+      const before=score;
+      moveTo(320,150);
+      assert(!bugs.length && score===before+1 && lastAttack===attack);
+      robotAt(10,490);finishFall();
+    }
+  }
+  place('snail',310);
+  const interrupted=foodAt(food[0],321);
+  startMeal(bugs[0],interrupted);
+  advance(2);
+  assert(holes.has(interrupted.range));
+  robotAt(365);tick();
+  assert(!bugs[0].target && !holes.has(interrupted.range));
+  robotAt(10,490);advance(3.01);
+  assert(!bugs[0].shellUntil && bugs[0].x>310);
   assert(types.includes('bombardier'));
   place('bombardier',280);robotAt(420);advance(.4);
   assert.equal(bugs[0].facing,1);assert.equal(knockback,0);assert.equal(blasts.length,0);
@@ -348,7 +403,7 @@ return {firstTouch,test(){
     robotAt(10,490);finishFall();
   }
   // Ordinary crawlers escape on foot and do not oscillate when cornered.
-  for(const kind of types.filter(k=>k!=='bombardier'&&!isFlier(k))){
+  for(const kind of types.filter(k=>k!=='bombardier'&&k!=='snail'&&!isFlier(k))){
     place(kind,320);robotAt(375);advance(.6);
     assert.equal(bugs[0].facing,-1);assert(bugs[0].x<320);assert.equal(bugs[0].y,141);
   }
@@ -393,43 +448,34 @@ return {firstTouch,test(){
   spawnBug();
   const mom=bugs[0], home=mom.ledge;
   assert.equal(mom.kind,'aphid');
-  assert(mom.birthAt-age>=18 && mom.birthAt-age<=24);
-  // Schedule birth during this meal to exercise the deferral.
-  mom.birthAt=age+18;
+  assert(Math.abs(mom.birthAt-age-9.1)<.001);
+  const due=mom.birthAt;
   sample=.42;
-  advance(14.9);
+  mom.hungryAt=age;
+  advance(3);
   assert.equal(bugs.length,1);
   const original=mom.target;
   assert.ok(original?.stage && holes.has(original.range));
   const priorEaten=eaten;
-  advance(3.2);
-  assert.equal(bugs.length,1);
-  assert(age>mom.birthAt && !preparingBirth(mom));
-  assert.equal(mom.target,original);
-  assert(!mom.flight);
   // Two insects must not chew the same letter.
   const other={...mom,target:null,x:mom.x,hungryAt:age};
   bugs.push(other);
   crawl(other,1/120);
   assert(!other.target);
   disappear(other);
-  age=original.arrival+biteTime;tick();
-  assert.equal(eaten,priorEaten+1);
-  assert(!mom.target && holes.has(original.range));
-  assert.equal(bugs.length,1);
-  dirty=false;syncBug(rows);
-  assert(mom.birthAt>age+birthPose);
-  advance(mom.birthAt-age-.3);
+  // Birth takes priority over the unfinished meal, even at the first deadline.
+  advance(due-age-.3);
   assert(preparingBirth(mom) && !mom.target);
+  assert(!holes.has(original.range) && eaten===priorEaten);
   mom.hungryAt=age;
   advance(.2);
   assert.equal(bugs.length,1);
   assert(!mom.target);
-  const due=mom.birthAt;
   while(age<due)tick();
   const baby=bugs[1],birthX=mom.x,side=mom.facing;
   assert(mom.departure.walking && !mom.flight && mom.ledge && !mom.target);
-  assert(mom.birthAt-age>=18 && mom.birthAt-age<=24);
+  assert(Math.abs(mom.birthAt-age-7.1)<.001);
+  const nextDue=mom.birthAt;
   assert(sameLine(baby.ledge,home));
   assert(baby.young && !baby.target && !baby.birthAt);
   advance(.7);
@@ -450,6 +496,7 @@ return {firstTouch,test(){
   assert.equal(mom.flight,route);
   advance(route.duration+.05);
   assert(mom.ledge && mom.ledge.h!==home.h && !mom.flight);
+  assert.equal(mom.birthAt,nextDue,'landing must not postpone the next birth');
   // After the mother is gone, a nymph can eat but never grow, fly or reproduce.
   dead=false;robotAt(10,490);
   hitBug(mom,null);
@@ -458,7 +505,7 @@ return {firstTouch,test(){
   advance(10);
   assert(baby.target && baby.target!==original);
   advance(biteTime);
-  assert.equal(eaten,priorEaten+2);
+  assert.equal(eaten,priorEaten+1);
   dirty=false;syncBug(rows);
   baby.hungryAt=Infinity;
   advance(180);
@@ -466,6 +513,24 @@ return {firstTouch,test(){
   assert.equal(bugs[0],baby);
   assert(baby.young && !baby.flight && !preparingBirth(baby));
   assert.equal(baby.birthAt,undefined);
+  // Even a long relocation must fit between successive five-second births.
+  sample=0;
+  syncBug([line(200,300),line(800,930,320)]);
+  place('aphid',230);
+  const frequent=bugs[0];
+  frequent.birthAt=nextBirth();
+  for(let i=1;i<=3;i++){
+    const start=age;
+    assert.equal(frequent.birthAt,start+5);
+    advance(4.98);
+    assert.equal(bugs.length,i);
+    assert(preparingBirth(frequent));
+    while(age<start+5)tick();
+    assert.equal(bugs.length,i+1);
+    assert(bugs[i].young);
+    bugs[i].waitUntil=Infinity; // Keep earlier nymphs from walking off the edge.
+  }
+  sample=.42;
   // A short ledge holds the mother completely still for one second.
   while(bugs.length)disappear(bugs[0]);
   syncBug([line(200,220),line(260,600,245)]);place('aphid',210);

@@ -1081,6 +1081,7 @@ window.__pageHopStart = () => {
         releaseBite(bug);
         dropLoad(bug);
         bug.held=pointer;
+        if(bug.kind==='snail')bug.slide=0;
         bug.departure=null;
         bug.alert=bug.flight=bug.ledge=null;
         bug.falling=false;
@@ -1191,15 +1192,15 @@ window.__pageHopStart = () => {
   let score=0, eaten=0, nextBug=0, lastAttack='';
   let food=[], ledges=[];
   const choose=list=>list[Math.floor(Math.random()*list.length)];
-  const pace={snail:8,worm:14,beetle:18,ant:24,fly:42,bombardier:17,aphid:10,hornet:56};
+  const pace={snail:8,worm:14,beetle:36,ant:24,fly:84,bombardier:17,aphid:10,hornet:56};
   const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
   const biteTime=15, respawn=.72, dropChance=.1, foot=9;
   const carryChance=.5, liftTime=3, carryTime=5, lowerTime=.9;
   const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
-  const nextBirth=()=>age+18+Math.random()*6;
+  const nextBirth=()=>age+5+Math.random()*5;
   const isAdultAphid=bug=>bug.kind==='aphid' && !bug.young;
-  const canBreed=bug=>isAdultAphid(bug) && bug.ledge && !bug.target && !bug.departure;
+  const canBreed=bug=>isAdultAphid(bug) && bug.ledge && !bug.departure;
   const preparingBirth=bug=>canBreed(bug) && bugs.length<colonyLimit && age>=bug.birthAt-birthPose;
   const knockoutGravity=1120;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
@@ -1218,8 +1219,6 @@ window.__pageHopStart = () => {
     return best;
   }
   function wander(bug){
-    // Leave a short walk and the full birth animation after an overdue meal.
-    if(isAdultAphid(bug))bug.birthAt=Math.max(bug.birthAt,age+3+birthPose);
     bug.hungryAt=age+4+Math.random()*4;
     bug.waitUntil=age+.25;
     bug.flight=null;
@@ -1420,7 +1419,8 @@ window.__pageHopStart = () => {
     }
     setFlight(bug,ex,ey,null);
     const f=bug.flight;
-    f.duration=clamp(f.duration*.34,1,3.6);
+    // Leave time to settle and prepare for the next birth, even on a long flight.
+    f.duration=clamp(f.duration*.34,1,Math.min(3.6,bug.birthAt-age-birthPose));
     f.cx=clamp(f.ax+(ex-f.ax)*.24+(f.cx-(f.ax+ex)/2)*.65,14,W-14);
     f.cy=Math.max(12,Math.min(f.ay,ey)-Math.min(100,45+Math.abs(ex-f.ax)*.15));
     bug.facing=Math.sign(ex-bug.x)||bug.facing;
@@ -1438,6 +1438,7 @@ window.__pageHopStart = () => {
   }
   function startMeal(bug,t){
     t.arrival=age;
+    t.duration=bug.kind==='worm'?5:biteTime;
     bug.target=t;
     bug.flight=null;
   }
@@ -1675,6 +1676,30 @@ window.__pageHopStart = () => {
     if(urgent || elapsed>=sprayTime)
       spray(bug,a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
+  function hideSnail(bug){
+    if(bug.shellUntil>age)return;
+    releaseBite(bug);
+    bug.shellUntil=age+3;
+  }
+  function snailStep(bug,dt){
+    if(!bug.shellUntil || age>=bug.shellUntil){
+      const emerged=!!bug.shellUntil;
+      bug.shellUntil=0;
+      const ahead=(x-bug.x)*bug.facing;
+      if(!dead && ahead>0 && ahead<avoidRadius && Math.abs(bug.y-y+16)<33){
+        hideSnail(bug);
+        // Show the head briefly on a recheck without opening a gap in the guard.
+        if(emerged)bug.peekUntil=age+.1;
+      }
+    }
+    if(!bug.slide)return;
+    if(!bug.ledge){bug.slide=0;return}
+    // Ease a 36px shove to a stop, keeping the shell on its current line.
+    const before=bug.slide;
+    bug.slide=Math.max(0,before-dt/.18);
+    const distance=36*(before*before-bug.slide*bug.slide);
+    bug.x=clamp(bug.x-bug.facing*distance,bug.ledge.a,bug.ledge.b-.01);
+  }
   function crawl(bug,dt){
     const p=bug.ledge,width=p.b-p.a;
     const dxToPlayer=bug.x-x;
@@ -1752,8 +1777,9 @@ window.__pageHopStart = () => {
       cy=clamp(2*my-cy,12,H-12);
     }
     const length=(Math.hypot(cx-ax,cy-ay)+Math.hypot(ex-cx,ey-cy)+len)/2;
-    const speed=(bug.kind==='hornet'?pace.hornet:pace.fly)*(evading?1.65:1);
-    bug.flight={ax,ay,cx,cy,ex,ey,meal,evading,begin:age,duration:Math.max(1,length/speed)};
+    const speed=(bug.kind==='aphid'?42:pace[bug.kind])*(evading?1.65:1);
+    const duration=Math.max(bug.kind==='fly' ? .5 : 1,length/speed);
+    bug.flight={ax,ay,cx,cy,ex,ey,meal,evading,begin:age,duration};
   }
   function dodgeFlight(bug,dx,dy){
     // Try the direction away from the player first, then either side.
@@ -1821,7 +1847,7 @@ window.__pageHopStart = () => {
     if(!t.node.isConnected || (t.range && (t.range.toString()!==t.letter || t.node.parentElement?.isContentEditable))){
       releaseBite(bug);wander(bug);return;
     }
-    const stage=Math.min(biteTime,Math.floor(age-t.arrival));
+    const stage=Math.min(t.duration,Math.floor(age-t.arrival));
     if(stage<=t.stage)return;
     t.stage=stage;
     if(t.range)holes.add(t.range);
@@ -1830,14 +1856,14 @@ window.__pageHopStart = () => {
         t.mask=t.node.animate([{clipPath:'inset(0% 0% 0% 0%)'},{clipPath:'inset(100% 0% 0% 0%)'}],{duration:1000,fill:'both'});
         t.mask.pause();
       }
-      t.mask.currentTime=stage*1000/biteTime;
+      t.mask.currentTime=stage*1000/t.duration;
     }
     for(let i=0;i<2;i++)bits.push({
-      x:t.x+Math.random()*6-3,y:t.top+t.height*stage/biteTime,
+      x:t.x+Math.random()*6-3,y:t.top+t.height*stage/t.duration,
       dx:Math.random()*54-27,dy:-48-Math.random()*28,life:.13+Math.random()*.06,
       color:i%2?colors.l:colors.k
     });
-    if(stage<biteTime)return;
+    if(stage<t.duration)return;
     if(t.range)cutLetter(t.node,t.range);
     else eatenIcons.set(t.node,t.mask);
     eaten++;bug.target=null;dirty=true;wander(bug);
@@ -1866,6 +1892,9 @@ window.__pageHopStart = () => {
     // A pending page rescan pauses roaming, never the response to a rush.
     if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
     if(!dead && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug,dt);
+    if(bug.kind==='snail')snailStep(bug,dt);
+    const preparing=preparingBirth(bug);
+    if(preparing && bug.target)releaseBite(bug);
     const t=bug.target;
     if(!t&&!dirty&&!bug.alert&&age>=bug.waitUntil){
       if(bug.falling){
@@ -1874,7 +1903,7 @@ window.__pageHopStart = () => {
       else if(bug.flight){
         if(moveAphid(bug))return;
       }else if(bug.departure)beforeTakeoff(bug);
-      else if(!preparingBirth(bug) && (!bug.load || (bug.load.lifted && !bug.load.placing))){
+      else if(!bug.shellUntil && !bug.slide && !preparing && (!bug.load || (bug.load.lifted && !bug.load.placing))){
         crawl(bug,dt);
         if(bug.load)bug.load.phase+=Math.abs(bug.x-prevX)*2*Math.PI/stride;
       }
@@ -1882,7 +1911,7 @@ window.__pageHopStart = () => {
     if(touchBug(bug,oldX,oldY,prevX,prevY))return;
     if(dirty)return;
     if(t)bite(bug,t);
-    else if(bug.kind==='aphid')breed(bug);
+    if(bug.kind==='aphid')breed(bug);
   }
   // Relative motion of the two centres. Use the first point of contact, not
   // the nearest point, so crossing a bug never flips the direction of attack.
@@ -1907,7 +1936,7 @@ window.__pageHopStart = () => {
     if(!bug||bug.held||dead||(bug.load && ground===bug.load))return;
     const touch=firstTouch(bx-fromX,by-fromY+16,bug.x-x,bug.y-y+16,bug.young?18:contactRadius);
     if(!touch)return;
-    if(bug.kind==='bombardier' && !bug.falling){
+    if(bug.kind==='snail' || (bug.kind==='bombardier' && !bug.falling)){
       // A pointer move can cross the entire bug in one event. Use the side at
       // first contact and the original facing, even halfway through the turn.
       const front=bug.alert?.side??bug.facing;
@@ -1918,7 +1947,10 @@ window.__pageHopStart = () => {
       if(horizontal && touch.hand===-front){
         x=clamp(bug.x+front*(contactRadius+1),15,W-15);
         y=fromY+(y-fromY)*touch.time;
-        spray(bug,front,true);
+        if(bug.kind==='snail'){
+          hideSnail(bug);
+          if(!bug.slide)bug.slide=1;
+        }else spray(bug,front,true);
         return;
       }
     }
@@ -1928,6 +1960,10 @@ window.__pageHopStart = () => {
   function hitBug(bug,touch,shotDir=0){
     if(dead||!bugs.includes(bug))return;
     const {x:cx,y:cy,kind,facing}=bug;
+    if(kind==='snail' && shotDir===-facing){
+      hideSnail(bug);
+      return;
+    }
     lastAttack=touch?.move||'shot';
     impacts.push({x:cx,y:cy,at:age,touch});
     // Use the contact normal even when a fast drag crosses the entire bug.
@@ -1988,12 +2024,12 @@ window.__pageHopStart = () => {
     }
     const t=bug.target;
     if(t?.range&&t.stage){
-      const {left,top,width,height,stage}=t;
+      const {left,top,width,height,stage,duration}=t;
       // Redraw only the remaining part of the highlighted grapheme. Its
       // original text, accessibility and line wrapping stay untouched.
       ctx.save();ctx.beginPath();
       for(let k=0;k<6;k++){
-        const notch=(k*7)%5-2,cut=Math.max(0,height*stage/biteTime+notch);
+        const notch=(k*7)%5-2,cut=Math.max(0,height*stage/duration+notch);
         ctx.rect(left+k*width/6,top+cut,width/6+.2,Math.max(0,height-cut));
       }
       ctx.clip();ctx.font=t.font;ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2200,16 +2236,27 @@ window.__pageHopStart = () => {
       }
       head(-5, '#d06a40', '#94353d', '#ffbb67');
     } else if (kind === 'snail') {
+      function shell(left,top){
+        lobe(left,top,17,16,'#ffb736','#e35430','#fff293');
+        const spiral='#ad4326';
+        box(left+5,top+5,7,2,spiral);
+        box(left+4,top+6,2,5,spiral);
+        box(left+5,top+10,6,2,spiral);
+        box(left+9,top+8,2,3,spiral);
+        box(left+7,top+8,2,1,spiral);
+      }
+      if(state.shellUntil>age && (!state.peekUntil || age>=state.peekUntil)){
+        shell(-9,-7);
+        box(-7,8,15,2);
+        box(5,4,4,5);
+        box(6,5,2,2,'#65e8bc');
+        ctx.restore();
+        return;
+      }
       box(-12 - step, 4, 24 + step, 5);
       box(-10, 8, 20, 2);
       box(-10 - step, 6, 20 + step, 2, '#65e8bc');
-      lobe(-13, -8 + step, 17, 16, '#ffb736', '#e35430', '#fff293');
-      const y = -3 + step;
-      box(-8, y, 7, 2, '#ad4326');
-      box(-9, y + 1, 2, 5, '#ad4326');
-      box(-8, y + 5, 6, 2, '#ad4326');
-      box(-4, y + 3, 2, 3, '#ad4326');
-      box(-6, y + 3, 2, 1, '#ad4326');
+      shell(-13,-8+step);
       for (const x of knockedOut ? [3, 11] : [4, 10]) {
         const ey = -7 + dip + (x === 4 ? step : 0);
         box(x - 1, ey + 2, 2, 10);
