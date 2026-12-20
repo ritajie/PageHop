@@ -1,0 +1,115 @@
+README.md
+  s_a1b283bd30e63d::t_ddd348b9241e3d 34-35
+  s_a1b283bd30e63d::t_02203c416d7e62 36
+tests/bugs.cjs
+  s_a1b283bd30e63d::t_77fe242eb3cdc2 254
+  s_a1b283bd30e63d::t_de650ff0df95f4 42-43,233-243,246,253,255,257-258,260-262,264-266,268-285,288-316,329
+  s_a1b283bd30e63d::t_2256338192a141 244,248-252
+  s_a1b283bd30e63d::t_2b6fd720aefe9b 245,247,256,259,263,267,286-287
+outputs/PageHop/game.js
+  s_a1b283bd30e63d::t_88808603744ecb 1245,1497
+  s_a1b283bd30e63d::t_f013372d1e2593 934,1041,1057,1071-1077,1080-1082,1085-1086,1090,1092,1104,1106,1116-1117,1134,1141-1146,1148-1165,1169,1190,1314,1325,1344,1508
+  s_a1b283bd30e63d::t_d79b3c38fc3152 1064-1069,1083,1087-1088,1246
+  s_a1b283bd30e63d::t_de80c992c9260e 136,466,485,704-706,744,867,936,939-940,953,957,1042-1043,1051-1056,1058-1063,1070,1089,1170-1173,1184-1189,1313,1315-1324,1326-1343,1345-1350,1385,1389,1491-1496,1498-1507,1509-1514,1561,1576
+tests/game.cjs
+  s_a1b283bd30e63d::t_1cf8038698048a 160-177
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "119988d990c56c38b72c496f5e9b6a8070d630d3",
+  "prompts": {},
+  "sessions": {
+    "s_a1b283bd30e63d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a28eda-5f18-79c0-abf9-fd7596f7dad1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "44189446",
+        "tlab.token_usage.output_tokens": "120568",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":158,\"state\":\"available\",\"buckets\":[[1797692400,101333,22729,4592958,0],[1797696000,138581,28337,10411672,0],[1797699600,198324,36079,13962929,0],[1797703200,210823,33423,15221887,0]]}",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":12,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"248f3599b4835601a5f4853e9e1121cc495b79f369cf772a34e91cfd3816876d\",\"start_ms\":1797699973253,\"end_ms\":1797700100242,\"method\":\"native_interval\"},{\"source_key\":\"2f2c04894223b211409a5ffd43825b307a5078ebcfa7c435bbdbab50acf52e51\",\"start_ms\":1797700395851,\"end_ms\":1797700536385,\"method\":\"native_interval\"},{\"source_key\":\"dbdefcc7b567f91b3744dd8af0b3f577a146573627a497d5d8582d89465154fc\",\"start_ms\":1797702636469,\"end_ms\":1797702868922,\"method\":\"native_interval\"},{\"source_key\":\"30b78533210db5dd2cad1d61615286c6c9d15fd4910716f75abe4df01b9377ae\",\"start_ms\":1797703790213,\"end_ms\":1797704085505,\"method\":\"native_interval\"},{\"source_key\":\"79fe5ccca0eb05e4457e0ac4b996daf983dd4f186d3d9c805f4cbca8a0d9af2a\",\"start_ms\":1797704841020,\"end_ms\":1797704931068,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage.input_tokens": "649061",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.session_started_at": "2026-12-19T15:10:30Z"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 164
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 24
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 87
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_a1b283bd30e63d",
+            "lines": 18
+          }
+        ]
+      }
+    }
+  ]
+}
