@@ -8,7 +8,7 @@ web/home.html
 {
   "schema_version": "authorship/3.1.0",
   "tlab_version": "1.1.5",
-  "base_commit_sha": "42c549135634346b51c85b0b443d9ac10daa7a72",
+  "base_commit_sha": "9cd8060fa39c60b58a7daf81cb49bd419f08bcca",
   "prompts": {},
   "sessions": {
     "s_5674832f589e1b": {
