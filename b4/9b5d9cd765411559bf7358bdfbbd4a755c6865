@@ -17,11 +17,11 @@ outputs/PageHop/_locales/zh_CN/messages.json
       },
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
-        "tlab.token_usage.output_tokens": "16654",
-        "tlab.session_started_at": "2026-12-20T03:59:33Z",
         "tlab.token_usage.input_tokens": "109353",
-        "tlab.token_usage.cache_read_tokens": "4425154",
+        "tlab.session_started_at": "2026-12-20T03:59:33Z",
+        "tlab.token_usage.output_tokens": "16654",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":9,\"state\":\"available\",\"runtime\":[{\"source_key\":\"6e2f4bf2cb9502b50f631ae08cf4afcd9f8419d26211ce0ec88ca009b349a756\",\"start_ms\":1797739173254,\"end_ms\":1797739501272,\"method\":\"native_interval\"},{\"source_key\":\"363f16e140bb78615531848fc80d7e025be41a947bb076be7d20d1c3bd3d05a6\",\"start_ms\":1797740141550,\"end_ms\":1797740278585,\"method\":\"native_interval\"},{\"source_key\":\"071cb453023df10bd5638499e25c318fe778926a456b429385acec1ec082a45a\",\"start_ms\":1797741667018,\"end_ms\":1797741748856,\"method\":\"native_interval\"},{\"source_key\":\"0b1364ccc48b5f85357122e0497b10ea06f88df5d896401c5552b16704b26d5e\",\"start_ms\":1797742524745,\"end_ms\":1797742800303,\"method\":\"native_interval\"},{\"source_key\":\"5a4e389faa61aa5421417092d273c53868e586831e00a22f4ebe1124cc8c2227\",\"start_ms\":1797743392763,\"end_ms\":1797743408496,\"method\":\"native_interval\"},{\"source_key\":\"c68d7c9aa06ad8a5b2fad65eb9a3ab21ced5f077bd644c088a17ae4143d1cd9e\",\"start_ms\":1797743661826,\"end_ms\":1797743690401,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.cache_read_tokens": "4425154",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":12,\"state\":\"available\",\"buckets\":[[1797735600,9717,325,45355,0],[1797739200,93581,15472,3799368,0],[1797742800,6055,857,580431,0]]}",
         "tlab.token_usage.cache_creation_tokens": "0"
       }
@@ -35,12 +35,12 @@ outputs/PageHop/_locales/zh_CN/messages.json
       "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
       "custom_attributes": {
         "tlab.token_usage.output_tokens": "3009",
-        "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.session_started_at": "2026-12-20T05:28:35Z",
-        "tlab.token_usage.cache_read_tokens": "467870",
         "tlab.token_usage.input_tokens": "21129",
+        "tlab.session_started_at": "2026-12-20T05:28:35Z",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":6,\"state\":\"available\",\"buckets\":[[1797742800,21129,3009,467870,0]]}",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"7fc1a742f0b2d87c13132bc9d576f012899bf8e15a0e1255a3b8469d33d9fa52\",\"start_ms\":1797744515920,\"end_ms\":1797744577281,\"method\":\"native_interval\"},{\"source_key\":\"15fd6dc7ce0eec2762f03dc49732c61b13c17744c38f03b2c02bc706adb9efb9\",\"start_ms\":1797744602887,\"end_ms\":1797744638118,\"method\":\"native_interval\"},{\"source_key\":\"d8ef2695f313bdac8349d0f7399f8956585f85cd53dab5cebec4079e6afa9c60\",\"start_ms\":1797744698949,\"end_ms\":1797744829946,\"method\":\"native_interval\"}]}"
+        "tlab.token_usage.cache_read_tokens": "467870",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"7fc1a742f0b2d87c13132bc9d576f012899bf8e15a0e1255a3b8469d33d9fa52\",\"start_ms\":1797744515920,\"end_ms\":1797744577281,\"method\":\"native_interval\"},{\"source_key\":\"15fd6dc7ce0eec2762f03dc49732c61b13c17744c38f03b2c02bc706adb9efb9\",\"start_ms\":1797744602887,\"end_ms\":1797744638118,\"method\":\"native_interval\"},{\"source_key\":\"d8ef2695f313bdac8349d0f7399f8956585f85cd53dab5cebec4079e6afa9c60\",\"start_ms\":1797744698949,\"end_ms\":1797744829946,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"ee2d0fb3ebf9214eff0c1c34eb7819e2fe653706efa839f170b7e667ffcd25de\",\"reason\":\"missing_boundary\",\"start_ms\":1797744884404}]}",
+        "tlab.token_usage.cache_creation_tokens": "0"
       }
     }
   },
