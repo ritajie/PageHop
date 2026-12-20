@@ -1,17 +1,15 @@
 <div align="center">
 
-# <img src="outputs/PageHop/128.png" width="48" align="absmiddle" alt=""> 路小跳 · PageHop
+# <img src="outputs/PageHop/128.png" width="42" align="top" alt=""> 路小跳 · PageHop
 
 [![自动测试](https://github.com/ritajie/PageHop/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/ritajie/PageHop/actions/workflows/tests.yml)
 [![MIT](https://img.shields.io/badge/license-MIT-176c61)](LICENSE)
 
 **简体中文** | [English](README.en.md)
 
-「路小跳」是一款浏览器扩展。为浏览器装上路小跳，在任意网页跳跃玩耍。
+「路小跳」是一款浏览器扩展。为浏览器装上路小跳，在任意网页跳跃玩耍。 **[在线试玩](https://ritajie.github.io/PageHop/demo.html)** · **[如何安装](https://ritajie.github.io/PageHop/#install)**
 
 <picture><img src="web/assets/google-demo-macbook.webp" width="800" alt="路小跳在 Google 搜索页跳跃捉虫"></picture>
-
-**[在线试玩](https://ritajie.github.io/PageHop/demo.html)** · **[如何安装](https://ritajie.github.io/PageHop/#install)**
 
 </div>
 
