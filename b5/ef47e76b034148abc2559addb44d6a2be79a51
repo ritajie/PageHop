@@ -1,0 +1,117 @@
+web/home.css
+  s_45ffae437604ae::t_b4719c79ced1ed 166
+  s_45ffae437604ae::t_20324a5283726d 126,157-158,167,228
+web/assets/browser.js
+  s_45ffae437604ae::t_20324a5283726d 106-113,135,144
+tests/browser.cjs
+  s_45ffae437604ae::t_b4719c79ced1ed 34,46,52,54,103-107,109-111,114,118-127,141-153
+web/home.html
+  s_45ffae437604ae::t_20324a5283726d 9,63,67,71,75,140
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "b5ef47e76b034148abc2559addb44d6a2be79a51",
+  "prompts": {},
+  "sessions": {
+    "s_45ffae437604ae": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a292b9-d480-77c0-bc85-8e45000e6d12",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":6,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"8375460d8139e5554dba2f1fb81f3d15263420d4a93b8eb9e2a1fdb279ab09bc\",\"start_ms\":1797758021787,\"end_ms\":1797758168299,\"method\":\"native_interval\"},{\"source_key\":\"2d7d82d22f85e6e091b3b7deb0e41367cecae8a6f2d1e3f35083375727fb23a3\",\"start_ms\":1797758179846,\"end_ms\":1797758241606,\"method\":\"native_interval\"},{\"source_key\":\"7c0c8670e19b5a0043ee6b4ecfd00163578a401b093e037dfedfe585f13c9d84\",\"start_ms\":1797758342975,\"end_ms\":1797758437247,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"8f9d8daf0108bf7cd9b4830b15058ea93c21f18d768a112a6cb5026dc024d713\",\"reason\":\"missing_boundary\",\"start_ms\":1797758469238}]}",
+        "tlab.token_usage.output_tokens": "5872",
+        "tlab.token_usage.cache_read_tokens": "1401808",
+        "tlab.token_usage.input_tokens": "61669",
+        "tlab.session_started_at": "2026-12-20T09:13:41Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":11,\"state\":\"available\",\"buckets\":[[1797757200,61669,5872,1401808,0]]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "tests/browser.cjs",
+      "new_path": "tests/browser.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 36
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 17
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/assets/browser.js",
+      "new_path": "web/assets/browser.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 10
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.css",
+      "new_path": "web/home.css",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.html",
+      "new_path": "web/home.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_45ffae437604ae",
+            "lines": 6
+          }
+        ]
+      }
+    }
+  ]
+}
