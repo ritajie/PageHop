@@ -131,32 +131,31 @@ function testGame(lang, firstInput) {
   frame(performance.now());
   assert.equal(duration.textContent,'01:00:01');
   handle.onpointerdown(pointer(100));
-  coin={x:180,y:84};
-  const coinFrame = time => {
-    age=time;
-    const frame=[];
-    Object.assign(ctx, {
-      save() {}, restore() {},
-      translate(cx,cy) {frame.push([cx,cy]);},
-      fillRect(...rect) {frame.push([this.fillStyle,...rect]);},
-    });
-    rewards();
-    return frame;
-  };
-  const initial=coinFrame(0);
-  assert.ok(initial.length>1);
-  assert.deepEqual(coinFrame(.3),initial);
+  // Drag completely through the bug in one event. First contact sets the direction.
+  bug={x:180,y:84,kind:'worm',facing:-1};
   handle.onpointermove(pointer(280));
-  assert.equal(coin,null);
-  assert.equal(bursts.length,1);
-  assert.equal(bursts[0].y,84);
+  assert.equal(bug,null);
+  assert.equal(fallen.kind,'worm');
+  assert.equal(fallen.y,84);
+  assert.ok(fallen.vx>0);
+  assert.equal(window.__pageHop_v1.score,1);
   assert.equal(quip.time,lang==='en'?'Break time · 3601s':'划水 3601 秒');
   handle.onpointerup(pointer(100));
   assert.equal(card.hidden,true);
-  assert.equal(bursts.length,1);
-  coin={x:300,y:84};
-  collect();
-  assert.ok(coin);
+  reset();
+  assert.equal(fallen,null);
+  assert.equal(score,0);
+  x=100;y=100;
+  bug={x:300,y:84,kind:'fly',facing:1};
+  touchBug(x,y);
+  assert.ok(bug);
+  fire();
+  for(let i=0;i<40;i++)effects(1/120);
+  assert.equal(shots.length,0);
+  assert.equal(bug,null);
+  assert.equal(fallen.kind,'fly');
+  assert.ok(fallen.vx>0);
+  assert.equal(score,1);
 
   const node={isConnected:true,data:'跳',parentElement:{isContentEditable:true}};
   const line={node,start:0,end:1,top:20,a:0,b:16};
@@ -188,4 +187,4 @@ testGame('zh');
 for(const input of ['mousemove','pointerdown','keydown','wheel','reset']){
   testGame(input==='keydown'?'en':'zh',input);
 }
-console.log('languages, card, clock, click vs drag, coin sweep, text effects and cleanup passed');
+console.log('languages, card, clock, click vs drag, bug contact and shooting, text effects and cleanup passed');
