@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <g id="sparkles" fill="#ffab12">
+    <path d="M3 5h1v2h2v1H4v2H3V8H1V7h2zm25 7h1v2h2v1h-2v2h-1v-2h-2v-1h2z"/>
+    <path fill="#ff7740" d="M26 3h1v1h-1zM5 16h1v1H5z"/>
+    <path fill="#e9dfc9" d="M7 20h18v1H7z"/>
+  </g>
+  <symbol id="archive" viewBox="0 0 32 22" shape-rendering="crispEdges" fill="#172438">
+    <use href="#sparkles"/>
+    <path d="M9 1h11v1h1v1h1v1h1v1h1v14H8V2h1z"/>
+    <path fill="#fff" d="M9 2h10v4h4v12H9z"/>
+    <path fill="#c0dcf5" d="M20 3h1v1h1v1h-2zm2 3h1v12H9v-1h13z"/>
+    <path d="M13 2h2v1h-2zm2 1h2v1h-2zm-2 1h2v1h-2zm2 1h2v1h-2zm-2 1h2v1h-2zm2 1h2v1h-2zm-2 1h2v1h-2zM13 9h4v3h-4z"/>
+    <path fill="#ffbc29" d="M14 10h2v1h-2z"/>
+    <path d="M5 12h17v7H5z"/>
+    <path fill="#ff713d" d="M6 13h15v5H6z"/>
+    <path fill="#fff" d="M8 13h3v2h-1v1H9v1h2v1H8v-2h1v-1h1v-1H8zM12 13h1v5h-1zm3 0h4v3h-3v2h-1zm1 1v1h2v-1z" fill-rule="evenodd"/>
+  </symbol>
+  <symbol id="switch" viewBox="0 0 32 22" shape-rendering="crispEdges" fill="#172438">
+    <use href="#sparkles"/>
+    <path d="M7 2h18v1h1v14h-1v1H7v-1H6V3h1z"/>
+    <path fill="#fff" d="M7 7h18v10H7z"/>
+    <path fill="#a5d6ff" d="M7 3h18v3H7z"/>
+    <path d="M8 4h1v1H8zm2 0h1v1h-1zm2 0h1v1h-1zM12 9h8v1h1v1h1v2h-1v1h-1v1h-8v-1h-1v-1h-1v-2h1v-1h1z"/>
+    <path fill="#32d5ac" d="M12 10h8v1h1v2h-1v1h-8v-1h-1v-2h1z"/>
+    <path fill="#fff" d="M18 10h1v1h1v2h-1v1h-1v-1h-1v-2h1z"/>
+    <path d="M19 12h1v1h2v1h2v1h2v1h-2v1h1v1h1v1h-1v1h-2v-1h-1v-1h-1v1h-2z"/>
+    <path fill="#fff" d="M20 14h2v1h1v1h-1v1h-1v-1h-1zm2 3h1v1h-1zm1 1h1v1h-1z"/>
+  </symbol>
+  <symbol id="folder" viewBox="0 0 32 22" shape-rendering="crispEdges" fill="#172438">
+    <use href="#sparkles"/>
+    <path d="M7 3h7v1h1v1h10v1h1v12h-1v1H7v-1H6V4h1z"/>
+    <path fill="#ff9732" d="M7 4h7v1h1v1h10v3H7z"/>
+    <path fill="#fff" d="M9 7h14v2H9z"/>
+    <path d="M7 9h9V8h9v10H7z"/>
+    <path fill="#ffcb35" d="M7 10h10V9h8v9H7z"/>
+    <path fill="#fff488" d="M7 10h10v1H8v6H7zm10-1h8v1h-8z"/>
+    <path fill="#f99a1d" d="M8 17h16v-7h1v8H8z"/>
+    <path d="M12 12h1v2h-1zm7 0h1v2h-1zm-5 2h1v1h-1zm1 1h2v1h-2zm2-1h1v1h-1z"/>
+    <path fill="#ff7544" d="M10 14h2v1h-2zm10 0h2v1h-2z"/>
+  </symbol>
+</svg>

@@ -35,7 +35,7 @@ const document = {
     getClientRects() { return [this.node.parentElement.getBoundingClientRect()]; },
   }),
 };
-const scanner = source.slice(source.indexOf('  function* placeholderRects'), source.indexOf('  const english='));
+const scanner = source.slice(source.indexOf('  function* placeholderRects'), source.indexOf('  const quotesByLanguage='));
 const step = source.slice(source.indexOf('  function step(dt)'), source.indexOf('  let dead='));
 vm.runInNewContext(scanner + step + `
   const W=1280, H=720, keys=new Set();

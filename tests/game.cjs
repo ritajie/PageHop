@@ -1,7 +1,9 @@
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const source = require('node:fs').readFileSync('outputs/PageHop/game.js', 'utf8');
-const start = require('node:fs').readFileSync('outputs/PageHop/start.js', 'utf8');
+const script = file => require('node:fs').readFileSync('outputs/PageHop/'+file, 'utf8');
+const source = script('game.js');
+const language = script('language.js');
+const start = script('start.js');
 let now = 0, removed = false;
 const window = {addEventListener() {}};
 class Observer { observe() {} disconnect() {} }
@@ -19,7 +21,7 @@ const element = () => ({
     remove(name) { this.names.delete(name); },
     contains(name) { return this.names.has(name); },
   },
-  setAttribute() {}, attachShadow: element, getContext: () => ({
+  setAttribute(name,value) {this[name]=value;}, attachShadow: element, getContext: () => ({
     setTransform(){}, clearRect(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
     fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){},
     measureText:()=>({width:16,actualBoundingBoxAscent:14,actualBoundingBoxDescent:2}),
@@ -49,17 +51,31 @@ const document = {
 const CSS = {highlights: new Map()};
 // Run the real handlers and advance requested frames on a controlled clock.
 const setup = source.slice(0, source.lastIndexOf('\n};'));
-vm.runInNewContext(source,{window});
-window.navigator={language:'en-GB',systemLanguage:'zh-CN'};
-assert.equal(window.__pageHopLanguage(),'en');
-window.chrome={i18n:{getUILanguage:()=>'zh-TW'}};
-assert.equal(window.__pageHopLanguage(),'zh');
-delete window.chrome;
-window.navigator={language:'fr',languages:['fr','en-US'],systemLanguage:'zh'};
-assert.equal(window.__pageHopLanguage(),'en');
-window.navigator={systemLanguage:'en-US'};
-assert.equal(window.__pageHopLanguage(),'en');
-function testGame(lang) {
+async function testToolbar(context) {
+  let click;
+  const event = {addListener() {}};
+  const chrome = {
+    runtime: {onStartup:event, onInstalled:event},
+    action: {onClicked:{addListener(fn){click=fn;}}, setBadgeText({text}){assert.equal(text,'');}},
+    scripting: {
+      async executeScript({files}) {
+        let result;
+        for (const file of files) result=vm.runInContext(script(file),context,{filename:file});
+        await result;
+      },
+    },
+  };
+  vm.runInNewContext(script('worker.js'),{chrome});
+  await click({id:1});
+  const game=window.__pageHop_v1;
+  assert.equal(game.state,'playing');
+  assert.ok(window.__pageHopLocale);
+  context.runFrames(1);
+  await click({id:1});
+  assert.equal(window.__pageHop_v1,game);
+  game.stop();
+}
+async function testGame(lang) {
   now=0; removed=false;
   let pending;
   function runFrames(count) {
@@ -74,15 +90,47 @@ function testGame(lang) {
   window.addEventListener=(_type,_fn,{signal})=>signals.push(signal);
   window.navigator={language:lang,systemLanguage:lang==='en'?'zh':'en'};
   document.activeElement = search;
-  vm.runInNewContext(setup + `
+  const listeners=new Set();
+  window.chrome={storage:{
+    local:{get:async()=>({}),set:async()=>{},remove:async()=>{}},
+    onChanged:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)},
+  }};
+  const context = vm.createContext({
+    lang, assert, window, document, CSS, AbortController, Highlight: Set, search,
+    innerWidth:800, innerHeight:600, devicePixelRatio:1,
+    CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
+    scrollX:0, scrollY:0, location:{}, runFrames,
+    toolbarClick:()=>vm.runInNewContext(language+'\n'+source+'\n'+start,{window,document},{microtaskMode:'afterEvaluate'}),
+    cancelAnimationFrame() {pending=null;}, requestAnimationFrame(fn) {pending=fn;return 1;},
+    getComputedStyle: el => el.firstChild?{display:'block',visibility:'visible'}:{display:'none'},
+    performance:{now: () => now},
+  });
+  // An older toolbar worker injects only game.js and start.js into its isolated world.
+  delete window.__pageHopLocale;
+  vm.runInContext(source+'\n'+start,context);
+  const legacyGame=window.__pageHop_v1;
+  assert.equal(legacyGame.state,'playing');
+  runFrames(1);
+  vm.runInContext(source+'\n'+start,context);
+  assert.equal(window.__pageHop_v1,legacyGame);
+  legacyGame.stop();
+  assert.equal(pending,null);
+  await testToolbar(context);
+  assert.equal(pending,null);
+  assert.equal(listeners.size,0);
+  now=0; removed=false;
+
+  vm.runInNewContext(language,{window,document},{microtaskMode:'afterEvaluate'});
+  vm.runInContext(setup + `
   assert.equal(document.activeElement, canvas);
   assert.equal(jumpHeight,72);
   const initialJumpHeight=jumpHeight;
   W=800; H=600; dirty=false; x=100; y=100;
   assert.equal(card.hidden,true);
-  assert.deepEqual([...card.children],[cardHeader,stopButton,guide]);
+  assert.deepEqual([...card.children],[cardHeader,stopButton,guide,languageRow]);
   assert.deepEqual([...cardHeader.children],[title,repo,closeButton]);
-  assert.deepEqual([...title.children],[logo,lang==='en'?'PageHop':'路小跳']);
+  assert.deepEqual([...title.children],[logo,brand]);
+  assert.equal(brand.textContent,lang==='en'?'PageHop':'路小跳');
   assert.deepEqual([...guide.children].map(row=>row.children[0].textContent),
     lang==='en'?['Move','Jump','Drop through','Shoot']:['移动','跳跃','穿过平台','发射']);
   assert.deepEqual([...keycaps.keys()],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','AltLeft','AltRight']);
@@ -147,6 +195,22 @@ function testGame(lang) {
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(103));
   assert.equal(card.hidden,false);
+  const game=window.__pageHop_v1;
+  languageSelect.value=lang==='en'?'zh':'en';
+  languageSelect.onchange({isTrusted:true});
+  assert.equal(card.hidden,false);
+  assert.equal(card.lang,lang==='en'?'zh-CN':'en');
+  assert.equal(stopButton.textContent,lang==='en'?'停止游戏':'Stop game');
+  assert.equal(guide.children[3].title,lang==='en'?'按住可连发':'Hold for rapid fire');
+  assert.equal(keycaps.get('ArrowUp')['aria-label'],lang==='en'?'上方向键':'Up arrow');
+  assert.equal(closeButton.title,lang==='en'?'继续游戏':'Resume game');
+  celebrate();
+  assert.equal(/[一-龥]/.test(quip.text),lang==='en');
+  languageSelect.value='auto';
+  languageSelect.onchange({isTrusted:true});
+  assert.equal(quip,null);
+  assert.equal(card.lang,lang==='en'?'en':'zh-CN');
+  assert.equal(game,window.__pageHop_v1);
   keyEvent('keydown','AltLeft',{altKey:true});
   assert.ok(option.classList.contains('down'));
   assert.ok(!shooting() && !shots.length);
@@ -782,25 +846,19 @@ function testGame(lang) {
   stopButton.onclick();
   assert.equal(holes.size+cuts.size+bits.length,0);
 };
-window.__pageHopStart();`, {
-    lang, assert, window, document, CSS, AbortController, Highlight: Set, search,
-    innerWidth:800, innerHeight:600, devicePixelRatio:1,
-    CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
-    scrollX:0, scrollY:0, location:{}, runFrames,
-    toolbarClick:()=>vm.runInNewContext(source+'\n'+start,{window}),
-    cancelAnimationFrame() {pending=null;}, requestAnimationFrame(fn) {pending=fn;return 1;},
-    getComputedStyle: el => el.firstChild?{display:'block',visibility:'visible'}:{display:'none'},
-    performance:{now: () => now},
-  }, {timeout: 2000});
+window.__pageHopStart();`, context, {timeout: 2000});
   assert.equal(window.__pageHop_v1, undefined);
   assert.ok(signals.length && signals.every(signal=>signal.aborted), 'Stop must remove input listeners');
   assert.equal(CSS.highlights.size, 0);
   assert.equal(document.adoptedStyleSheets.length, 0);
+  assert.equal(listeners.size,0);
   assert.ok(removed);
 }
-testGame('en');
-// Simulate a cached height from a prior run on a differently styled page.
-window.__pageHopJumpHeight=64;
-testGame('zh');
-assert.equal(window.__pageHopJumpHeight,64);
-console.log('languages, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, hornet aim, needles and knockback, text effects and cleanup passed');
+(async()=>{
+  await testGame('en');
+  // Simulate a cached height from a prior run on a differently styled page.
+  window.__pageHopJumpHeight=64;
+  await testGame('zh');
+  assert.equal(window.__pageHopJumpHeight,64);
+  console.log('Toolbar injection, languages, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, hornet aim, needles and knockback, text effects and cleanup passed');
+})().catch(error=>{console.error(error);process.exitCode=1;});

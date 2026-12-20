@@ -3,21 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>路小跳 · 把网页变成游乐场</title>
-  <meta name="description" content="为浏览器装上路小跳，在字里行间跳跃玩耍。">
+  <title data-en="Add PageHop to your browser">为浏览器装上路小跳</title>
+  <meta name="description" data-en-content="Add PageHop to your browser. Jump and play on any page." content="为浏览器装上路小跳，在任意网页跳跃玩耍。">
   <link rel="icon" href="PageHop/48.png">
-  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="home.css?v=4">
 </head>
 <body>
   <header>
-    <div class="brand"><img src="PageHop/128.png" width="52" height="52" alt="">路小跳</div>
-    <nav aria-label="相关链接">
-      <a href="demo.html">
+    <div class="brand"><img src="PageHop/128.png" width="52" height="52" alt=""><span data-en="PageHop">路小跳</span></div>
+    <label class="language">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+      <select id="language"></select>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </label>
+    <nav aria-label="相关链接" data-en-aria-label="Related links">
+      <a href="demo.html" aria-label="在线试玩" data-en-aria-label="Play demo">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M7 5h10q3 0 4 5l1.3 6.5c.6 3.5-2.3 4.3-4.1 2.4L15.4 16H8.6l-2.8 2.9c-1.8 1.9-4.7 1.1-4.1-2.4L3 10Q4 5 7 5Z"/>
           <path d="M6 10.5h4m-2-2v4m7-1h.1m2.4-2h.1"/>
         </svg>
-        在线试玩
+        <span data-en="Play demo">在线试玩</span>
       </a>
       <a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
         <svg class="github" viewBox="0 0 24 24" aria-hidden="true">
@@ -29,52 +34,92 @@
   </header>
   <main>
     <h1>
-      <img class="jumper" src="assets/hop.svg" alt="">
-      把网页变成<span>游乐场</span>
-      <img class="coin" src="assets/coin.svg" alt="">
+      <span><span data-en="Add ">为浏览器装上</span><strong data-en="PageHop">路小跳</strong><span data-en=" to your browser"></span></span>
+      <span data-en="Jump and play on any page">在任意网页跳跃玩耍</span>
     </h1>
-    <p>为浏览器装上<strong>路小跳</strong>，<span>在字里行间跳跃玩耍。</span></p>
     <svg aria-hidden="true" style="position:absolute;width:0;height:0">
       <symbol id="download" viewBox="0 0 24 24">
         <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>
       </symbol>
     </svg>
-    <div class="downloads" role="group" aria-label="下载浏览器扩展">
-      <a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener noreferrer" aria-label="查看 Chrome 扩展的 GitHub 发布页" title="Chrome · GitHub 发布页">
-        <img src="assets/chrome.svg" alt=""><span>Chrome</span><svg aria-hidden="true"><use href="#download"/></svg>
-      </a>
-      <a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener noreferrer" aria-label="查看 Edge 扩展的 GitHub 发布页" title="Edge · GitHub 发布页">
-        <img src="assets/edge.svg" alt=""><span>Edge</span><svg aria-hidden="true"><use href="#download"/></svg>
-      </a>
-      <a role="link" aria-disabled="true" aria-label="Safari 暂无下载链接" title="Safari 暂无下载链接">
-        <img src="assets/safari.svg" alt=""><span>Safari</span><svg aria-hidden="true"><use href="#download"/></svg>
-      </a>
-      <a role="link" aria-disabled="true" aria-label="Firefox 暂无下载链接" title="Firefox 暂无下载链接">
-        <img src="assets/firefox.svg" alt=""><span>Firefox</span><svg aria-hidden="true"><use href="#download"/></svg>
-      </a>
-      <a role="link" aria-disabled="true" aria-label="360 安全浏览器 暂无下载链接" title="360 安全浏览器 暂无下载链接">
-        <img src="assets/360.png" alt=""><span>360</span><svg aria-hidden="true"><use href="#download"/></svg>
-      </a>
-    </div>
-    <figure>
-      <div class="window">
-        <div class="toolbar" aria-hidden="true">
-          <div class="lights"><i></i><i></i><i></i></div>
-          <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          www.baidu.com
+    <section id="install" aria-label="下载与安装" data-en-aria-label="Download and install">
+      <div class="install-actions">
+        <div class="store-action">
+          <a id="store-search" href="https://chromewebstore.google.com/search/PageHop" target="_blank" rel="noopener noreferrer">
+            <img src="assets/chrome.svg" alt="" width="31" height="31">
+            <span id="selected-browser" aria-live="polite">Chrome 应用商店</span>
+          </a>
+          <details id="browsers">
+            <summary aria-label="切换浏览器" data-en-aria-label="Switch browser" title="切换浏览器" data-en-title="Switch browser">
+              <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="browser-list">
+              <button type="button" data-browser="chrome" aria-label="Chrome"><img src="assets/chrome.svg" alt="">Chrome</button>
+              <button type="button" data-browser="edge" aria-label="Edge"><img src="assets/edge.svg" alt="">Edge</button>
+              <button type="button" data-browser="safari" aria-label="Safari"><img src="assets/safari.svg" alt="">Safari</button>
+              <button type="button" data-browser="firefox" aria-label="Firefox"><img src="assets/firefox.svg" alt="">Firefox</button>
+              <button type="button" data-browser="360" aria-label="360 安全浏览器" data-en-aria-label="360 Secure"><img src="assets/360.png" alt=""><span data-en="360 Secure">360 安全浏览器</span></button>
+            </div>
+          </details>
         </div>
-        <picture>
-          <source media="(prefers-reduced-motion: reduce)" srcset="assets/baidu.jpg">
-          <img class="preview" src="assets/baidu.gif" width="1680" height="926" alt="百度图标长出手脚，在搜索框和热搜词条之间移动、跳跃">
-        </picture>
+        <button id="guide-toggle" type="button" aria-expanded="false" aria-controls="steps">
+          <svg aria-hidden="true"><use href="#download"/></svg>
+          <span data-en="Download &amp; Install">手动下载安装</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </div>
+      <div class="guide" id="steps" hidden>
+        <ol>
+          <li>
+            <svg class="illustration" aria-hidden="true"><use href="assets/install.svg#archive"/></svg>
+            <h2 data-en="Download and unzip">下载并解压</h2>
+            <span id="extract"></span>
+            <a id="archive" href="Install-PageHop.zip" download>
+              <svg aria-hidden="true"><use href="#download"/></svg><span>Install-PageHop.zip</span>
+            </a>
+          </li>
+          <li>
+            <svg class="illustration" aria-hidden="true"><use href="assets/install.svg#switch"/></svg>
+            <h2 id="settings-title"></h2>
+            <span id="settings"></span>
+            <button id="copy-address" type="button" aria-label="复制扩展管理地址" data-en-aria-label="Copy extensions URL">
+              <img src="assets/chrome.svg" alt=""><code></code>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+            </button>
+            <small role="status"></small>
+          </li>
+          <li>
+            <svg class="illustration" aria-hidden="true"><use href="assets/install.svg#folder"/></svg>
+            <h2 id="load-title"></h2>
+            <span id="load-step"></span>
+            <div class="folder-tree">
+              <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffcf54" d="M2 5h8l2 3h10v12H2z"/></svg>PageHop</strong>
+              <code>manifest.json</code>
+            </div>
+          </li>
+        </ol>
+        <div class="ready">
+          <span id="start-step"></span>
+        </div>
+      </div>
+    </section>
+    <figure id="demo" class="macbook">
+      <div class="display">
+        <video class="preview" width="1680" height="1134"
+          src="assets/baidu-demo.mp4" data-en-src="assets/google-demo.mp4"
+          aria-label="路小跳在百度搜索页跳跃捉虫" data-en-aria-label="PageHop jumps and catches bugs on Google."
+          autoplay muted loop playsinline disablepictureinpicture disableremoteplayback></video>
+        <div class="laptop-base" aria-hidden="true"></div>
       </div>
       <figcaption>
-        <span><kbd>←</kbd><kbd>→</kbd>移动</span>
-        <span><kbd>空格</kbd>跳跃</span>
-        <span><kbd>空格</kbd> × 2 &nbsp;二段跳</span>
+        <span><kbd>←</kbd><kbd>→</kbd><span data-en="Move">移动</span></span>
+        <span><kbd data-en="Space">空格</kbd><span data-en="Jump">跳跃</span></span>
+        <span><kbd data-en="Space">空格</kbd> × 2 &nbsp;<span data-en="Double jump">二段跳</span></span>
       </figcaption>
     </figure>
   </main>
   <div class="landscape" aria-hidden="true"></div>
+  <script src="PageHop/language.js" data-pagehop-page></script>
+  <script src="assets/browser.js?v=4"></script>
 </body>
 </html>

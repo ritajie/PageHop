@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
-from scripts.package import extension_files, zip_bytes
+from scripts.package import extension_files, install_archives, zip_bytes
 from scripts.store360 import sign_crx
 
 
@@ -33,6 +33,19 @@ def check_manifests():
             assert set(settings) == {'safari'}
     assert 'browser_specific_settings' not in json.loads(common['manifest.json'])
     assert zip_bytes(common) == zip_bytes(extension_files('chrome-edge'))
+
+
+def check_install_archives():
+    archives = dict(install_archives())
+    for suffix, target in (('', 'chrome-edge'), ('-Firefox', 'firefox'), ('-Safari', 'safari')):
+        with ZipFile(BytesIO(archives.pop(f'Install-PageHop{suffix}.zip'))) as archive:
+            assert 'manifest.json' not in archive.namelist()
+            for name, data in extension_files(target).items():
+                assert archive.read(f'PageHop/{name}') == data
+            if target == 'chrome-edge':
+                assert 'Install-PageHop.zip' in archive.read('安装说明.txt').decode()
+                assert '试玩.html' in archive.namelist()
+    assert not archives
 
 
 def check_crx():
@@ -62,5 +75,6 @@ def check_crx():
 
 
 check_manifests()
+check_install_archives()
 check_crx()
 print('Store manifests, reproducible ZIP and CRX3 signature passed')

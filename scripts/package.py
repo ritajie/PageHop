@@ -1,4 +1,4 @@
-"""Validate PageHop and build separate, reproducible store and demo ZIPs."""
+"""Validate PageHop and build separate, reproducible store and manual install ZIPs."""
 import argparse
 import hashlib
 from io import BytesIO
@@ -10,7 +10,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 OUT = Path(__file__).resolve().parents[1] / 'outputs'
 EXT = OUT / 'PageHop'
-FILES = ('manifest.json', 'game.js', 'worker.js', 'start.js',
+FILES = ('manifest.json', 'language.js', 'game.js', 'worker.js', 'start.js',
          '_locales/zh_CN/messages.json', '_locales/en/messages.json',
          '16.png', '32.png', '48.png', '128.png')
 
@@ -39,7 +39,7 @@ def validate():
         for field, limit in [(m['name'], 75), (m['description'], 132), (m['action']['default_title'], 132)]:
             match = re.fullmatch(r'__MSG_(\w+)__', field)
             require(match and len(messages[match[1]]['message']) <= limit, f'Check {locale} {field}')
-    require(set(m['permissions']) == {'activeTab', 'scripting'} and not m.get('host_permissions'),
+    require(set(m['permissions']) == {'activeTab', 'scripting', 'storage'} and not m.get('host_permissions'),
             'Review permission changes and privacy disclosures')
     require(m['background']['service_worker'] == 'worker.js', 'Missing toolbar worker')
     require('content_scripts' not in m and 'options_ui' not in m,
@@ -94,6 +94,14 @@ def zip_bytes(files):
     return buffer.getvalue()
 
 
+def install_archives():
+    for target, suffix in (('chrome-edge', ''), ('firefox', '-Firefox'), ('safari', '-Safari')):
+        files = {f'PageHop/{name}': data for name, data in extension_files(target).items()}
+        if target == 'chrome-edge':
+            files.update({p: (OUT / p).read_bytes() for p in ('试玩.html', '安装说明.txt')})
+        yield f'Install-PageHop{suffix}.zip', zip_bytes(files)
+
+
 def save(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     temp = path.with_suffix('.tmp.zip')
@@ -123,11 +131,9 @@ def main():
 
     for target, data in packages.items():
         save(OUT / 'stores' / version / f'{prefix}-{target}.zip', data)
-    # Keep existing links and GitHub Release assets stable.
     save(OUT / f'{prefix}-store.zip', packages['chrome-edge'])
-    demo = {f'PageHop/{key}': value for key, value in files.items()}
-    demo.update({p: (OUT / p).read_bytes() for p in ('试玩.html', '安装说明.txt')})
-    save(OUT / 'PageHop-Demo.zip', zip_bytes(demo))
+    for name, data in install_archives():
+        save(OUT / name, data)
 
 
 if __name__ == '__main__':

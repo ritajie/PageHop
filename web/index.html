@@ -17,7 +17,7 @@ header{padding:26px 3% 0;border-bottom:1px solid #e4e6ea}
 .brand span:nth-child(2),.brand span:nth-child(6){color:#ea4335}
 .brand span:nth-child(3){color:#fbbc04}
 .brand span:nth-child(5){color:#34a853}
-form{width:min(56vw,700px);padding:0 18px 0 24px;border-radius:28px;box-shadow:0 2px 10px #20212425;border:1px solid #eee}
+form{flex:1;min-width:0;max-width:700px;padding:0 18px 0 24px;border-radius:28px;box-shadow:0 2px 10px #20212425;border:1px solid #eee}
 input{font:17px Arial;flex:1;min-width:0;border:0;outline:0;background:none}
 form:focus-within{box-shadow:0 0 0 2px #abc9ff}
 button{background:none;border:0;cursor:pointer;padding:12px;color:#1967d2}
@@ -46,8 +46,38 @@ dt{float:right}
 html:lang(en) dl{font-size:13px}
 kbd{font:600 14px monospace;border:1px solid #d3d8df;background:#f7f8fa;border-radius:6px;padding:3px 7px}
 aside a{display:block;font-size:14px;margin-top:12px}
+@media(min-width:921px){aside a[href="./#install"]{display:none}}
 @media(max-width:920px){main{display:flex;flex-direction:column;gap:10px}aside{width:100%}.tools a{display:none}.top{gap:14px}}
-@media(max-width:600px){body{--left:18px}.top{flex-wrap:wrap}form{order:3;width:100%}nav{gap:19px;margin-top:8px}header{padding-top:12px}h2{font-size:19px}}
+@media(max-width:650px){body{--left:18px}.top{flex-wrap:wrap}form{order:3;flex:0 0 100%}nav{gap:19px;margin-top:8px}header{padding-top:12px}h2{font-size:19px}}
+.language{display:flex;align-items:center;gap:4px}
+#language{background:transparent;color:inherit;border:0;outline:none;font:600 14px system-ui;cursor:pointer}
+#language:focus-visible{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:700px){.language svg{display:none}#language{font-size:12px}}
+@media(max-width:410px){.tools{gap:6px}.top{gap:8px}#restart{padding:6px 10px;font-size:12px}#restart img{display:none}.brand{font-size:23px}}
+html:has(#demo-controls[open]){overflow:hidden}
+#demo-controls{
+  width:min(390px,calc(100% - 32px));padding:24px clamp(14px,5vw,28px) 28px;
+  color:#172438;background:#fffdf6;border:2px solid;border-radius:20px;
+  box-shadow:5px 6px #172438,0 20px 60px #17243830;text-align:center;
+  font:600 14px/1.5 system-ui,sans-serif
+}
+#demo-controls::backdrop{background:#17243870;backdrop-filter:blur(3px)}
+#demo-controls h2{display:flex;align-items:center;justify-content:center;gap:8px;margin:0;font:800 clamp(18px,5vw,22px)/1.25 system-ui,sans-serif}
+#demo-controls img{image-rendering:pixelated}
+.arrow-keys{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 12px}
+.arrow-keys kbd{
+  display:grid;place-items:center;width:46px;height:42px;padding:0;margin:0 auto 11px;
+  background:white;border:2px solid;border-radius:9px;box-shadow:0 4px #172438;font:700 25px/1 system-ui,sans-serif
+}
+#demo-controls p{font:400 14px/1.5 system-ui,sans-serif;text-wrap:balance}
+#demo-controls button{
+  width:100%;justify-content:center;margin-top:22px;padding:10px;
+  color:inherit;background:#ffcf48;border:2px solid;border-radius:10px;
+  box-shadow:2px 3px #172438;font:750 17px/1.4 system-ui,sans-serif
+}
+#demo-controls button:hover{background:#ffdb72}
+#demo-controls button:focus-visible{outline:3px solid #1363b1;outline-offset:4px}
+#demo-controls button:active{transform:translate(2px,3px);box-shadow:none}
 </style>
 <header>
 <div class="top">
@@ -56,7 +86,10 @@ aside a{display:block;font-size:14px;margin-top:12px}
 <input aria-label="在 Google 中搜索" data-en-aria-label="Search Google" name="q" type="search" value="test" required>
 <button aria-label="打开 Google 搜索" data-en-aria-label="Submit search" title="在新标签页打开 Google" data-en-title="Open Google in a new tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 </form>
-<div class="tools"><a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener" data-en="Get extension">下载扩展</a><button id="restart"><img src="PageHop/48.png" width="26" height="26" alt=""><span data-en="Reset PageHop">路小跳试玩 · 重置</span></button></div>
+<div class="tools"><a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener" data-en="Get extension">下载扩展</a><a href="./#install" data-en="Install guide">安装教程</a><label class="language">
+        <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+        <select id="language"></select>
+      </label><button id="restart"><img src="PageHop/48.png" width="26" height="26" alt=""><span data-en="Reset PageHop">路小跳试玩 · 重置</span></button></div>
 </div>
 <nav aria-label="搜索分类" data-en-aria-label="Search categories"><strong data-en="All">全部</strong><a href="https://www.google.com/search?q=test&udm=2" data-en="Images">图片</a><a href="https://www.google.com/search?q=test&udm=7" data-en="Videos">视频</a><a href="https://www.google.com/search?q=test&tbm=nws" data-en="News">新闻</a><a href="https://www.google.com/search?q=test&udm=28" data-en="Shopping">购物</a><a href="https://www.google.com/search?q=test" data-en="Open in Google">查看 Google 原页</a></nav>
 </header>
@@ -74,9 +107,24 @@ aside a{display:block;font-size:14px;margin-top:12px}
 <dt data-en="Exit demo">退出试玩</dt><dd><kbd>Esc</kbd></dd>
 </dl>
 <p data-en="Drag PageHop or a bug to move it. Click either one to pause or stop the game.">路小跳和小虫都能拖动。单击任一角色即可暂停或停止游戏。</p>
+<a href="./#install" data-en="Manual installation guide">手动安装教程</a>
 <a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener" data-en="View on GitHub">在 GitHub 查看项目</a>
 </aside>
 </main>
+<dialog id="demo-controls" aria-labelledby="controls-title" aria-describedby="controls-keys controls-tip">
+  <h2 id="controls-title">
+    <img src="PageHop/48.png" width="38" height="38" alt="">
+    <span data-en="Use the arrow keys">用方向键控制路小跳</span>
+  </h2>
+  <div class="arrow-keys" id="controls-keys">
+    <div><kbd>←</kbd><span data-en="Left">左移</span></div>
+    <div><kbd>→</kbd><span data-en="Right">右移</span></div>
+    <div><kbd>↑</kbd><span data-en="Jump">跳跃</span></div>
+    <div><kbd>↓</kbd><span data-en="Drop">穿过平台</span></div>
+  </div>
+  <p id="controls-tip" data-en="Press ↑ again in midair to double jump.">在空中再按一次 ↑，就能二段跳！</p>
+  <button type="button" lang="en" autofocus>I know</button>
+</dialog>
 <script>
 const results = [
   ['Cambridge Dictionary','https://dictionary.cambridge.org/dictionary/english/test','TEST | English meaning - Cambridge Dictionary','A set of questions or activities that measures knowledge or ability. For example, students can take a spelling test or prepare for a driving test.','C','#13365d'],
@@ -99,16 +147,24 @@ for(const [name,url,title,summary,icon,color] of results){
 for(const link of document.links){link.target='_blank';link.rel='noopener noreferrer'}
 document.getElementById('restart').onclick=()=>window.__pageHopStart();
 </script>
+<script src="PageHop/language.js" data-pagehop-page></script>
 <script src="PageHop/game.js"></script>
 <script>
-if(window.__pageHopLanguage()==='en'){
-  document.documentElement.lang='en';
-  for(const el of document.querySelectorAll('[data-en]'))el.textContent=el.dataset.en;
-  for(const attr of ['title','aria-label']){
-    const key='data-en-'+attr;
-    for(const el of document.querySelectorAll('['+key+']'))el.setAttribute(attr,el.getAttribute(key));
+window.__pageHopLocale.ready.then(()=>{
+  const dialog=document.getElementById('demo-controls');
+  const key='pagehop.demo.controlsSeen';
+  let seen=false;
+  try{seen=localStorage.getItem(key)==='1'}catch{}
+  if(seen||!dialog.showModal){
+    window.__pageHopStart();
+    return;
   }
-}
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+    try{localStorage.setItem(key,'1')}catch{}
+    window.__pageHopStart();
+  },{once:true});
+  dialog.showModal();
+});
 </script>
-<script src="PageHop/start.js"></script>
 </html>

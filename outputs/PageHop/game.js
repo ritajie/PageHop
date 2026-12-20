@@ -1,11 +1,3 @@
-// Standalone demos and the injected game use the same browser preferences.
-window.__pageHopLanguage=()=>{
-  const nav=window.navigator;
-  const supported=tag=>/^(en|zh)(?:[-_]|$)/i.exec(tag)?.[1].toLowerCase();
-  const preferred=[(globalThis.browser ?? window.chrome)?.i18n?.getUILanguage?.(),nav?.language,...(nav?.languages||[])];
-  return preferred.map(supported).find(Boolean) || supported(nav?.systemLanguage) ||
-    supported(Intl.DateTimeFormat().resolvedOptions().locale) || 'zh';
-};
 window.__pageHopStart = () => {
   const slot = '__pageHop_v1';
   if (window[slot]) return window[slot].restart();
@@ -521,8 +513,7 @@ window.__pageHopStart = () => {
     }
     airJumpReady=true;vx=vy=drop=buffer=knockback=0;flash=ground ? .25 : 0;
   }
-  const english=window.__pageHopLanguage()==='en';
-  const quotes=english?[
+  const quotesByLanguage={en:[
     'Just one more jump, right?',
     'Another bug caught!',
     'Nice catch!',
@@ -605,7 +596,7 @@ window.__pageHopStart = () => {
     'One step for you, a long hike for me.',
     'Count me in on your next wish.',
     'There. This second is ours.'
-  ]:[
+  ],zh:[
     '这只小虫，没跑掉。',
     '落地之前，先当一回鸟。',
     '有些路，跳起来才看得见。',
@@ -684,8 +675,8 @@ window.__pageHopStart = () => {
     '你的一小步，够我走三天。',
     '下次许愿，记得带上我。',
     '好啦，这一秒是咱俩的。'
-  ];
-
+  ]};
+  let quotes;
   const recent=[];
   let quip=null;
   function celebrate(){
@@ -730,6 +721,7 @@ window.__pageHopStart = () => {
   function input(e){
     const action=actions[e.code];
     if(!card.hidden){
+      if(e.composedPath()[0]===languageSelect&&action!=='exit')return;
       if(e.type==='keydown'&&action==='exit'){
         e.preventDefault();e.stopImmediatePropagation();closeButton.onclick();
       }else{
@@ -859,13 +851,25 @@ window.__pageHopStart = () => {
     return el;
   }
   const handle=makeHandle(40,36);
+  const locale=window.__pageHopLocale;
+  const translations=[];
+  function translate(el,[en,zh],attr){
+    translations.push(lang=>{
+      const text=lang==='en'?en:zh;
+      if(attr)el.setAttribute(attr,text);
+      else el.textContent=text;
+    });
+  }
+  function tooltip(el,labels){
+    translate(el,labels,'title');
+    translate(el,labels,'aria-label');
+  }
   const repo=document.createElement('a');
   repo.id='repo';
   repo.href='https://github.com/ritajie/PageHop';
   repo.target='_blank';
   repo.rel='noopener noreferrer';
-  repo.title=english?'View PageHop on GitHub':'在 GitHub 查看路小跳';
-  repo.setAttribute('aria-label',repo.title);
+  tooltip(repo,['View PageHop on GitHub','在 GitHub 查看路小跳']);
   repo.draggable=false;
   const svgNS='http://www.w3.org/2000/svg';
   function symbol(d,size=16){
@@ -881,8 +885,7 @@ window.__pageHopStart = () => {
   const closeButton=document.createElement('button');
   closeButton.id='dismiss';
   closeButton.type='button';
-  closeButton.title=english?'Resume game':'继续游戏';
-  closeButton.setAttribute('aria-label',closeButton.title);
+  tooltip(closeButton,['Resume game','继续游戏']);
   closeButton.append(symbol('M4 4L14 14M14 4L4 14',18));
 
   const cardHeader=document.createElement('header');
@@ -900,18 +903,20 @@ window.__pageHopStart = () => {
   ].forEach((row,j)=>[...row].forEach((c,i)=>{
     if(colors[c]){pixels.fillStyle=colors[c];pixels.fillRect(i,j,1,1)}
   }));
-  title.append(logo,english?'PageHop':'路小跳');
+  const brand=document.createElement('span');
+  translate(brand,['PageHop','路小跳']);
+  title.append(logo,brand);
   cardHeader.append(title,repo,closeButton);
 
   const guide=document.createElement('dl');
-  guide.setAttribute('aria-label',english?'Controls':'操作指南');
+  translate(guide,['Controls','操作指南'],'aria-label');
   const keycaps=new Map();
   function clearKeycaps(){
     for(const cap of keycaps.values())cap.classList.remove('down');
   }
   function arrow(code,label,angle){
     const cap=document.createElement('kbd');
-    cap.setAttribute('aria-label',label);
+    translate(cap,label,'aria-label');
     const icon=symbol('M8 14V2M3 7l5-5 5 5');
     icon.style.transform='rotate('+angle+'deg)';
     cap.append(icon);
@@ -920,30 +925,29 @@ window.__pageHopStart = () => {
   }
   function addControl(label,tip,...caps){
     const row=document.createElement('div');
-    if(tip)row.title=tip;
+    if(tip)translate(row,tip,'title');
     const text=document.createElement('dt'),buttons=document.createElement('dd');
-    text.textContent=label;
+    translate(text,label);
     buttons.append(...caps);
     row.append(text,buttons);
     guide.append(row);
   }
-  addControl(english?'Move':'移动',null,
-    arrow('ArrowLeft',english?'Left arrow':'左方向键',270),
-    arrow('ArrowRight',english?'Right arrow':'右方向键',90));
-  addControl(english?'Jump':'跳跃',english?'Press again in midair to double jump':'空中再按一次可二段跳',
-    arrow('ArrowUp',english?'Up arrow':'上方向键',0));
-  addControl(english?'Drop through':'穿过平台',null,arrow('ArrowDown',english?'Down arrow':'下方向键',180));
+  addControl(['Move','移动'],null,
+    arrow('ArrowLeft',['Left arrow','左方向键'],270),
+    arrow('ArrowRight',['Right arrow','右方向键'],90));
+  addControl(['Jump','跳跃'],['Press again in midair to double jump','空中再按一次可二段跳'],
+    arrow('ArrowUp',['Up arrow','上方向键'],0));
+  addControl(['Drop through','穿过平台'],null,arrow('ArrowDown',['Down arrow','下方向键'],180));
   const option=document.createElement('kbd');
   option.append(symbol('M1 3h3l7 10h4M10 3h5'),'Option');
   keycaps.set('AltLeft',option);
   keycaps.set('AltRight',option);
-  addControl(english?'Shoot':'发射',english?'Hold for rapid fire':'按住可连发',option);
+  addControl(['Shoot','发射'],['Hold for rapid fire','按住可连发'],option);
 
   const card=document.createElement('section');
   card.id='hop';
   card.hidden=true;
-  card.lang=english?'en':'zh-CN';
-  card.setAttribute('aria-label',english?'PageHop game controls':'路小跳游戏控制');
+  translate(card,['PageHop game controls','路小跳游戏控制'],'aria-label');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
     #hop,#hop *{box-sizing:border-box}
@@ -964,7 +968,11 @@ window.__pageHopStart = () => {
     #dismiss svg,kbd svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     #dismiss svg{width:18px;height:18px}
     :is(#repo,#dismiss):hover{color:#172438;background:#1724380b}
-    :is(button,#repo):focus-visible{outline:3px solid #03847f;outline-offset:2px}
+    label{display:flex;align-items:center;justify-content:space-between;margin:6px 1px 0;
+      border-top:1px solid #17243818;padding-top:6px}
+    select{font:inherit;color:inherit;border:1px solid #d4d6d6;border-radius:6px;
+      background:white;padding:2px 4px;cursor:pointer}
+    :is(button,#repo,select):focus-visible{outline:3px solid #03847f;outline-offset:2px}
     #stop{justify-content:center;gap:8px;width:100%;height:34px;background:#172438;color:white;
       font-size:14px;font-weight:650;letter-spacing:.03em;border-radius:9px;box-shadow:0 2px 0 #0b1422}
     #stop::before{content:"";width:10px;height:10px;border-radius:2px;background:currentColor}
@@ -984,14 +992,38 @@ window.__pageHopStart = () => {
   const stopButton=document.createElement('button');
   stopButton.id='stop';
   stopButton.type='button';
-  stopButton.textContent=english?'Stop game':'停止游戏';
+  translate(stopButton,['Stop game','停止游戏']);
   stopButton.onclick=stop;
   closeButton.onclick=()=>{
     card.hidden=true;
     canvas.focus({preventScroll:true});
   };
+  const languageRow=document.createElement('label');
+  const languageLabel=document.createElement('span');
+  const languageSelect=document.createElement('select');
+  translate(languageLabel,['Language','语言']);
+  languageRow.append(languageLabel,languageSelect);
   card.append(cardHeader,stopButton,guide);
   let cardAnchor=handle;
+  function renderLanguage(lang){
+    if(quotes!==quotesByLanguage[lang]){
+      quotes=quotesByLanguage[lang];
+      recent.length=0;
+      quip=null;
+    }
+    card.lang=lang==='en'?'en':'zh-CN';
+    for(const render of translations)render(lang);
+    if(!card.hidden)positionCard();
+  }
+  if(locale){
+    locale.picker(languageSelect,controller.signal);
+    card.append(languageRow);
+    locale.subscribe(renderLanguage,controller.signal);
+  }else{
+    // An older worker may still inject only game.js and start.js until reload.
+    const tag=(globalThis.browser ?? window.chrome)?.i18n?.getUILanguage?.() || window.navigator?.language;
+    renderLanguage(/^en(?:[-_]|$)/i.test(tag)?'en':'zh');
+  }
   function positionCard(){
     const bug=cardAnchor===handle?null:cardAnchor;
     const cx=bug?bug.x:x,cy=bug?bug.y:y-16;

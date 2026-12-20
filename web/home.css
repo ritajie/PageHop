@@ -1,6 +1,6 @@
 @font-face {
   font-family: "Noto Title";
-  src: url("assets/title.ttf");
+  src: url("assets/title.ttf?v=3");
   font-weight: 900;
   font-display: swap;
 }
@@ -25,7 +25,7 @@ a {
   text-decoration: none;
 }
 
-a:focus-visible {
+a:focus-visible, summary:focus-visible, button:focus-visible {
   outline: 3px solid #1363b1;
   outline-offset: 6px;
 }
@@ -40,7 +40,7 @@ svg {
   fill: none;
 }
 
-header, .brand, nav, a, .downloads, .toolbar, .lights, figcaption, figcaption span {
+header, .brand, nav, a, figcaption, figcaption span {
   display: flex;
   align-items: center;
 }
@@ -65,6 +65,42 @@ nav a { gap: 8px; font-weight: 600; font-size: 15px; padding: 9px 0 }
 nav a:hover { color: #be4217 }
 .github { fill: currentColor; stroke: none }
 
+.language {
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0 auto 0 22px;
+  color: #3c444f;
+}
+.language::before {
+  content: "";
+  height: 20px;
+  border-left: 1px solid #d6d0c3;
+  margin-right: 12px;
+}
+.language svg {
+  position: absolute;
+  pointer-events: none;
+  width: 18px;
+  height: 18px;
+  left: 23px;
+}
+.language svg:last-child { left: auto; right: 8px; width: 15px; stroke-width: 2.5 }
+#language {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  outline: none;
+  border-radius: 8px;
+  padding: 9px 27px 9px 34px;
+  color: inherit;
+  font: 600 14px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+.language:hover { color: #a3370d }
+.language:hover #language, #language:focus-visible { background: #ffefc6 }
+#language:focus-visible { text-decoration: underline; text-underline-offset: 4px }
+
 main {
   text-align: center;
   width: min(92%, 840px);
@@ -72,129 +108,345 @@ main {
 }
 
 h1 {
-  position: relative;
-  width: fit-content;
-  margin: 0 auto;
-  font: 900 clamp(42px, min(5.65vw, 9.4svh), 80px)/1.2 "Noto Title", sans-serif;
+  margin: 0;
+  font: 900 clamp(40px, min(5.65vw, 8svh), 74px)/1.28 "Noto Title", sans-serif;
   letter-spacing: .01em;
 }
-
-h1 span { color: var(--orange) }
-
-.jumper, .coin, h1::before, h1::after {
-  position: absolute;
-  content: "";
-  image-rendering: pixelated;
+h1 > span { display: block }
+h1 strong { font-weight: inherit; color: var(--orange) }
+h1:lang(en), .brand:lang(en) {
+  font-family: "Arial Black", -apple-system, system-ui, sans-serif;
+  letter-spacing: -.045em;
 }
+h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
 
-.jumper {
-  width: 1.24em;
-  right: calc(100% + .31em);
-  top: -.14em;
-}
-
-h1::before {
-  width: .08em;
-  height: .08em;
-  background: #fea334;
-  right: calc(100% + 1.52em);
-  bottom: .23em;
-  box-shadow: -.19em .17em #ff7041, .13em .15em #ffba35, -.27em -.04em #f47c3c;
-}
-
-.coin {
-  left: calc(100% + .6em);
-  top: .26em;
-  width: .51em;
-}
-
-h1::after {
-  width: .27em;
-  height: .27em;
-  background: url("assets/spark.svg") center / contain no-repeat;
-  left: calc(100% + 1.07em);
-  top: .01em;
-}
-
-p {
-  margin: 20px auto 0;
-  color: #52565c;
-  font-size: clamp(16px, 1.4vw, 19px);
-  letter-spacing: .035em;
-  line-height: 1.7;
-}
-
-p strong {
-  font: 900 1.08em/1 "Noto Title", sans-serif;
-  color: var(--ink);
-  margin-left: .17em;
-  padding: 0 .12em;
-  box-shadow: inset 0 -.38em #ffcf56;
-}
-
-.downloads {
+#install { margin-top: 30px; scroll-margin-top: 30px }
+#install [hidden] { display: none !important }
+#install button { color: inherit }
+#guide-toggle, .browser-list button { cursor: pointer }
+.install-actions, .install-actions > *, #browsers summary, .browser-list button {
+  display: flex;
+  align-items: center;
   justify-content: center;
-  gap: 16px;
-  margin-top: 30px;
 }
-
-.downloads a {
-  padding: 0 16px;
-  height: 55px;
-  justify-content: center;
-  background: white;
-  gap: 8px;
+.install-actions { gap: 18px; flex-wrap: wrap }
+#store-search, #guide-toggle {
+  gap: 12px;
+  padding: 0 22px;
+  white-space: nowrap;
+}
+.install-actions > * {
+  min-height: 60px;
+  font: 750 18px/1.35 system-ui, sans-serif;
   border: 2px solid var(--ink);
-  border-radius: 10px;
+  border-radius: 11px;
   box-shadow: 3px 4px var(--ink);
-  font: bold 16px Arial, sans-serif;
-  transition: transform .14s, box-shadow .14s;
+  transition: transform .14s, box-shadow .14s, background .14s;
+}
+.store-action {
+  position: relative;
+  z-index: 1;
+  align-items: stretch;
+  background: #ffcf48;
+}
+#store-search {
+  justify-content: center;
+  min-width: 232px;
+  border-radius: 9px 0 0 9px;
+}
+#store-search:hover { background: #ffdb72 }
+#guide-toggle { background: white }
+#guide-toggle:hover, #guide-toggle[aria-expanded="true"] { background: #fff2c6 }
+.store-action:hover:not(:has([open])), #guide-toggle:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink) }
+.store-action:has(#store-search:active), #guide-toggle:active { transform: translate(3px,4px); box-shadow: none }
+.chevron { width: 17px; height: 17px; stroke-width: 2.5; transition: transform .16s }
+#guide-toggle[aria-expanded="true"] .chevron, #browsers[open] .chevron { transform: rotate(180deg) }
+
+#browsers summary {
+  position: relative;
+  width: 50px;
+  height: 100%;
+  border-radius: 0 9px 9px 0;
+  cursor: pointer;
+}
+#browsers summary::-webkit-details-marker { display: none }
+#browsers summary::before {
+  content: "";
+  position: absolute;
+  inset: 22% auto 22% 0;
+  border-left: 1.5px solid #1c263466;
+}
+#browsers summary:hover, #browsers[open] summary { background: #ffbb29 }
+#browsers .chevron { width: 21px; height: 21px }
+#store-search:focus-visible, #browsers summary:focus-visible { outline-offset: -4px }
+.browser-list {
+  position: absolute;
+  top: calc(100% + 12px);
+  left: -2px;
+  z-index: 1;
+  background: #fffefa;
+  padding: 6px;
+  width: max(100% + 4px, 236px);
+  border-radius: 12px;
+  border: 2px solid var(--ink);
+  box-shadow: 3px 4px var(--ink);
+}
+.browser-list button {
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  background: transparent;
+  font: 600 15px/1.5 system-ui, sans-serif;
+  justify-content: start;
+  border-radius: 6px;
+  gap: 10px;
+}
+.browser-list img { width: 25px; height: 25px }
+.browser-list [data-current]::after {
+  content: "当前浏览器";
+  color: #545044;
+  background: #fff2bd;
+  border-radius: 6px;
+  margin-left: auto;
+  font-size: 11px;
+  padding: 2px 6px;
+}
+.browser-list [data-current]:lang(en)::after { content: "Current" }
+.browser-list button:hover, .browser-list button:focus-visible { background: #fff0bb; outline-offset: 0 }
+
+@media (prefers-reduced-motion: reduce) {
+  .install-actions > *, .chevron { transition: none }
 }
 
-.downloads img { width: 28px; height: 28px }
-.downloads svg { width: 17px; height: 17px; margin-left: 3px }
-.downloads a[aria-disabled] { opacity: .58; cursor: not-allowed }
-.downloads a[href]:hover { transform: translate(-1px,-2px); box-shadow: 4px 6px var(--ink); background: #fff5d4 }
-.downloads a[href]:active { transform: translate(3px,4px); box-shadow: none }
+.guide {
+  margin: 24px auto 0;
+  background: #fffefa;
+  border: 2px solid var(--ink);
+  border-radius: 16px;
+  box-shadow: 4px 5px var(--ink);
+  color: #4b5159;
+  font-size: 14px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.guide ol {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr 1fr;
+  margin: 0;
+  padding: 26px 0;
+  list-style: none;
+}
+.guide li { position: relative; padding: 0 22px; counter-increment: step }
+.guide li + li { border-left: 2px dashed #e4dfd2 }
+.guide .illustration {
+  display: block;
+  width: 96px;
+  height: 66px;
+  margin: auto;
+  stroke: none;
+}
+.guide h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 12px 0 8px;
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.4;
+}
+.guide h2::before {
+  content: counter(step);
+  flex: none;
+  width: 22px;
+  border: 1.5px solid;
+  border-radius: 6px;
+  background: #ffd256;
+  font: bold 15px/22px ui-monospace, monospace;
+  text-align: center;
+}
+.guide a, .guide button {
+  margin: 13px auto 0;
+  gap: 8px;
+  color: var(--ink);
+  border-radius: 7px;
+  padding: 0 10px;
+}
+.guide a {
+  width: fit-content;
+  max-width: 100%;
+  min-height: 39px;
+  border: 2px solid;
+  box-shadow: 2px 2px var(--ink);
+  font-size: 13px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  padding: 0 7px;
+  gap: 5px;
+  background: #ffcf54;
+}
+.guide a:hover { background: #ffe18b }
+#archive:active { box-shadow: none }
+@media (prefers-reduced-motion: no-preference) {
+  #archive:active { transform: translate(2px, 2px) }
+  #archive:not(:active) { transition: transform .14s, box-shadow .14s }
+}
+.guide a svg { width: 17px; height: 17px }
+.select-file a { font-size: 12px }
+.guide #copy-address {
+  display: flex;
+  align-items: center;
+  width: min(100%, 238px);
+  min-height: 39px;
+  padding: 6px 8px;
+  border: 1px solid #d69821;
+  background: #fff3cb;
+  cursor: copy;
+  font-size: 12px;
+  text-align: left;
+}
+#install #copy-address:hover { background: #ffe89e; border-color: #bc832c }
+.guide button img { width: 17px; height: 17px }
+.guide button svg { flex: none; width: 15px; height: 15px; margin-left: auto }
+.guide button code { font: 12px/1.4 ui-monospace, monospace; user-select: all; overflow-wrap: anywhere }
+.guide small { position: absolute; left: 0; right: 0; color: #176340; text-align: center }
+.folder-tree {
+  width: fit-content;
+  margin: 13px auto 0;
+  font: 13px/2 ui-monospace, monospace;
+  text-align: left;
+}
+.folder-tree strong {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  background: #ffedaf;
+  color: var(--ink);
+  border-radius: 5px;
+}
+.select-file .folder-tree strong { background: transparent }
+.select-file .folder-tree code { background: #ffedaf; padding: 4px 6px 4px 0; border-radius: 5px }
+.folder-tree code::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin: 0 7px 4px 20px;
+  border: solid #a5a397;
+  border-width: 0 0 2px 2px;
+}
+.ready {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: #fff3cb;
+  color: var(--ink);
+  padding: 12px 18px;
+  border-radius: 0 0 14px 14px;
+  border-top: 2px solid var(--ink);
+  font-weight: 500;
+}
+@media (max-width: 800px) {
+  .guide { max-width: 520px; text-align: left }
+  .guide ol { display: block; padding: 0 16px }
+  .guide li { padding: 22px 0 24px 68px }
+  .guide li + li { border-left: 0; border-top: 2px dashed #e4dfd2 }
+  .guide .illustration { position: absolute; top: 22px; left: 0; width: 60px; height: 42px }
+  .guide h2 { justify-content: start; margin-top: 0; font-size: 16px }
+  .guide a, .guide button, .folder-tree { margin-left: 0 }
+  .guide small { left: 68px; text-align: left }
+}
+@media (min-width: 801px) and (max-width: 860px) {
+  .guide li { padding: 0 14px }
+  .guide h2:lang(en) { font-size: 16px }
+}
+@media (max-width: 370px) {
+  .guide li { padding-left: 0 }
+  .guide .illustration { display: none }
+  .guide small { left: 0 }
+}
 
 figure {
   margin: clamp(48px, 7.5svh, 86px) auto 0;
-  width: min(100%, 96svh);
-  min-width: min(100%, 680px);
+  width: min(100%, 100svh);
+  scroll-margin-top: 36px;
 }
 
-.window {
-  overflow: hidden;
-  background: white;
-  border-radius: 16px;
-  border: 2.5px solid var(--ink);
-  box-shadow: 5px 6px var(--ink);
-}
-
-.toolbar {
+.macbook .display {
   position: relative;
-  height: 43px;
-  gap: 6px;
-  justify-content: center;
-  background: #f4f1e9;
-  border-bottom: 2px solid var(--ink);
-  color: #53565b;
-  font: 500 14px ui-monospace, monospace;
+  isolation: isolate;
+  width: 100%;
+  max-width: 79vw;
+  margin: 0 auto calc(min(79vw, 840px, 100svh) * .073 + 32px);
+}
+.preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 1.65% / 2.45%;
+  pointer-events: none;
+  user-select: none;
 }
 
-.toolbar svg { width: 15px; height: 15px }
-.lights { position: absolute; left: 16px; gap: 7px }
-.lights i {
-  width: 13px;
-  height: 13px;
-  border: 1.6px solid var(--ink);
+/* Keep the bezel outside the recording so the browser chrome stays visible. */
+.macbook .display::before {
+  content: "";
+  position: absolute;
+  inset: -4% -2% -4.6%;
+  z-index: -1;
+  border-radius: 3.4% 3.4% 1.3% 1.3% / 5% 5% 1.8% 1.8%;
+  background: linear-gradient(145deg, #202226, #090a0b 38%, #111215);
+  box-shadow:
+    inset 0 0 0 1px #63666b, inset 0 0 0 2px #c9cace,
+    inset 0 0 0 3px #45464a, inset 0 0 0 5px #111215,
+    0 12px 34px -10px #30281635;
+}
+.macbook .display::after {
+  content: "";
+  position: absolute;
+  top: -2%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: .86%;
+  aspect-ratio: 1;
   border-radius: 50%;
-  background: #ff7959;
+  background: radial-gradient(circle at 38% 35%, #748199, #243147 18%, #06070c 48%, #2c2d32 60%, #08090d 80%);
 }
-
-.lights i:nth-child(2) { background: #ffcb49 }
-.lights i:nth-child(3) { background: #68d49e }
-.preview { width: 100%; height: auto; display: block }
+.macbook .laptop-base {
+  position: absolute;
+  top: 103.6%;
+  left: -10.5%;
+  width: 121%;
+  aspect-ratio: 43;
+  border-radius: .3% .3% 5% 5% / 8% 8% 70% 70%;
+  background:
+    linear-gradient(#fff9, transparent 8%, #fff1 47%, #0001 57%, #0004 78%, #0007 98%),
+    linear-gradient(90deg, #797c83, #e4e6e9 1%, #a1a4aa 3%, #c4c7cc 7%, #e1e2e5 48%, #bbbfc6 93%, #9da0a7 97%, #edeef2 99%, #76777b);
+  box-shadow: inset 0 -1px 1px #373c4599, 0 6px 9px -5px #26231866;
+}
+.macbook .laptop-base::before {
+  content: "";
+  display: block;
+  width: 16%;
+  height: 45%;
+  margin: auto;
+  border-radius: 0 0 10% 10% / 0 0 100% 100%;
+  background: linear-gradient(90deg, #7a7d84, #b1b5ba 9%, #c1c5cb 50%, #aeb1b7 91%, #757980);
+  box-shadow: inset 0 2px 3px #3c414955, 0 1px #fff8;
+}
+.macbook .laptop-base::after {
+  content: "";
+  position: absolute;
+  width: 96%;
+  left: 2%;
+  top: 88%;
+  height: 80%;
+  background: radial-gradient(ellipse at top, #31291d4d, transparent 72%);
+  filter: blur(3px);
+  z-index: -1;
+}
 
 figcaption {
   margin-top: 32px;
@@ -240,16 +492,19 @@ kbd:has(+ kbd) { margin-right: 4px }
 
 .landscape::after { left: auto; right: 4%; top: 23%; transform: scaleX(-1) scale(.8) }
 
-@media (max-width: 900px) {
-  .downloads { gap: 12px }
-  .downloads a { padding: 0 12px; gap: 6px }
-  .downloads svg { display: none }
-}
 
 @media (max-width: 800px) {
   .landscape::before, .landscape::after { display: none }
   main { margin-top: 65px }
   figure { margin-top: 70px }
+}
+
+@media (max-width: 720px) {
+  .install-actions { gap: 12px }
+  .install-actions > * { min-height: 52px; font-size: 15px }
+  #store-search, #guide-toggle { min-width: auto; gap: 7px; padding: 0 13px }
+  #store-search img { width: 25px; height: 25px }
+  #browsers summary { width: 44px }
 }
 
 @media (max-width: 640px) {
@@ -258,44 +513,60 @@ kbd:has(+ kbd) { margin-right: 4px }
   .brand img { width: 42px; height: 42px }
   nav { gap: 14px }
   nav a { gap: 5px; font-size: 13px }
+  nav .github + span { display: none }
+  .language { margin-left: 12px }
+  .language::before { margin-right: 4px }
+  .language svg { width: 16px; left: 12px }
+  #language { font-size: 13px; padding-left: 28px }
   nav svg { width: 17px; height: 17px }
-  main { margin-top: clamp(102px, 28vw, 137px) }
-  h1 { font-size: min(10.5vw, 54px) }
-  .jumper { top: -1.9em; right: 49%; width: 1.6em }
-  .coin { top: -1.75em; left: 56%; width: .6em }
-  h1::after { top: -2em; left: 61% }
-  h1::before { bottom: 1.7em; right: calc(49% + 1.55em) }
+  main { margin-top: clamp(48px, 13vw, 74px) }
+  h1 { font-size: min(9.6vw, 54px) }
+  h1:lang(en) { font-size: 5.7vw }
   .landscape {
     background: url("assets/meadow.svg") left bottom / 155% auto no-repeat,
                 url("assets/meadow.svg") right bottom / 155% auto no-repeat;
   }
-  .landscape::before, .landscape::after { display: block; width: 20vw; top: 120px }
-  .landscape::after { top: 150px }
-  p span { display: block }
-  p { font-size: clamp(13px, 4vw, 16px) }
-  .downloads { gap: 3vw; margin-top: 26px }
-  .downloads a { width: min(15vw, 64px); height: 50px; padding: 0; box-shadow: 2px 3px var(--ink) }
-  .downloads span { display: none }
+  #install { margin-top: 24px }
   figure { margin-top: 50px }
-  .window { border-radius: 11px; box-shadow: 3px 4px var(--ink) }
-  .toolbar { height: 32px; font-size: 11px; gap: 3px }
-  .toolbar svg { width: 12px }
-  .lights { left: 10px; gap: 4px }
-  .lights i { width: 9px; height: 9px; border-width: 1px }
+  .macbook .display::before { box-shadow: inset 0 0 0 1px #74767b, inset 0 0 0 2px #c8cad0 }
   figcaption { gap: 4vw; font-size: 12px; margin-top: 24px }
   kbd { min-width: 18px; padding: 0 4px; line-height: 18px; margin-right: 4px }
   body { padding-bottom: 100px }
 }
 
-@media (max-width: 374px) {
-  nav span { display: none }
+@media (max-width: 580px) {
+  .install-actions {
+    flex-direction: column;
+    align-items: stretch;
+    width: min(100%, 272px);
+    margin: auto;
+    gap: 14px;
+  }
+  #store-search { flex: auto; padding: 0 6px }
+  #guide-toggle { position: relative; padding: 0 44px 0 0 }
+  #guide-toggle .chevron { position: absolute; right: 13px }
+}
+
+@media (max-width: 430px) {
+  nav { gap: 10px }
+  .language { margin-left: 8px }
+  .language svg:first-child { display: none }
+  #language { padding-left: 6px; font-size: 12px }
+  .brand:lang(en) { font-size: 18px }
+  nav a { white-space: nowrap }
+  figcaption:lang(en) { flex-wrap: wrap; gap: 12px }
+}
+
+@media (max-width: 385px) {
+  nav a:first-child span { display: none }
+  nav a:first-child svg { width: 21px; height: 21px }
+  .brand { font-size: 18px }
+  .brand img { width: 34px; height: 34px }
   nav .github { width: 21px; height: 21px }
   figcaption { gap: 3vw }
 }
 
 @media (min-width: 801px) and (max-height: 800px) {
-  p { margin-top: 16px }
-  .downloads { margin-top: 24px }
   figure { margin-top: 44px }
   figcaption { margin-top: 26px }
 }

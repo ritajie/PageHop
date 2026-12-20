@@ -10,7 +10,7 @@ const game = fs.readFileSync(path.join(extension, 'game.js'), 'utf8');
 function checkManifest(value) {
   assert.equal(value.manifest_version, 3, 'Keep the Chrome background worker suspendable');
   assert.deepEqual(value.background, {service_worker: 'worker.js'}, 'Do not preload game code in the background');
-  assert.deepEqual([...value.permissions].sort(), ['activeTab', 'scripting'], 'Review new background capabilities');
+  assert.deepEqual([...value.permissions].sort(), ['activeTab', 'scripting', 'storage'], 'Review new background capabilities');
   for (const key of ['content_scripts', 'host_permissions', 'optional_host_permissions', 'optional_permissions']) {
     assert.equal((value[key] || []).length, 0, `${key} must not enable automatic page access`);
   }
@@ -66,10 +66,16 @@ function inspect(source, variant, page = false) {
   return {effects, clicks, context};
 }
 
+const registrations = [
+  'api.runtime.onStartup.addListener',
+  'api.runtime.onInstalled.addListener',
+  'api.storage.onChanged.addListener',
+  'api.action.onClicked.addListener',
+];
 function checkWorker(source, variant) {
   const {effects, clicks} = inspect(source, variant);
-  assert.deepEqual(effects, ['api.action.onClicked.addListener'],
-    'Without a toolbar click, only register its listener; no timers, page hooks, API work or network');
+  assert.deepEqual(effects, registrations,
+    'Only register toolbar and language listeners; no timers, page hooks, API work or network');
   assert.equal(clicks.length, 1);
   assert.equal(typeof clicks[0], 'function');
 }
@@ -90,7 +96,7 @@ for (const variant of ['chrome', 'browser']) {
 
 // Regression examples ensure these guards detect representative mistakes,
 // including guarded APIs, swallowed exceptions and Promise-deferred work.
-const registrations = 'const api = globalThis.browser ?? chrome; api.action.onClicked.addListener(() => {});';
+const baseline = 'const api = globalThis.browser ?? chrome;' + registrations.map(fn=>fn+'(() => {});').join('');
 const regressions = [
   ['immediate injection', "api.scripting.executeScript({target:{tabId:1},files:['game.js','start.js']});"],
   ['caught injection', 'try { api.scripting.executeScript({}); } catch {}'],
@@ -104,7 +110,7 @@ const regressions = [
   ['tab updates', 'api.tabs.onUpdated.addListener(() => {});'],
   ['tab activation', 'api.tabs.onActivated.addListener(() => {});'],
   ['page navigation', 'api.webNavigation.onCompleted.addListener(() => {});'],
-  ['browser startup', 'api.runtime.onStartup.addListener(() => {});'],
+  ['duplicate startup listener', 'api.runtime.onStartup.addListener(() => {});'],
   ['extension installation', 'api.runtime.onInstalled.addListener(() => {});'],
   ['persistent connection', "api.runtime.connect({name:'keep-alive'});"],
   ['network request', "fetch('https://example.invalid/telemetry');"],
@@ -117,10 +123,10 @@ const regressions = [
   ['nested deferred injection', 'Promise.resolve().then(() => Promise.resolve().then(() => api.scripting.executeScript({})));'],
 ];
 for (const variant of ['chrome', 'browser']) {
-  checkWorker(registrations, variant);
+  checkWorker(baseline, variant);
   for (const [name, extra] of regressions) {
-    assert.throws(() => checkWorker(registrations + extra, variant),
-      /Without a toolbar click/, `${variant}: missed ${name}`);
+    assert.throws(() => checkWorker(baseline + extra, variant),
+      /Only register toolbar/, `${variant}: missed ${name}`);
   }
   for (const [name, extra] of [
     ['eager canvas', "document.createElement('canvas');"],
@@ -145,4 +151,4 @@ for (const [key, value] of [
   assert.throws(() => checkManifest({...manifest, [key]: value}), assert.AssertionError,
     `Missed manifest regression: ${key}`);
 }
-console.log('Inactive extension: toolbar-only worker, lazy game setup and regression guards passed');
+console.log('Inactive extension: toolbar-only injection, lazy game setup and regression guards passed');

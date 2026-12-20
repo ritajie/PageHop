@@ -9,6 +9,7 @@ Thumbs.db
 
 # Scratch files, test outputs and packages
 /work/
+/output/playwright/
 /dist/
 /build/
 coverage/
@@ -21,6 +22,10 @@ __pycache__/
 *.crx3
 *.xpi
 **/PageHop/_metadata/
+
+# Local Chrome store screenshots
+/outputs/store/chrome-0.12.0/
+/outputs/store/chrome-example/
 
 # Local publishing credentials
 .env

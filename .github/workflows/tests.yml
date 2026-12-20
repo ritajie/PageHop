@@ -22,12 +22,14 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           mkdir -p dist/PageHop
+          python3 scripts/package.py
+          cp outputs/Install-PageHop*.zip dist/
           cp web/home.html dist/index.html
           cp web/index.html dist/demo.html
           cp web/home.css dist/
           cp -R web/assets dist/
           cp outputs/store/privacy.html LICENSE dist/
-          cp outputs/PageHop/{game.js,start.js,48.png,128.png} dist/PageHop/
+          cp outputs/PageHop/{language.js,game.js,start.js,48.png,128.png} dist/PageHop/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -74,5 +76,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "PageHop $GITHUB_REF_NAME" --generate-notes \
-            --notes "下载 PageHop-Demo.zip，解压后在 Chrome 中加载 PageHop 文件夹。store.zip 供商店上传使用。[在线试玩](https://pagehop.orange-flute-6729.chatgpt.site/)" \
-            outputs/PageHop-Demo.zip outputs/PageHop-*-store.zip
+            --notes "Chrome 和 Edge 请下载 Install-PageHop.zip，解压后加载其中的 PageHop 文件夹。Firefox 和 Safari 的临时安装包带有浏览器后缀。store.zip 供商店上传使用。[安装教程](https://ritajie.github.io/PageHop/#install)" \
+            outputs/Install-PageHop*.zip outputs/PageHop-*-store.zip

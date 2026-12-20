@@ -13,7 +13,7 @@ function part(start, end) {
 const physics = [
   part('  let raf', '  const colors'),
   part('  const loads=', '  const fields='),
-  part('  const gravity', '  const english='),
+  part('  const gravity', '  const quotesByLanguage='),
   part('  const actions=', '  let dead='),
 ].join('\n');
 
