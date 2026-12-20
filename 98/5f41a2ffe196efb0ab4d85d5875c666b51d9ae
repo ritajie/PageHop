@@ -1,0 +1,133 @@
+tests/game.cjs
+  s_23c87f85211846::t_768a53d7cdaca0 492,859-860,869,871
+tests/viewport.cjs
+  s_23c87f85211846::t_6de7fc7dbed98b 38-39,43,79
+  s_23c87f85211846::t_5802d721a29bc5 35-37,40,76-78,80-113,115-116,119
+tests/placeholder.cjs
+  s_23c87f85211846::t_e1e8cf90fe38d6 117
+outputs/PageHop/game.js
+  s_23c87f85211846::t_53503d474b25cb 150,162-163,1464-1470,1472-1474,1881
+  s_23c87f85211846::t_faa1f9b796f9fa 361-372,388-391,425,452
+tests/bugs.cjs
+  s_23c87f85211846::t_5b27ee20affd53 149
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "985f41a2ffe196efb0ab4d85d5875c666b51d9ae",
+  "prompts": {},
+  "sessions": {
+    "s_23c87f85211846": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a292a9-86fb-7990-b604-a708e974acf4",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.input_tokens": "74711",
+        "tlab.token_usage.output_tokens": "6750",
+        "tlab.session_started_at": "2026-12-20T08:55:43Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"e94485b7b99aef3bbf45e2f9504f65e1348375e2ddb383d24f8fa2d810c9fede\",\"start_ms\":1797756943518,\"end_ms\":1797757026510,\"method\":\"native_interval\"},{\"source_key\":\"d25a589c11a12cf887453377b886acef7cee5bb4bcb938eb6a4e38593089af46\",\"start_ms\":1797757040277,\"end_ms\":1797757291327,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"d7121f368c8cd1639e37a0ed48f0ed46386b162b2e579f3ac90f43f216934b67\",\"reason\":\"missing_boundary\",\"start_ms\":1797757444966}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797753600,64007,5102,988254,0],[1797757200,10704,1648,1007845,0]]}",
+        "tlab.token_usage.cache_read_tokens": "1996099"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 32
+          }
+        ]
+      },
+      "deletions": {
+        "human": 1,
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/placeholder.cjs",
+      "new_path": "tests/placeholder.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/viewport.cjs",
+      "new_path": "tests/viewport.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 48
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_23c87f85211846",
+            "lines": 3
+          }
+        ]
+      }
+    }
+  ]
+}
