@@ -1,7 +1,0 @@
----
-{
-  "schema_version": "authorship/3.1.0",
-  "tlab_version": "1.1.5",
-  "base_commit_sha": "8f3603075591e3c5aff9cab5d9e4c2550bddd677",
-  "prompts": {}
-}
