@@ -271,6 +271,7 @@ async function testGame(lang) {
   x=220;y=260;
   placeBug({x:380,y:y-foot,kind:'bombardier',facing:-1,ledge:ground});
   wander(bugs[0]);keys.add('ArrowRight');
+  x=bugs[0].x;touchBug(bugs[0],220,260);
   function simulate(){
     const oldX=x,oldY=y;
     step(1/120);advanceBug(oldX,oldY,1/120);
@@ -319,12 +320,12 @@ async function testGame(lang) {
     wander(h);h.waitUntil=age;
     simulate();
     assert.ok(!h.alert && h.flight);
-    h.x=x-side*270;h.y=y-16;h.facing=side;
+    h.x=x-side*320;h.y=y-16;h.facing=side;
     simulate();
     assert.ok(h.alert && !h.flight);
     const at=h.alert.at;
     for(let i=0;i<94;i++)simulate();
-    assert.equal(h.x,x-side*270);
+    assert.equal(h.x,x-side*320);
     assert.equal(h.y,y-16);
     assert.equal(needles.length,0);
     assert(h.alert);
@@ -333,7 +334,7 @@ async function testGame(lang) {
   for(const side of [-1,1]){
     const {h,at}=encounter(side);
     // Shift during wind-up, then stay still so the new aim point must be hit.
-    x-=side*60;
+    x-=side*10;
     for(let i=0;i<4 && !needles.length;i++)simulate();
     assert.equal(needles.length,1);
     assert(age-at>=.8 && age-at<.82);
@@ -343,7 +344,7 @@ async function testGame(lang) {
     assert(Math.abs(Math.hypot(tip.x-h.x,tip.y-h.y)-stingerReach)<.001);
     assert(Math.abs((tip.x-h.x)*tip.dy-(tip.y-h.y)*tip.dx)<.001);
     const startY=tip.y,launchDy=tip.dy;
-    assert(Math.abs((x-tip.x)/tip.dx-.6)<1e-9);
+    assert(Math.abs((x-tip.x)/tip.dx-(310/420+.1))<1e-9);
     const fired=age;
     for(let i=0;i<20;i++)simulate();
     assert(needles[0].y<startY-3);
@@ -359,7 +360,7 @@ async function testGame(lang) {
     keys.add(side>0?'ArrowLeft':'ArrowRight');
     for(let i=0;i<20;i++)simulate();
     assert((x-beforeHit)*side>50 && y<280 && !score);
-    assert(h.alert);
+    assert(Math.hypot(x-h.x,y-16-h.y)>hornetRange && !h.alert);
   }
   // Jump after the launch. The projectile must fly through the former spot.
   const duel=encounter();
@@ -367,7 +368,7 @@ async function testGame(lang) {
   const needle=needles[0];
   const speed=needle.dx;
   hitBug(duel.h,null);
-  for(let i=0;i<50;i++)simulate();
+  for(let i=0;i<70;i++)simulate();
   buffer=.13;
   for(let i=0;i<48;i++)simulate();
   assert.equal(needle.dx,speed);
@@ -380,31 +381,22 @@ async function testGame(lang) {
   x=flanked.x-100;
   simulate();
   assert(!flanked.alert && flanked.flight && !needles.length);
-  // Holding forward at full speed should lead to repeated hits, even up close.
+  // A frontal rush inside the shared sight threshold cancels the warning
+  // and sends the hornet away instead of firing at point-blank range.
   for(const side of [-1,1]){
-    for(const distance of [100,350]){
-      reset();
-      ground={a:0,b:800,h:300};platforms=[ground];
-      x=400+side*distance;y=ground.h;vx=-side*255;
-      const h=placeBug({kind:'hornet',x:400,y:y-16,facing:side,waitUntil:age});
-      keys.add(side>0?'ArrowLeft':'ArrowRight');
-      let hits=0;
-      for(let i=0;i<320 && !h.flight;i++){
-        const incoming=vx*side<0;
-        simulate();
-        if(incoming && knockback>0)hits++;
-        assert.equal(bugs[0],h);
-        assert((x-h.x)*side>contactRadius);
-      }
-      assert(hits>=2 && h.flight?.evading);
-    }
+    const {h}=encounter(side);
+    x=h.x+side*60;
+    simulate();
+    assert(!h.alert && h.flight?.evading && !needles.length);
+    assert.equal(h.facing,-side);
+    assert.equal(score,0);
   }
   // Count launches independently of hits. A retreat must last three seconds
-  // even if the robot stays nearby, and only an in-range target draws it back.
+  // even if the robot stays nearby; cooldown never grants rearward vision.
   for(const nearby of [true,false]){
     reset();
     ground={a:0,b:800,h:300};platforms=[ground];
-    x=530;y=ground.h;
+    x=730;y=ground.h;
     const h=placeBug({kind:'hornet',x:400,y:y-16,facing:1,waitUntil:age});
     function burst(){
       let fired=0;
@@ -428,18 +420,15 @@ async function testGame(lang) {
     const gap=Math.hypot(x-h.x,y-16-h.y);
     assert.equal(gap<=350,nearby);
     for(let i=0;i<2;i++)simulate();
-    if(nearby){
-      assert(h.alert && !h.flight);
-      assert(Math.abs(h.alert.at-lastShot-3)<.01);
-      for(let i=0;i<48;i++)simulate();
-      assert(Math.hypot(x-h.x,y-16-h.y)<gap-15);
-      burst();
-    }else{
-      assert(!h.alert && !needles.length);
-      x=h.x-h.facing*100;
-      simulate();
-      assert(!h.alert,'after leaving range, normal front-only detection resumes');
-    }
+    assert(!h.alert && !needles.length,'cooldown must not detect the blind side');
+    // Only moving into its actual field of view can start another warning.
+    // Recenter so the longer frontal approach stays inside the viewport.
+    h.x=400;h.y=284;
+    x=h.x+h.facing*320;y=h.y+16;
+    simulate();
+    assert(h.alert && !h.flight);
+    assert(age-lastShot>=3);
+
   }
   // A crossing bullet and stinger both survive. Shooting down the hornet
   // doesn't cancel its already launched stinger.
@@ -459,9 +448,9 @@ async function testGame(lang) {
   const {h:held}=encounter();
   draw();
   held.handle.onpointerdown(pointer(held.x,held.y));
-  held.handle.onpointermove(pointer(210,180));
+  held.handle.onpointermove(pointer(80,180));
   assert(!held.alert && held.held);
-  held.handle.onpointerup(pointer(210,180));
+  held.handle.onpointerup(pointer(80,180));
   assert(!held.falling && !held.ledge);
   for(let i=0;i<150 && !needles.length;i++)simulate();
   assert.equal(needles.length,1);
@@ -503,8 +492,7 @@ async function testGame(lang) {
   html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true,getRootNode:()=>document};
   scan();
 
-  // A feeding hornet ignores the blind side. A frontal approach interrupts
-  // even the final bite, restores the letter and starts an airborne attack.
+  // Both sides are ignored throughout a meal, including the final bite.
   for(const side of [-1,1]){
     ground=platforms[0];x=480-side*100;y=ground.h;
     const h=placeBug({kind:'hornet',x:480,y:y-foot,facing:side,waitUntil:age});
@@ -514,16 +502,14 @@ async function testGame(lang) {
     simulate();
     assert(h.target===meal && !h.alert && holes.has(meal.range));
     const restingY=h.y;
+    x=h.x+side*55;
+    for(let i=0;i<120;i++)simulate();
+    assert(h.target===meal && !h.alert && !needles.length);
+    assert.equal(h.y,restingY);assert.equal(h.facing,side);
     meal.arrival=age-biteTime;
-    x=h.x+side*130;
     simulate();
-    assert(!h.target && h.alert && !holes.has(meal.range) && !eaten);
-    assert(foodAt(food[0],meal.x));
-    for(let i=0;i<25;i++)simulate();
-    assert(h.y<restingY && h.alert && !needles.length);
-    for(let i=0;i<75;i++)simulate();
-    assert.equal(needles.length,1);
-    assert.equal(needles[0].side,side);
+    assert(!h.target && !h.alert && eaten===1);
+    assert.equal(cuts.get(meal.node).length,1);
     reset();
   }
   ground=platforms[0];x=380;y=ground.h;
@@ -616,6 +602,7 @@ async function testGame(lang) {
     scan();
     assert.equal(platforms.length,2);
     assert.ok(!platforms.some(s=>covers(s,ant.load.x)));
+    x=700; // Stay behind the ant after it turns to carry the letter.
     return ant;
   }
   const ant=hungryAnt(),cargo=ant.load;
@@ -700,7 +687,9 @@ async function testGame(lang) {
   // On short lines, turn at the edge and put the letter on the roomier side.
   const turning=hungryAnt(),short=turning.load;
   turning.ledge={...turning.ledge,a:406};
-  runFrames(140);
+  runFrames(65);
+  land(short);x=short.x; // Ride above its sightline while testing edge placement.
+  runFrames(75);
   assert.ok(turning.facing===1 && turning.load===short);
   runFrames(45);
   assert.ok(short.resting && short.x>=406 && short.x<480 && !turning.load);
@@ -752,18 +741,17 @@ async function testGame(lang) {
   assert.equal(cuts.get(html.firstChild).length,1);
   reset();
 
-  // A feeding beetle turns back to its food after each burst. Holding Right
-  // must not sneak through, even starting one step away at full speed.
-  ground=platforms[0];x=588;y=ground.h;vx=255;
+  // Feeding ignores proximity, but an actual frontal collision still sprays.
+  ground=platforms[0];x=550;y=ground.h;
   const defender=placeBug({x:612,y:y-foot,kind:'bombardier',facing:-1,ledge:ground});
-  startMeal(bugs[0],foodAt(food[0],bugs[0].x-11));keys.add('ArrowRight');
-  let repels=0;
-  for(let i=0;i<480 && bugs[0];i++){
-    const incoming=vx>0;
-    simulate();
-    if(incoming && vx<0)repels++;
-  }
-  assert.ok(bugs[0]===defender && score===0 && repels>=3,'consecutive frontal rushes');
+  const dinner=foodAt(food[0],defender.x-11);
+  startMeal(defender,dinner);
+  for(let i=0;i<120;i++)simulate();
+  assert(defender.target===dinner && !defender.alert && !blasts.length && !knockback);
+  keys.add('ArrowRight');
+  for(let i=0;i<60 && !knockback;i++)simulate();
+  assert(bugs[0]===defender && score===0 && knockback>0 && blasts.length);
+  assert.equal(defender.target,dinner);
   reset();
 
   // Removing a sibling must not interrupt a drag or redirect it to another bug.

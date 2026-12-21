@@ -1318,8 +1318,9 @@ window.__pageHopStart = () => {
   const roachDownTime=2, roachRunTime=4;
   const roachDown=bug=>bug.kind==='roach' && bug.downUntil>age;
   const roachRunning=bug=>bug.kind==='roach' && bug.runUntil>age;
-  const avoidRadius=82, sight=120, turnTime=.12, sprayTime=.30;
+  const avoidRadius=300, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
+  const startledTime=.7, lookTime=.18;
   const biteTime=15, respawn=.72, dropChance=.1, foot=9;
   const carryChance=.5, liftTime=3, carryTime=5, lowerTime=.9;
   const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
@@ -1332,6 +1333,26 @@ window.__pageHopStart = () => {
   const covers=(p,cx)=>p.a<=cx && cx<p.b;
   const sameLine=(a,b)=>a.icon||b.icon ? a.node===b.node :
     a.flow===b.flow && Math.abs(a.h-b.h)<3;
+
+  function seesRobot(bug,radius=avoidRadius){
+    if(dead || bug.target || (x-bug.x)*bug.facing<=0)return false;
+    const dx=x-bug.x,dy=y-16-bug.y;
+    return isFlier(bug.kind)||bug.flight ? Math.hypot(dx,dy)<radius :
+      Math.abs(dx)<radius && Math.abs(dy)<33;
+  }
+  function avoidRobot(bug){
+    if(age<bug.waitUntil || bug.falling || roachDown(bug) || bug.shellUntil || bug.slide ||
+       (bug.load && (!bug.load.lifted || bug.load.placing)) || !seesRobot(bug))return;
+    bug.alert=null;
+    bug.facing*=-1;
+    bug.fleeUntil=age+startledTime;
+    if(isFlier(bug.kind)||bug.flight){
+      dodgeFlight(bug,bug.x-x,bug.y-y+16);
+    }else{
+      // Hold the new heading briefly, including when trapped at a text edge.
+      bug.waitUntil=age+lookTime;
+    }
+  }
 
   function bugLanding(bug){
     if(isFlier(bug.kind))return null;
@@ -1362,7 +1383,7 @@ window.__pageHopStart = () => {
       const inset=Math.min(16,(p.b-p.a)/2);
       const ex=clamp(bug.x+bug.facing*100,p.a+inset,p.b-inset),ey=p.h-foot;
       const distance=Math.hypot(ex-bug.x,ey-bug.y);
-      if(distance<48 || distance>180 || (!dead && Math.hypot(ex-x,ey-y+16)<avoidRadius))continue;
+      if(distance<48 || distance>180 || (seesRobot(bug) && Math.hypot(ex-x,ey-y+16)<avoidRadius))continue;
       spots.push({ex,ey});
     }
     const spot=choose(spots);
@@ -1551,7 +1572,7 @@ window.__pageHopStart = () => {
         const cy=p.h-foot,dist=Math.hypot(cx-bug.x,cy-bug.y);
         if(dist<42)continue;
         const occupied=bugs.some(b=>b!==bug && Math.hypot((b.flight?.ex??b.x)-cx,(b.flight?.ey??b.y)-cy)<45);
-        const unsafe=!dead && Math.hypot(cx-x,cy-y+16)<avoidRadius;
+        const unsafe=seesRobot(bug) && Math.hypot(cx-x,cy-y+16)<avoidRadius;
         const rank=(Math.abs(cy-bug.y)>12?4:0)-(occupied?5:0)-(unsafe?7:0)
           +Math.min(1,dist/150)-dist/1000+Math.random()*.6;
         if(rank>best){best=rank;ex=cx;ey=cy}
@@ -1588,6 +1609,8 @@ window.__pageHopStart = () => {
     t.arrival=age;
     t.duration=bug.kind==='worm'?5:biteTime;
     bug.target=t;
+    bug.alert=null;
+    bug.fleeUntil=0;
     bug.flight=null;
   }
   function hideLetter(range){
@@ -1746,43 +1769,25 @@ window.__pageHopStart = () => {
     const progress=alert.lastShot==null ? (tick-alert.at)/aimTime : (tick-alert.lastShot)/shotInterval;
     return Math.min(1,progress);
   }
-  function aimHornet(bug,dt){
+  function aimHornet(bug){
     if(age<(bug.readyAt??0))return;
-    // Check once behind us after retreating. Normal patrols only look ahead.
-    const returning=bug.readyAt!=null && !bug.target;
     bug.readyAt=null;
-    const distance=Math.hypot(x-bug.x,y-16-bug.y);
-    const ahead=(x-bug.x)*bug.facing;
-    if(distance>hornetRange || (!returning && (bug.alert?ahead<0:ahead<=0))){
+    if(!seesRobot(bug,hornetRange)){
       bug.alert=null;
       return;
     }
     if(!bug.alert){
-      if(returning)bug.facing=Math.sign(x-bug.x)||bug.facing;
-      bug.alert={at:age,count:0,returning};
+      bug.alert={at:age,count:0};
       bug.flight=null;
-      if(bug.target){
-        bug.alert.takeoffY=bug.y;
-        releaseBite(bug);
-      }
     }
     const a=bug.alert;
-    if(a.takeoffY!=null)bug.y=Math.max(16,a.takeoffY-18*ease((age-a.at)/.2));
-    // Close some of the gap during the warning, then hover for the burst.
-    if(a.returning && !a.count && distance>avoidRadius){
-      const fraction=pace.hornet*dt/distance;
-      bug.x+=(x-bug.x)*fraction;
-      bug.y+=(y-16-bug.y)*fraction;
-    }
     // Aim the abdomen along the initial tangent of a shallow ballistic arc.
     const dx=x-bug.x,dy=y-16-bug.y,side=bug.facing;
     const time=clamp(Math.hypot(dx,dy)/420+.1,.34,.95);
     const g=Math.min(needleGravity,8*Math.max(0,Math.min(bug.y,y-16)-8)/(time*time));
     const rise=dy-g*time*time/2;
     a.tilt=-Math.atan2(rise,Math.abs(dx));
-    // A close rush can cut short the first warning, never the reload.
-    const urgent=a.lastShot==null && distance<=2*stingerReach;
-    if(!urgent && hornetCharge(a,age)<1)return;
+    if(hornetCharge(a,age)<1)return;
     a.lastShot=age;
     // Launch from the extended tip. Never shoot through a close target.
     const offset=Math.min(.95,stingerReach/(Math.hypot(dx,rise)||1));
@@ -1818,6 +1823,7 @@ window.__pageHopStart = () => {
       bug.facing=bug.alert.side;
       bug.alert=null;
     }
+    if(bug.target || bug.fleeUntil>age || (!bug.alert && age<bug.waitUntil))return;
     const dx=x-bug.x,dy=y-16-bug.y;
     const level=ground?Math.abs(y-bug.y-foot)<18:Math.abs(dy)<23;
     if(!bug.alert){
@@ -1834,7 +1840,7 @@ window.__pageHopStart = () => {
       spray(bug,a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
   function snailHidden(bug){
-    return bug.shellUntil>age && !(bug.peekUntil>age);
+    return bug.shellUntil>age;
   }
   function hideSnail(bug){
     if(bug.shellUntil>age)return;
@@ -1843,14 +1849,7 @@ window.__pageHopStart = () => {
   }
   function snailStep(bug,dt){
     if(!bug.shellUntil || age>=bug.shellUntil){
-      const emerged=!!bug.shellUntil;
       bug.shellUntil=0;
-      const ahead=(x-bug.x)*bug.facing;
-      if(!dead && ahead>0 && ahead<avoidRadius && Math.abs(bug.y-y+16)<33){
-        hideSnail(bug);
-        // The snail is vulnerable while its head is visible.
-        if(emerged)bug.peekUntil=age+.1;
-      }
     }
     if(!bug.slide)return;
     if(!bug.ledge){bug.slide=0;return}
@@ -1863,17 +1862,13 @@ window.__pageHopStart = () => {
   function crawl(bug,dt){
     const p=bug.ledge,width=p.b-p.a;
     const running=roachRunning(bug);
-    const dxToPlayer=bug.x-x;
-    const distance=bug.kind==='bombardier'?sight:avoidRadius;
-    const flee=running || (!bug.load && !dead && Math.abs(dxToPlayer)<distance && Math.abs(bug.y-y+16)<33);
-    // Keep facing the previous attacker while it is airborne from the blast.
-    if(flee && bug.kind==='bombardier' && dxToPlayer*bug.facing<0)return;
-    if(flee && dxToPlayer && !dead)bug.facing=Math.sign(dxToPlayer);
+    const flee=running || bug.fleeUntil>age;
     const edge=bug.facing>0?p.b-.01:p.a;
-    // At a dead end, wait instead of turning towards the player or
-    // re-rolling the drop chance every frame.
+    // A blocked edge turns normally. Remember it until we actually walk away,
+    // so looking back at the robot cannot reroll the drop chance every frame.
     if(bug.corner===bug.facing && Math.abs(edge-bug.x)<.1){
-      if(!flee)bug.facing*=-1;
+      bug.facing*=-1;
+      bug.waitUntil=age+.25+Math.random()*.35;
       return;
     }
     // Inspect only the glyph at the mouth, never one across an empty gap.
@@ -1907,7 +1902,7 @@ window.__pageHopStart = () => {
       fall(bug);
     }else{
       bug.corner=bug.facing;
-      if(!flee)bug.facing*=-1;
+      bug.facing*=-1;
       bug.waitUntil=age+.25+Math.random()*.35;
     }
   }
@@ -1937,6 +1932,7 @@ window.__pageHopStart = () => {
       cx=clamp(2*mx-cx,12,W-12);
       cy=clamp(2*my-cy,12,H-12);
     }
+    if(evading && (cx-ax)*(ax-x)<0)cx=ax;
     let length=(Math.hypot(cx-ax,cy-ay)+Math.hypot(ex-cx,ey-cy)+len)/2;
     let lengths=null;
     if(bug.kind==='roach'){
@@ -1967,16 +1963,19 @@ window.__pageHopStart = () => {
       const clearance=Math.hypot(px-x,py-y+16);
       if(clearance>best){best=clearance;ex=px;ey=py}
     }
-    if(best>0)setFlight(bug,ex,ey,null,true);
-    else bug.flight=null;
+    if(best>0){
+      setFlight(bug,ex,ey,null,true);
+      bug.facing=Math.sign(dx)||bug.facing;
+    }else bug.flight=null;
   }
   function planFlight(bug){
     if(!roachRunning(bug) && age>=bug.hungryAt && food.length){
-      const safe=dead?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
+      const aware=seesRobot(bug);
+      const safe=!aware?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
       const near=safe.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
       const p=choose(near.length?near:safe);
       const t=p&&foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
-      if(t && (dead || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
+      if(t && (!aware || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
         const aim=t.x>W-24?-1:t.x<24?1:t.x>=bug.x?1:-1;
         setFlight(bug,t.x-aim*8,t.y,t);
         return;
@@ -1987,13 +1986,6 @@ window.__pageHopStart = () => {
       clamp(bug.y+Math.random()*114-76,42,H-32),null);
   }
   function flyStep(bug){
-    const dx=bug.x-x,dy=bug.y-y+16;
-    const route=bug.flight;
-    if(!dead && Math.hypot(dx,dy)<avoidRadius && (!route?.evading ||
-        dx*(route.ex-bug.x)+dy*(route.ey-bug.y)<-.01)){
-      dodgeFlight(bug,dx,dy);
-      if(!bug.flight)return;
-    }
     if(!bug.flight)planFlight(bug);
     const f=bug.flight;
     if(!followCurve(bug))return;
@@ -2097,9 +2089,10 @@ window.__pageHopStart = () => {
     }
     const prevX=bug.x,prevY=bug.y;
     wakeRoach(bug);
-    // A pending page rescan pauses roaming, never the response to a rush.
+    // Only a visible robot can start a reaction; eating takes priority.
+    avoidRobot(bug);
     if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
-    if(!dead && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug,dt);
+    if(!dead && !bug.target && !(bug.fleeUntil>age) && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug);
     if(bug.kind==='snail')snailStep(bug,dt);
     const preparing=preparingBirth(bug);
     if(preparing && bug.target)releaseBite(bug);

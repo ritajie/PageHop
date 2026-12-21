@@ -293,58 +293,86 @@ return {firstTouch,test(){
     x=px;y=py;age+=1/120;advanceBug(oldX,oldY,1/120);
   }
   bugs.length=0;syncBug(row);
+  // Every species sees only its front and ignores the robot while eating.
+  for(const kind of types){
+    for(const side of [-1,1]){
+      place(kind,320,side);
+      const bug=bugs[0];
+      bug.birthAt=age+100;
+      robotAt(320-side*55);tick();
+      assert.equal(bug.facing,side,kind+' must ignore its blind side');
+      assert(!bug.alert && !bug.fleeUntil && !bug.shellUntil,kind);
+      robotAt(bug.x+side*55,bug.y+16);tick();
+      assert.equal(bug.facing,-side,kind+' must turn away from a visible robot');
+      assert(bug.fleeUntil>age,kind);
+      assert(!bug.alert && !bug.shellUntil,kind+' flees before special defenses');
+      if(isFlier(kind))assert(bug.flight?.evading,kind);
+      else{
+        const before=bug.x;
+        advance(.25);
+        assert((bug.x-before)*side<0,kind+' must move away after turning');
+      }
+      robotAt(10,490);
+      place(kind,310,side);
+      const eater=bugs[0];eater.birthAt=age+100;
+      const meal=foodAt(food[0],side>0?321:299);
+      startMeal(eater,meal);advance(1.1);
+      const at=eater.x,stage=meal.stage;
+      for(const approach of [-side,side]){
+        robotAt(at+approach*55,eater.y+16);advance(1.1);
+        assert.equal(eater.target,meal,kind+' keeps eating');
+        assert.equal(eater.x,at,kind);assert.equal(eater.facing,side,kind);
+        assert(!eater.alert && !eater.shellUntil && !eater.fleeUntil,kind);
+        assert(holes.has(meal.range),kind+' preserves its partial bite');
+      }
+      assert(meal.stage>stage,kind+' continues chewing');
+      releaseBite(eater);
+    }
+  }
+  // Detection has a strict front, range and vertical limit. A glimpse is not
+  // continuous tracking: moving around behind a fleeing bug does not retarget it.
+  for(const [px,py] of [[620,157],[375,190],[320,205]]){
+    place('beetle',320);robotAt(px,py);tick();
+    assert.equal(bugs[0].facing,1);assert(!bugs[0].fleeUntil);
+  }
+  place('beetle',320);robotAt(375);tick();
+  const escaping=bugs[0];
+  robotAt(escaping.x+65);advance(.3);
+  assert.equal(escaping.facing,-1);assert(escaping.x<320);
+  // Short-flight species use the same field of view while airborne.
+  for(const kind of ['aphid','roach']){
+    place(kind,320);const flier=bugs[0];flier.ledge=null;
+    flier.birthAt=age+100;
+    setFlight(flier,410,141,null);
+    const route=flier.flight;
+    robotAt(265,157);tick();
+    assert.equal(flier.flight,route);assert(!flier.fleeUntil);
+    robotAt(flier.x+55,flier.y+16);tick();
+    assert(flier.flight.evading);assert.equal(flier.facing,-1);
+    robotAt(10,490);advance(flier.flight.duration+.1);
+    assert(!flier.flight && (flier.ledge || flier.falling));
+  }
+  place('aphid',320);bugs[0].young=true;
+  robotAt(265);tick();assert.equal(bugs[0].facing,1);
+  robotAt(375);tick();assert.equal(bugs[0].facing,-1);
+  // Snails still retract on physical frontal contact and can be pushed in-shell.
   for(const side of [-1,1]){
     place('snail',320,side);
     const snail=bugs[0],points=score;
+    robotAt(320+side*60);
     const exposed=render(()=>drawBug(snail)).pixels;
-    robotAt(320+side*55);tick();
+    // Direct contact has no earlier frame in which to see and dodge the rush.
+    x=320;touchBug(snail,320+side*60,150);
     const until=snail.shellUntil;
     assert.equal(until,age+3);
-    const tucked=render(()=>drawBug(snail)).pixels;
-    assert.notDeepEqual(tucked,exposed);
-    advance(1);
-    assert.equal(snail.x,320);
-    assert.equal(snail.facing,side);
-    // Swept contact from the front pushes the shell and blocks crossing it.
-    moveTo(320-side*60);
-    assert((x-snail.x)*side>0 && bugs[0]===snail && score===points);
-    advance(.2);
+    assert.equal(score,points);assert.equal(bugs[0],snail);
+    assert.notDeepEqual(render(()=>drawBug(snail)).pixels,exposed);
+    robotAt(10,490);advance(.2);
     assert(Math.abs(snail.x-(320-side*36))<.01);
     assert.equal(snail.shellUntil,until);
-    assert.equal(snail.slide,0);
-    age=until-.01;tick();
-    assert.equal(snail.shellUntil,until);
-    tick();
-    assert.equal(snail.shellUntil,age+3,'guard again if the front is occupied');
-    assert.notDeepEqual(render(()=>drawBug(snail)).pixels,tucked,'peek out at three seconds');
-    advance(.15);
-    assert.deepEqual(render(()=>drawBug(snail)).pixels,tucked);
-    robotAt(snail.x-side*56);
-    advance(2.86);
-    assert(!snail.shellUntil,'a robot behind the snail cannot keep it hidden');
+    age=until;tick();
+    assert(!snail.shellUntil,'the shell opens after three seconds');
     assert.equal(score,points);
-    for(const [dx,dy] of [[-side*65,0],[0,-80],[0,80],[side*60,-60],[-side*60,60]]){
-      place('snail',320,side);
-      robotAt(320+side*60);tick();
-      const shell=bugs[0];
-      assert(shell.shellUntil>age);
-      robotAt(320+dx,150+dy);
-      dir=side;
-      moveTo(320,150);
-      assert(bugs[0]===shell && score===points && !knockouts.length);
-      if(!dy)assert((x-shell.x)*side<0,'a rear shove must not cross the shell');
-      advance(.2);
-      assert.equal(shell.facing,side);
-      assert(Math.abs(shell.x-(320+36*(Math.sign(-dx)||dir)))<.01);
-    }
-    // The head is exposed even during the brief peek with the robot in front.
-    place('snail',320,side);
-    robotAt(320+side*50);tick();
-    age=bugs[0].shellUntil;tick();
-    assert.notDeepEqual(render(()=>drawBug(bugs[0])).pixels,tucked);
-    moveTo(320,150);
-    assert(!bugs.length && score===points+1);
-    robotAt(10,490);finishFall();
     for(const [dx,dy,attack] of [[-side*65,0,'side'],[0,-80,'down'],[0,80,'up']]){
       place('snail',320,side);
       robotAt(320+dx,150+dy);
@@ -354,57 +382,33 @@ return {firstTouch,test(){
       robotAt(10,490);finishFall();
     }
   }
-  place('snail',310);
-  const interrupted=foodAt(food[0],321);
-  startMeal(bugs[0],interrupted);
-  advance(2);
-  assert(holes.has(interrupted.range));
-  robotAt(365);tick();
-  assert(!bugs[0].target && !holes.has(interrupted.range));
-  robotAt(10,490);advance(3.01);
-  assert(!bugs[0].shellUntil && bugs[0].x>310);
-  assert(types.includes('bombardier'));
-  place('bombardier',280);robotAt(420);advance(.4);
-  assert.equal(bugs[0].facing,1);assert.equal(knockback,0);assert.equal(blasts.length,0);
-  for(const side of [1,-1]){
-    blasts.length=0;
-    if(side>0){
-      place('bombardier',320,side);robotAt(417);
-    }else{
-      place('bombardier',335,side);robotAt(210);vx=120;
+  // All species react across the expanded range, but never to the blind side.
+  for(const kind of types){
+    for(const side of [-1,1]){
+      for(const distance of [140,250,299]){
+        place(kind,400,side);robotAt(400-side*distance,157);tick();
+        assert.equal(bugs[0].facing,side,kind+' ignores a robot behind it');
+        assert(!bugs[0].fleeUntil,kind);
+        robotAt(bugs[0].x+side*distance,bugs[0].y+16);tick();
+        assert.equal(bugs[0].facing,-side,kind+' flees inside 300px');
+        assert(bugs[0].fleeUntil>age && !bugs[0].alert,kind);
+      }
+      place(kind,400,side);robotAt(400+side*300,157);tick();
+      assert(!bugs[0].fleeUntil,kind+' does not flee at the 300px boundary');
     }
-    // An approaching robot and a stationary one both trigger the warning turn.
-    for(let i=0;i<20;i++)moveTo(x+vx/120);
-    assert.equal(bugs[0].facing,-side);
-    assert.equal(vy,0);assert.equal(knockback,0);assert.equal(blasts.length,0);
-    for(let i=0;i<24&&!knockback;i++)moveTo(x+vx/120);
-    assert(vx*side>0 && vy<0 && knockback>0,'the blast pushes out and up');
-    assert.equal(ground,null);assert.equal(blasts.at(-1).side,side);
   }
-  // Rush from either side, including inside the warning distance and while
-  // waiting for a layout rescan. The turn must not expose the guarded side.
+  blasts.length=0;
+  // Physical frontal contact still sprays, including during a pending scan.
   for(const side of [-1,1]){
-    for(const distance of [24,48,79,117,145]){
-      dirty=distance===79;
-      blasts.length=0;place('bombardier',320,side);
-      robotAt(320+distance*side);vx=-side*255;
-      const points=score;
-      for(let i=0;i<72 && bugs[0] && !knockback;i++)moveTo(x+vx/120);
-      assert.ok(bugs[0] && score===points && knockback>0 && blasts.at(-1)?.side===side);
-      assert.ok((x-bugs[0].x)*side>0 && vx*side>0);
-    }
+    dirty=true;blasts.length=0;place('bombardier',320,side);
+    robotAt(320+side*60);
+    const points=score;
+    x=320;touchBug(bugs[0],320+side*60,150);
+    assert(bugs[0] && score===points && knockback>0);
+    assert.equal(blasts.at(-1).side,side);
   }
   dirty=false;
-  // Escaping the original line of fire during the wind-up avoids the blast.
-  for(const [px,py] of [[417,70],[235,150]]){
-    blasts.length=0;place('bombardier',320);
-    robotAt(417);advance(.13);
-    assert.equal(bugs[0].facing,-1);
-    robotAt(px,py);advance(.35);
-    assert.equal(blasts.at(-1).side,1,'a missed blast stays on the original side');
-    assert.equal(knockback,0);assert.equal(vx,0);assert.equal(vy,0);
-  }
-  // Turning to defend must not abandon the partially eaten letter.
+  // A feeding bombardier neither warns nor sprays at a nearby robot.
   place('bombardier',310);
   robotAt(10,490);
   startMeal(bugs[0],foodAt(food[0],321));
@@ -412,7 +416,7 @@ return {firstTouch,test(){
   const current=bugs[0].target,stage=current.stage;
   assert(stage>0 && holes.has(current.range));
   robotAt(407);advance(.35);
-  assert(knockback>0);assert.equal(bugs[0].target,current);
+  assert.equal(knockback,0);assert(!bugs[0].alert);assert.equal(bugs[0].target,current);
   assert(current.stage>=stage && holes.has(current.range));
   robotAt(10,490);advance(2);
   assert.equal(bugs[0].target,current);assert(current.stage>stage);
@@ -427,20 +431,33 @@ return {firstTouch,test(){
     assert.equal(bugs.length,0);assert.equal(score,points+1);assert.equal(lastAttack,move);
     robotAt(10,490);finishFall();
   }
-  // Ordinary crawlers escape on foot and do not oscillate when cornered.
-  for(const kind of types.filter(k=>k!=='bombardier'&&k!=='snail'&&!isFlier(k))){
-    place(kind,320);robotAt(375);advance(.6);
-    assert.equal(bugs[0].facing,-1);assert(bugs[0].x<320);assert.equal(bugs[0].y,141);
+  // At both edges, all crawlers look back, see the robot, and turn away.
+  // Every visible heading lasts at least .18s, and a blocked edge rolls once.
+  for(const kind of types.filter(k=>!isFlier(k))){
+    for(const side of [-1,1]){
+      const edge=side>0?439.99:200;
+      sample=.45;place(kind,edge,side);
+      const bug=bugs[0];bug.birthAt=age+100;
+      robotAt(edge-side*55);tick();
+      assert.equal(bug.facing,-side,kind+' turns normally at the edge');
+      sample=.01; // Would fall if the same edge rolled again.
+      let last=age,reversals=0;
+      for(let i=0;i<240;i++){
+        const before=bug.facing;tick();
+        if(before!==bug.facing){
+          assert(age-last>=lookTime-1e-8,kind+' should hold each head turn');
+          reversals++;last=age;
+        }
+        assert.equal(bug.x,edge,kind);
+        assert(!bug.falling && !bug.flight,kind+' must not reroll a blocked edge');
+      }
+      assert(reversals>=4 && reversals<=10,kind+' repeatedly looks back without jitter');
+      robotAt(10,490);advance(1);
+      assert((bug.x-edge)*side<0,kind+' leaves the edge when the robot is gone');
+    }
   }
-  place('ant',439.99);robotAt(385);
-  let reversals=0;
-  for(let i=0;i<144;i++){
-    const before=bugs[0].facing;tick();
-    if(before!==bugs[0].facing)reversals++;
-    assert.equal(bugs[0].y,141);
-  }
-  assert(reversals<=2,'a cornered crawler must not flip every frame');
-  // A collision course bends away, and safer food wins when both are in reach.
+  sample=.45;
+  // A visible collision course bends away; food behind us is not telepathically guarded.
   place('fly',320);bugs[0].ledge=null;robotAt(380,157);
   setFlight(bugs[0],400,141,null);tick();
   const dodge=bugs[0].flight;
@@ -450,7 +467,7 @@ return {firstTouch,test(){
   bugs.length=0;syncBug([line(200,240),line(400,440)]);
   sample=.05;robotAt(220);place('fly',340);bugs[0].ledge=null;
   bugs[0].hungryAt=age;tick();
-  assert(bugs[0].flight.meal.x>=400,'prefer the unguarded food');
+  assert(bugs[0].flight.meal.x<240,'a robot behind the fly cannot influence food selection');
   // With no robot on the page, its last position is safe to visit and eat at.
   dead=true;blasts.length=0;bugs.length=0;cuts.clear();holes.clear();syncBug(row);
   robotAt(320);sample=(types.indexOf('bombardier')+.5)/types.length;spawnBug();

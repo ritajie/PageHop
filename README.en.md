@@ -19,6 +19,8 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Press <kbd>↑</kbd> again in midair to double jump.
 
+- All bugs notice only what is in front of them and turn away when PageHop gets close. They ignore nearby movement while eating. At a text edge, they look back, spot PageHop, and turn away again.
+
 - Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It wakes up at twice the speed with its antennae swept back. Touch it again within 4 seconds to defeat it.
 
 - Press <kbd>Option</kbd> (or <kbd>Alt</kbd>) to shoot.
