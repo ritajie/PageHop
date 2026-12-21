@@ -60,7 +60,7 @@ header {
 }
 
 .brand img { image-rendering: pixelated }
-nav { gap: 32px }
+nav { gap: 32px; margin-left: auto }
 nav a { gap: 8px; font-weight: 600; font-size: 15px; padding: 9px 0 }
 nav a:hover { color: #be4217 }
 .github { fill: currentColor; stroke: none }
@@ -69,7 +69,7 @@ nav a:hover { color: #be4217 }
   position: relative;
   display: flex;
   align-items: center;
-  margin: 0 auto 0 22px;
+  margin: 0 0 0 22px;
   color: #3c444f;
 }
 .language::before {
@@ -98,8 +98,6 @@ nav a:hover { color: #be4217 }
   cursor: pointer;
 }
 .language:hover { color: #a3370d }
-.language:hover #language, #language:focus-visible { background: #ffefc6 }
-#language:focus-visible { text-decoration: underline; text-underline-offset: 4px }
 
 main {
   text-align: center;
