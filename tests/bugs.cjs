@@ -82,13 +82,13 @@ return {firstTouch,test(){
   syncBug([icon]);
   // Sample evenly across the full random range, including both ends of each slot.
   const counts=new Map();
-  for(let i=0;i<800;i++){
-    sample=(i+.5)/800;
+  for(let i=0;i<types.length*100;i++){
+    sample=(i+.5)/(types.length*100);
     spawnBug();
     const {kind}=bugs.pop();
     counts.set(kind,(counts.get(kind)||0)+1);
   }
-  assert.equal(counts.size,8);
+  assert.equal(counts.size,9);
   for(const kind of types)assert.equal(counts.get(kind),100,kind);
   nextBug=age;
   for(let i=0;i<types.length;i++){
@@ -103,6 +103,7 @@ return {firstTouch,test(){
     assert.equal(bugs[0],prior);
     bugs[0].x=100;bugs[0].y=80;
     x=100;y=58;
+    if(prior.kind==='roach')prior.runUntil=age+4; // Final knockout uses the common arc.
     touchBug(bugs[0],100,168);
     assert.equal(impacts.at(-1).touch.move,'up');assert.equal(bugs.length,0);assert.equal(score,i+1);
     assert.equal(knockouts[0].kind,types[i]);assert.equal(knockouts[0].facing,prior.facing);
@@ -158,12 +159,15 @@ return {firstTouch,test(){
   syncBug(row);dirty=false;
   assert.equal(pace.beetle,36);
   assert.equal(pace.fly,84);
+  assert.equal(pace.roach,140);
+  assert(!isFlier('roach'),'roaches spawn on a ledge instead of patrolling the air');
   sample=.6; // Exercise the eating branch for ants too.
   for(const kind of types.filter(k=>!isFlier(k))){
     place(kind,230);
     const before=bugs[0].x;
-    advance(3);
-    assert(Math.abs(bugs[0].x-before-pace[kind]*3)<.001);
+    const walk=kind==='roach'?1:3;
+    advance(walk);
+    assert(Math.abs(bugs[0].x-before-pace[kind]*walk)<.001);
     assert.equal(bugs[0].y,141);assert.equal(bugs[0].target,null);
     for(let i=0;i<840&&!bugs[0].target;i++)tick();
     const t=bugs[0].target;
@@ -179,6 +183,7 @@ return {firstTouch,test(){
     }
     assert.ok(holes.has(t.range));
     hitBug(bugs[0],null);assert(!holes.has(t.range));
+    if(kind==='roach'){age=bugs[0].downUntil;hitBug(bugs[0],null)}
     finishFall();
   }
   place('worm',240);advance(9);
@@ -448,7 +453,7 @@ return {firstTouch,test(){
   assert(bugs[0].flight.meal.x>=400,'prefer the unguarded food');
   // With no robot on the page, its last position is safe to visit and eat at.
   dead=true;blasts.length=0;bugs.length=0;cuts.clear();holes.clear();syncBug(row);
-  robotAt(320);sample=.68;spawnBug();
+  robotAt(320);sample=(types.indexOf('bombardier')+.5)/types.length;spawnBug();
   assert.equal(bugs[0].kind,'bombardier');
   bugs[0].facing=1;robotAt(355);
   advance(.9);
@@ -462,13 +467,13 @@ return {firstTouch,test(){
   bugs[0].hungryAt=age;tick();
   assert.ok(bugs[0].flight.meal && !bugs[0].flight.evading);
   // All ages use the same game clock, even while the robot is under water.
-  bugs.length=0;cuts.clear();holes.clear();sy=0;sample=.82;
+  bugs.length=0;cuts.clear();holes.clear();sy=0;sample=(types.indexOf('aphid')+.5)/types.length;
   const rows=[line(200,440),line(260,600,245),line(390,680,325)];
   syncBug(rows);
   spawnBug();
   const mom=bugs[0], home=mom.ledge;
   assert.equal(mom.kind,'aphid');
-  assert(Math.abs(mom.birthAt-age-9.1)<.001);
+  assert(Math.abs(mom.birthAt-age-(5+sample*5))<.001);
   const due=mom.birthAt;
   sample=.42;
   mom.hungryAt=age;
@@ -640,6 +645,194 @@ return {firstTouch,test(){
   assert.deepEqual(blasts.map(g=>g.side),[1,-1]);
   advance(.5);
   assert.equal(blasts.length,0);
+  {
+    // Cockroaches need two separate contacts, with a timed chase between them.
+    bugs.length=knockouts.length=0;cuts.clear();holes.clear();dead=false;
+    syncBug([line(100,950)]);dirty=false;robotAt(10,490);
+    function checkRoachSpeed(roach,speed,evading=false){
+      setFlight(roach,900,70,null,evading);
+      let distance=0;
+      for(let i=0;i<30;i++){
+        const ax=roach.x,ay=roach.y;
+        age+=1/120;followCurve(roach);
+        distance+=Math.hypot(roach.x-ax,roach.y-ay);
+      }
+      assert(Math.abs(distance-speed*.25)<1,'flight covers the expected distance in a quarter second');
+    }
+    for(const evading of [false,true]){
+      place('roach',320);bugs[0].ledge=null;robotAt(10,490);
+      checkRoachSpeed(bugs[0],140,evading);
+    }
+    // Ground activity dominates: a short flight follows at least eight seconds
+    // of crawling, then landing starts another full walking interval.
+    place('roach',320);robotAt(10,490);
+    const walker=bugs[0],walkStarted=age;
+    walker.hungryAt=Infinity;
+    assert(walker.ledge && !walker.flight);
+    for(let i=0;i<2400&&!walker.flight;i++)tick();
+    assert(walker.flight,'a roach can take a short flight before any revival');
+    const walkingTime=age-walkStarted,airTime=walker.flight.duration;
+    assert(walkingTime>=8 && airTime<2 && walkingTime>airTime*4);
+    for(let i=0;i<300&&walker.flight;i++)tick();
+    assert(!walker.flight && walker.ledge && !walker.falling);
+    assert.equal(walker.walked,0);
+    walker.hungryAt=Infinity;
+    advance(7);
+    assert(!walker.flight && walker.ledge,'landing cannot chain into another flight');
+    // A missing nearby destination keeps it on the page and postpones a retry.
+    bugs.length=0;syncBug([line(200,220)]);dirty=false;place('roach',210);
+    const boxed=bugs[0];boxed.walked=boxed.flyAfter;boxed.hungryAt=Infinity;
+    tick();assert(!boxed.flight && boxed.ledge);assert.equal(boxed.walked,0);
+    bugs.length=0;syncBug([line(100,950)]);dirty=false;
+    for(const running of [false,true]){
+      place('roach',320);robotAt(260,157);
+      if(running)bugs[0].runUntil=age+4;
+      advance(.25);
+      assert(Math.abs(bugs[0].x-(running?390:355))<.001,'crawling keeps the normal and doubled speeds');
+    }
+    // First contact lifts the body before the half-turn, then gravity lands it.
+    place('roach',320);robotAt(10,490);
+    const bumped=bugs[0],beforeBump=score;
+    hitBug(bumped,null,1);
+    const bumpAt=bumped.bumpAt,downUntil=bumped.downUntil;
+    const bumpPose=()=>render(()=>paintBug('roach',0,0,1,age,false,false,bumped));
+    assert.equal(bumped.y,141);assert(bumped.vy<0 && bumped.falling);
+    assert.equal(bumpPose().angle,0);assert.equal(bumpPose().sy,1);
+    advance(.025);
+    assert(bumped.y<137,'the body rises visibly before turning');
+    assert.equal(bumpPose().angle,0);
+    advance(.05);
+    assert(bumpPose().angle>0 && bumpPose().angle<Math.PI,'the flip has an intermediate pose');
+    advance(.1);
+    assert.equal(bumpPose().sy,-1,'the faster flip finishes within 0.175 seconds');
+    advance(.075);
+    assert(bumped.y>=113 && bumped.y<=117,'the bounce peaks about 27px above the line');
+    advance(.1);
+    assert.equal(bumpPose().sy,-1);
+    hitBug(bumped,null,1);
+    assert.equal(bumped.bumpAt,bumpAt,'hits during the bounce must not restart it');
+    assert.equal(bumped.downUntil,downUntil);
+    advance(.4);
+    assert.equal(bumped.y,141);assert(!bumped.falling && bumped.ledge);
+    assert.equal(score,beforeBump);assert.equal(knockouts.length,0);
+    for(const [px,py] of [[250,157],[390,157],[320,80],[320,230]]){
+      place('roach',320);robotAt(px,py);
+      const roach=bugs[0],points=score;
+      moveTo(320,157);
+      assert(roachDown(roach),'every approach direction can stun a roach');
+      assert.equal(score,points);assert.equal(knockouts.length,0);
+      assert.equal(roach.downUntil,age+2);
+      const until=roach.downUntil,stunX=roach.x;
+      for(let i=0;i<120;i++){
+        tick();hitBug(roach,null,1);
+        assert.equal(roach.downUntil,until,'repeated hits cannot extend the stun');
+        assert.equal(roach.x,stunX,'a stunned roach cannot walk');
+      }
+      assert.equal(score,points);assert.equal(bugs[0],roach);
+      age=until;advanceOne(roach,x,y,0);
+      assert(roachRunning(roach));assert.equal(roach.runUntil,age+4);
+      assert.equal(bugs[0],roach,'waking inside the player must not score');
+      advance(.1);
+      assert.equal(bugs[0],roach,'continued overlap must not score');
+      robotAt(roach.x+px-320,roach.y+16+py-157);advanceOne(roach,x,y,0);
+      assert(!roach.needsSeparation);
+      moveTo(roach.x,roach.y+16);
+      assert.equal(bugs.length,0);assert.equal(score,points+1);
+      robotAt(10,490);finishFall();
+    }
+    // Missed chases restore the armor, without extending the four-second window.
+    place('roach',320);robotAt(10,490);
+    let roach=bugs[0],points=score;
+    hitBug(roach,null,1);
+    age=roach.downUntil;advanceOne(roach,x,y,0);
+    const runEnd=roach.runUntil;
+    assert(roach.awakened);
+    checkRoachSpeed(roach,280);
+    assert.equal(roach.target,null,'a fleeing roach does not eat');
+    assert.equal(roach.runUntil,runEnd);
+    age=runEnd;advanceOne(roach,x,y,0);
+    assert(!roachRunning(roach));assert.equal(roach.target,null);
+    assert(roach.awakened,'the backward antennae persist after the chase');
+    checkRoachSpeed(roach,140);
+    hitBug(roach,null,1);
+    assert(roachDown(roach));assert.equal(score,points);
+    // Bullets follow the same states, including immunity while down.
+    age=roach.downUntil;hitBug(roach,null,1);
+    assert.equal(bugs.length,0);assert.equal(score,points+1);
+    robotAt(10,490);finishFall();
+    // A hit restores a partially eaten icon immediately, without awarding a point.
+    syncBug([icon]);dirty=false;place('roach',175);
+    roach=bugs[0];roach.y=icon.h-foot;
+    eatenIcons.clear();
+    // Earlier tests permanently consumed this icon, so obtain a fresh target.
+    const fresh=foodAt(icon,175);
+    startMeal(roach,fresh);age+=6;bite(roach,roach.target);
+    const cancelledBefore=cancelled;
+    hitBug(roach,null,1);
+    assert.equal(cancelled,cancelledBefore+1);assert.equal(roach.target,null);
+    assert.equal(eatenIcons.size,0);
+    // Crawling still reaches real letters and keeps them claimed while chewing.
+    bugs.length=0;syncBug([line(100,950)]);dirty=false;
+    place('roach',320);roach=bugs[0];roach.hungryAt=age;
+    for(let i=0;i<600&&!roach.target;i++)tick();
+    assert(roach.target?.range,'a crawling roach finds text to eat');
+    const letter=roach.target;
+    assert.equal(letter.duration,15);
+    age+=2;bite(roach,letter);
+    assert(holes.has(letter.range));assert(!roach.flight);
+    hitBug(roach,null,1);
+    assert(!holes.has(letter.range));assert(roachDown(roach));
+    // Roaches can fly across ledge gaps before and after their first revival.
+    syncBug([line(100,340),line(100,950,220)]);dirty=false;
+    place('roach',339.99);roach=bugs[0];roach.ledge=null;robotAt(10,490);
+    setFlight(roach,500,80,null);advance(.25);
+    assert(roach.x>340 && Math.abs(roach.y-141)>1 && !roach.falling,JSON.stringify({x:roach.x,y:roach.y,falling:roach.falling,flight:roach.flight}));
+    hitBug(roach,null,1);
+    assert(roach.falling && !roach.flight,'a stunned flying roach falls with folded wings');
+    const downEnd=roach.downUntil;
+    for(let i=0;i<120&&roach.falling;i++)tick();
+    assert(!roach.falling && roach.ledge);
+    assert.equal(roach.downUntil,downEnd);
+    age=downEnd;advanceOne(roach,x,y,0);
+    assert(!roach.flight && !roach.falling && roach.ledge,'waking resumes crawling on the landing');
+    const fleeingUntil=roach.runUntil;
+    advance(.25);
+    syncBug([line(100,340),line(100,950,220)]);
+    assert.equal(roach.runUntil,fleeingUntil);
+    assert(!roach.flight && roach.ledge);
+    hitBug(roach,null,1);robotAt(10,490);finishFall();
+    syncBug([line(100,950)]);dirty=false;place('roach',320);roach=bugs[0];
+    hitBug(roach,null,1);
+    const stunnedUntil=roach.downUntil;
+    syncBug([]);dirty=false;
+    assert(roach.falling);tick();
+    assert(roach.y<141);assert.equal(roach.downUntil,stunnedUntil);
+    // Holding a roach freezes its timers. It keeps recovering after player death.
+    roach.held={tilt:0,movedAt:age};const heldUntil=roach.downUntil,heldBumpAt=roach.bumpAt;
+    assert.equal(render(()=>drawBug({...roach,x:0,y:4})).sy,1,'dragging early in the bounce preserves the upright pose');
+    advance(.5);assert(Math.abs(roach.downUntil-heldUntil-.5)<.001);
+    assert(Math.abs(roach.bumpAt-heldBumpAt-.5)<.001,'holding freezes the flip animation too');
+    roach.held=null;dead=true;age=roach.downUntil;
+    advanceOne(roach,x,y,0);
+    assert(roachRunning(roach));assert.equal(roach.target,null);
+    dead=false;
+    // Down pose is upside down with closed eyes, distinct from the final knockout.
+    const downPose=render(()=>paintBug('roach',0,0,1,0,false,false,{downUntil:2}));
+    assert.equal(downPose.sy,-1);assert.equal(countCrosses(downPose.pixels),0);
+    const sprint=render(()=>paintBug('roach',0,0,1,0,false,false,{runUntil:4}));
+    assert(!sprint.pixels.flat().includes('#82cffc'),'a running roach has no sweat effect');
+    const feeding=t=>render(()=>paintBug('roach',0,0,1,t,true)).pixels;
+    assert.notDeepEqual(feeding(0),feeding(.15),'mouth and feelers move during feeding');
+    const antenna=(awakened,facing=1)=>render(()=>paintBug('roach',0,0,facing,0,false,false,{awakened,held:{}}));
+    assert(antenna(false).pixels[16-14][32+14],'the initial feelers point ahead');
+    assert.equal(antenna(true).pixels[16-14][32+14],null);
+    assert(antenna(true).pixels[16-14][32-3],'the revived feelers point behind the head');
+    assert.equal(antenna(true,-1).sx,-1,'the whole pose mirrors when facing left');
+    const flying=t=>render(()=>paintBug('roach',0,0,1,t,false,false,{flight:{}})).pixels;
+    assert.notDeepEqual(flying(.02),flying(.08),'live wings flap before the first revival');
+    assert(!feeding(0).flat().includes('#efd49c'),'wings fold while eating');
+    assert(!render(()=>paintBug('roach',0,0,1,0,false)).pixels.flat().includes('#efd49c'),'wings stay folded while crawling');
+  }
 }}
 `)(assert,ctx,render,countCrosses);
 for(const [ax,ay,bx,by,move,rad] of [
@@ -651,4 +844,4 @@ for(const [ax,ay,bx,by,move,rad] of [
  const hit=firstTouch(ax,ay,bx,by);assert.equal(hit.move,move);assert.ok(Math.abs(hit.angle-rad)<1e-6);
 }
 assert.equal(firstTouch(-90,24,100,24),null);assert.equal(firstTouch(-40,0,-100,0),null);
-test();console.log('Bug contact, knockout arcs and sprites, minute spawns, shared population cap, feeding, roaming, ledges, scrolling, curved flight, avoidance, bombardier defense and aphid colonies passed');
+test();console.log('Bug contact, knockout arcs and sprites, minute spawns, shared population cap, feeding, roaming, ledges, scrolling, curved flight, avoidance, bombardier defense, aphid colonies and cockroach chases passed');

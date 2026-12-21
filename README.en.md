@@ -19,6 +19,8 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Press <kbd>↑</kbd> again in midair to double jump.
 
+- Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It wakes up at twice the speed with its antennae swept back. Touch it again within 4 seconds to defeat it.
+
 - Press <kbd>Option</kbd> (or <kbd>Alt</kbd>) to shoot.
 
 - Fell in the water? Press <kbd>R</kbd> to respawn. Press <kbd>Esc</kbd> during play to quit and bring back every missing letter.
