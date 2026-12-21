@@ -9,7 +9,7 @@ Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 拖动路小跳或小虫可以换位置，单击可暂停游戏并打开卡片。点击卡片右上角的 GitHub 图标可在新标签页打开项目仓库。点击右上角的 ×、卡片外或按 Esc 收起卡片并继续游戏。点击“停止游戏”或在卡片关闭时按 Esc 退出。
 落水后小虫继续活动。点击扩展图标或按 R 复活路小跳，保留小虫、得分和文字缺口。路小跳在场时，同样的操作会重置本局。
 打开试玩.html 即可直接体验，退出后可点击右上角的图标重新开始。
-默认跟随浏览器语言。在暂停卡片的“语言”菜单中可选择简体中文或英语，选择“自动”即可恢复默认。
+默认跟随浏览器语言。点击或左右滑动暂停卡片底部的开关可切换中英文，扩展会记住你的选择。
 
 PageHop · Quick start
 Extract Install-PageHop.zip and keep the PageHop folder.
@@ -19,7 +19,7 @@ After updating the files, reload the extension and refresh any open tabs.
 
 Click the toolbar icon on a regular web page to start, reset or revive PageHop. Internal browser pages and other restricted pages are unavailable.
 Use ← and → to move, ↑ to jump and ↓ to drop through a platform. Hold Option or Alt to fire continuously.
-Drag PageHop or a bug to move it. Click either character to pause. Choose English or Simplified Chinese under Language, or select Auto to follow your browser again. The extension remembers your choice.
+Drag PageHop or a bug to move it. Click either character to pause. Click or drag the switch at the bottom of the pause card to choose English or Simplified Chinese. The extension remembers your choice.
 Click GitHub to open the repository in a new tab. Click ×, click outside the card or press Esc to resume. Choose Stop game or press Esc while playing to exit.
 After falling into the water, click the toolbar icon or press R to revive without losing bugs, points or gaps in the text. While PageHop is active, either action resets the game.
 Open 试玩.html to try the game without installing it. Click the icon at the top right to play again.

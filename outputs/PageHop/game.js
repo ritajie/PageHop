@@ -762,7 +762,7 @@ window.__pageHopStart = () => {
   function input(e){
     const action=actions[e.code];
     if(!card.hidden){
-      if(e.composedPath()[0]===languageSelect&&action!=='exit')return;
+      if(e.composedPath()[0]===languageSlider&&action!=='exit')return;
       if(e.type==='keydown'&&action==='exit'){
         e.preventDefault();e.stopImmediatePropagation();closeButton.onclick();
       }else{
@@ -1010,11 +1010,17 @@ window.__pageHopStart = () => {
     #dismiss svg,kbd svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
     #dismiss svg{width:18px;height:18px}
     :is(#repo,#dismiss):hover{color:#172438;background:#1724380b}
-    label{display:flex;align-items:center;justify-content:space-between;margin:6px 1px 0;
-      border-top:1px solid #17243818;padding-top:6px}
-    select{font:inherit;color:inherit;border:1px solid #d4d6d6;border-radius:6px;
-      background:white;padding:2px 4px;cursor:pointer}
-    :is(button,#repo,select):focus-visible{outline:3px solid #03847f;outline-offset:2px}
+    #languages{position:relative;display:flex;align-items:center;height:30px;margin-top:7px;
+      padding:3px;background:#1724380d;border-radius:10px;user-select:none}
+    #languages::before{content:"";position:absolute;width:calc(50% - 3px);height:24px;
+      background:white;border-radius:7px;box-shadow:0 1px 3px #17243826;transition:transform .16s ease}
+    #hop[lang=en] #languages::before{transform:translateX(100%)}
+    @media(prefers-reduced-motion:reduce){#languages::before{transition:none}}
+    #languages span{position:relative;width:50%;text-align:center;color:#596574}
+    #hop[lang=en] span[lang=en],#hop[lang=zh-CN] span[lang=zh-CN]{color:#172438;font-weight:700}
+    #languages input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;
+      cursor:pointer;touch-action:pan-y}
+    :is(button,#repo):focus-visible,#languages:has(input:focus-visible){outline:2px solid #03847f;outline-offset:2px}
     #stop{justify-content:center;gap:8px;width:100%;height:34px;background:#172438;color:white;
       font-size:14px;font-weight:650;letter-spacing:.03em;border-radius:9px;box-shadow:0 2px 0 #0b1422}
     #stop::before{content:"";width:10px;height:10px;border-radius:2px;background:currentColor}
@@ -1040,11 +1046,20 @@ window.__pageHopStart = () => {
     card.hidden=true;
     canvas.focus({preventScroll:true});
   };
-  const languageRow=document.createElement('label');
-  const languageLabel=document.createElement('span');
-  const languageSelect=document.createElement('select');
-  translate(languageLabel,['Language','语言']);
-  languageRow.append(languageLabel,languageSelect);
+  const languageRow=document.createElement('div');
+  languageRow.id='languages';
+  for(const [lang,name] of [['zh-CN','中文'],['en','English']]){
+    const label=document.createElement('span');
+    label.lang=lang;
+    label.textContent=name;
+    label.setAttribute('aria-hidden','true');
+    languageRow.append(label);
+  }
+  const languageSlider=document.createElement('input');
+  languageSlider.type='range';
+  languageSlider.min='0';
+  languageSlider.max='1';
+  languageRow.append(languageSlider);
   card.append(cardHeader,stopButton,guide);
   let cardAnchor=handle;
   function renderLanguage(lang){
@@ -1059,7 +1074,7 @@ window.__pageHopStart = () => {
     if(!card.hidden)positionCard();
   }
   if(locale){
-    locale.picker(languageSelect,controller.signal);
+    locale.picker(languageSlider,controller.signal);
     card.append(languageRow);
     locale.subscribe(renderLanguage,controller.signal);
   }else{

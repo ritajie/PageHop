@@ -57,31 +57,30 @@
       // Keep the current selection in memory when storage is unavailable.
     }
   }
-  function picker(select,signal){
-    // The site header shows the effective language. The game also offers Auto.
-    const auto=select.id==='language'?null:document.createElement('option');
-    if(auto){
-      auto.value='auto';
-      select.append(auto);
-    }
-    const names={zh:'简体中文',en:'English'};
-    for(const [code,name] of Object.entries(names)){
-      const option=document.createElement('option');
-      option.value=code;
-      option.lang=code;
-      option.textContent=name;
-      select.append(option);
-    }
-    select.onchange=event=>{
-      if(page||event.isTrusted)choose(select.value);
-    };
-    subscribe(lang=>{
-      select.setAttribute('aria-label',lang==='en'?'Language':'语言');
-      if(auto){
-        auto.textContent=lang==='en'?'Auto':'自动';
-        select.title=lang==='en'?'Auto uses your browser language':'自动跟随浏览器语言';
+  function picker(control,signal){
+    const slider=control.type==='range';
+    if(slider){
+      control.oninput=event=>{
+        if(page||event.isTrusted)choose(control.value==='1'?'en':'zh');
+      };
+    }else{
+      for(const [code,name] of Object.entries({zh:'简体中文',en:'English'})){
+        const option=document.createElement('option');
+        option.value=code;
+        option.lang=code;
+        option.textContent=name;
+        control.append(option);
       }
-      select.value=auto?preference:lang;
+      control.onchange=event=>{
+        if(page||event.isTrusted)choose(control.value);
+      };
+    }
+    subscribe(lang=>{
+      control.setAttribute('aria-label',lang==='en'?'Language':'语言');
+      if(slider){
+        control.value=lang==='en'?'1':'0';
+        control.setAttribute('aria-valuetext',lang==='en'?'English':'中文');
+      }else control.value=lang;
     },signal);
   }
 
