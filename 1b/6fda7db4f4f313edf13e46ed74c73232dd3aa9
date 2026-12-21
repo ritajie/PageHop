@@ -50,13 +50,13 @@ README.md
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":31,\"state\":\"available\",\"buckets\":[[1797840000,134152,15135,2568390,0],[1797843600,202686,51571,11581485,0]]}",
-        "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.session_started_at": "2026-12-21T08:26:33Z",
-        "tlab.token_usage.cache_read_tokens": "14149875",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":13,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"16194137f6b3381e9e97f67b29ea842b74fb505bc9666df7ffc42ad77595d4a2\",\"start_ms\":1797841593148,\"end_ms\":1797841649640,\"method\":\"native_interval\"},{\"source_key\":\"1fbf176d1bfc7a2484f0d95321feb5113e48392ab95ecfa9d4319fb4c874a344\",\"start_ms\":1797841727541,\"end_ms\":1797841834741,\"method\":\"native_interval\"},{\"source_key\":\"44906866bae8aada73724dd98ae4496ed4ce1b3ae5f2873fceb5fc727d004f31\",\"start_ms\":1797841871505,\"end_ms\":1797841891417,\"method\":\"native_interval\"},{\"source_key\":\"55015906976c3ebcd1bebe31ae1b317d6ccd9ede2e610c2963c381e0591da017\",\"start_ms\":1797842931021,\"end_ms\":1797843657295,\"method\":\"native_interval\"},{\"source_key\":\"123cc2f6436f9534327234a182991680a36dd93c48526f76f7efc4fe909986e8\",\"start_ms\":1797843783692,\"end_ms\":1797843890143,\"method\":\"native_interval\"},{\"source_key\":\"27e21f5ed8fa9ab069650505d9644b38bd28800079f406c9da4b356300e8dcde\",\"start_ms\":1797843992481,\"end_ms\":1797844426059,\"method\":\"native_interval\"},{\"source_key\":\"751a5e91348414e1a8be2719aede3ba4fd77d4b6039c1811ecbec3d6cb81e0ab\",\"start_ms\":1797844546273,\"end_ms\":1797844693811,\"method\":\"native_interval\"},{\"source_key\":\"c03ccb2dbbb1cc465fbb606a4ddfadece1e2aa499ed289e87546ffff2d74ca94\",\"start_ms\":1797844756661,\"end_ms\":1797845013708,\"method\":\"native_interval\"},{\"source_key\":\"bcc87befe0815da65b45315aae087df3e96ef208b6393f8776dcc432e354fe01\",\"start_ms\":1797845684458,\"end_ms\":1797845775256,\"method\":\"native_interval\"},{\"source_key\":\"03f7865dba44bea9f802537822fda9d078b8d39dab6366e104360e750421bcac\",\"start_ms\":1797845832521,\"end_ms\":1797846603144,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"580f04c45e92499dc873ee12f14c6390a49f450b30f79c76b86ae040ec584d65\",\"reason\":\"missing_boundary\",\"start_ms\":1797846630189}]}",
-        "tlab.token_usage.output_tokens": "66706",
-        "tlab.token_usage.input_tokens": "336838"
+        "tlab.token_usage.input_tokens": "336994",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":32,\"state\":\"available\",\"buckets\":[[1797840000,134152,15135,2568390,0],[1797843600,202842,51691,11678374,0]]}",
+        "tlab.token_usage.output_tokens": "66826",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.cache_read_tokens": "14246764",
+        "tlab.session_started_at": "2026-12-21T08:26:33Z"
       }
     }
   },
