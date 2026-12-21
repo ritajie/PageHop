@@ -6,7 +6,7 @@
   <title data-en="Add PageHop to your browser">为浏览器装上路小跳</title>
   <meta name="description" data-en-content="Add PageHop to your browser. Jump and play on any page." content="为浏览器装上路小跳，在任意网页跳跃玩耍。">
   <link rel="icon" href="PageHop/48.png">
-  <link rel="stylesheet" href="home.css?v=7">
+  <link rel="stylesheet" href="home.css?v=8">
 </head>
 <body>
   <header>
@@ -17,20 +17,25 @@
           <path d="M7 5h10q3 0 4 5l1.3 6.5c.6 3.5-2.3 4.3-4.1 2.4L15.4 16H8.6l-2.8 2.9c-1.8 1.9-4.7 1.1-4.1-2.4L3 10Q4 5 7 5Z"/>
           <path d="M6 10.5h4m-2-2v4m7-1h.1m2.4-2h.1"/>
         </svg>
-        <span data-en="Play demo">在线试玩</span>
+        <span class="nav-tip" aria-hidden="true" data-en="Play demo">在线试玩</span>
       </a>
       <a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
         <svg class="github" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 .7a11.6 11.6 0 0 0-3.67 22.61c.58.11.79-.25.79-.56v-2.16c-3.22.7-3.9-1.36-3.9-1.36-.52-1.34-1.29-1.69-1.29-1.69-1.05-.72.08-.71.08-.71 1.17.08 1.78 1.2 1.78 1.2 1.03 1.77 2.71 1.26 3.37.97.1-.75.4-1.26.74-1.55-2.57-.3-5.28-1.29-5.28-5.74 0-1.27.45-2.3 1.19-3.12-.12-.29-.51-1.47.11-3.07 0 0 .98-.31 3.19 1.19A11.1 11.1 0 0 1 12 6.32q1.5 0 2.9.39c2.21-1.5 3.18-1.19 3.18-1.19.64 1.6.24 2.78.12 3.07.74.82 1.19 1.85 1.19 3.12 0 4.46-2.71 5.44-5.3 5.73.42.36.79 1.07.79 2.15v3.16c0 .31.21.68.8.56A11.6 11.6 0 0 0 12 .7Z"/>
         </svg>
-        <span>GitHub</span>
+        <span class="nav-tip" aria-hidden="true">GitHub</span>
       </a>
+      <div class="language" id="language-menu">
+        <button id="language-toggle" type="button" aria-label="切换语言" data-en-aria-label="Switch language" aria-expanded="false" aria-controls="language-options">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+        </button>
+        <div id="language-options" hidden>
+          <button type="button" data-language="zh" lang="zh-CN" aria-pressed="false">简体中文</button>
+          <button type="button" data-language="en" lang="en" aria-pressed="false">English</button>
+        </div>
+        <select id="language" hidden></select>
+      </div>
     </nav>
-    <label class="language">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
-      <select id="language"></select>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </label>
   </header>
   <main>
     <h1>
@@ -121,13 +126,16 @@
       </div>
     </section>
     <figure id="demo" class="macbook">
-      <div class="display">
+      <a class="display" href="demo.html" aria-label="在线试玩" data-en-aria-label="Play demo">
         <video class="preview" width="1680" height="1134"
           src="assets/baidu-demo.mp4" data-en-src="assets/google-demo.mp4"
           aria-label="路小跳在百度搜索页跳跃捉虫" data-en-aria-label="PageHop jumps and catches bugs on Google."
           autoplay muted loop playsinline disablepictureinpicture disableremoteplayback></video>
+        <span class="demo-overlay" aria-hidden="true">
+          <span><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg><span data-en="Click to play">点击试玩</span></span>
+        </span>
         <div class="laptop-base" aria-hidden="true"></div>
-      </div>
+      </a>
       <figcaption>
         <span><kbd>←</kbd><kbd>→</kbd><span data-en="Move">移动</span></span>
         <span><kbd data-en="Space">空格</kbd><span data-en="Jump">跳跃</span></span>
@@ -138,5 +146,6 @@
   <div class="landscape" aria-hidden="true"></div>
   <script src="PageHop/language.js" data-pagehop-page></script>
   <script src="assets/browser.js?v=6"></script>
+  <script src="assets/home.js?v=1"></script>
 </body>
 </html>

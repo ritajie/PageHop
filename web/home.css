@@ -60,44 +60,68 @@ header {
 }
 
 .brand img { image-rendering: pixelated }
-nav { gap: 32px; margin-left: auto }
-nav a { gap: 8px; font-weight: 600; font-size: 15px; padding: 9px 0 }
-nav a:hover { color: #be4217 }
-.github { fill: currentColor; stroke: none }
-
-.language {
+nav { gap: 8px; margin-left: auto }
+nav > a, #language-toggle {
   position: relative;
   display: flex;
   align-items: center;
-  margin: 0 0 0 22px;
-  color: #3c444f;
-}
-.language::before {
-  content: "";
-  height: 20px;
-  border-left: 1px solid #d6d0c3;
-  margin-right: 12px;
-}
-.language svg {
-  position: absolute;
-  pointer-events: none;
-  width: 18px;
-  height: 18px;
-  left: 23px;
-}
-.language svg:last-child { left: auto; right: 8px; width: 15px; stroke-width: 2.5 }
-#language {
-  appearance: none;
-  background: transparent;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
   border: 0;
-  outline: none;
   border-radius: 8px;
-  padding: 9px 27px 9px 34px;
   color: inherit;
-  font: 600 14px/1.4 system-ui, sans-serif;
+  background: transparent;
   cursor: pointer;
 }
-.language:hover { color: #a3370d }
+nav > a:hover, #language-toggle:hover { color: #be4217 }
+.github { fill: currentColor; stroke: none }
+.nav-tip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: white;
+  font-size: 12px;
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 3;
+}
+nav > a:hover .nav-tip, nav > a:focus-visible .nav-tip { visibility: visible }
+.language { position: relative; z-index: 4 }
+#language-options {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 140px;
+  padding: 6px;
+  border: 1px solid #ddd6c9;
+  border-radius: 10px;
+  background: #fffdf7;
+  box-shadow: 0 8px 24px #1c26341a;
+}
+#language-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  font: 500 14px/1.4 system-ui, sans-serif;
+  cursor: pointer;
+}
+#language-options button:hover { color: #be4217 }
+#language-options button[aria-pressed="true"]::after { content: "✓" }
 
 main {
   text-align: center;
@@ -386,6 +410,7 @@ figure {
 }
 
 .macbook .display {
+  display: block;
   position: relative;
   isolation: isolate;
   width: 100%;
@@ -399,6 +424,34 @@ figure {
   border-radius: 1.65% / 2.45%;
   pointer-events: none;
   user-select: none;
+}
+
+.demo-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 1.65% / 2.45%;
+  background: #1c263473;
+  opacity: 0;
+  pointer-events: none;
+}
+.demo-overlay > span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 22px;
+  border-radius: 999px;
+  background: #fffdf7;
+  color: var(--ink);
+  box-shadow: 0 4px 18px #0002;
+  font-weight: 600;
+}
+.demo-overlay svg { fill: currentColor; stroke: none }
+.display:hover .demo-overlay, .display:focus-visible .demo-overlay { opacity: 1 }
+@media (hover: none) {
+  .demo-overlay { opacity: 1; background: transparent; align-items: flex-end; padding-bottom: 16px }
 }
 
 /* Keep the bezel outside the recording so the browser chrome stays visible. */
@@ -522,14 +575,6 @@ kbd:has(+ kbd) { margin-right: 4px }
   header { height: 70px }
   .brand { font-size: 21px; gap: 2px }
   .brand img { width: 42px; height: 42px }
-  nav { gap: 14px }
-  nav a { gap: 5px; font-size: 13px }
-  nav .github + span { display: none }
-  .language { margin-left: 12px }
-  .language::before { margin-right: 4px }
-  .language svg { width: 16px; left: 12px }
-  #language { font-size: 13px; padding-left: 28px }
-  nav svg { width: 17px; height: 17px }
   main { margin-top: clamp(48px, 13vw, 74px) }
   h1 { font-size: min(9.6vw, 54px) }
   h1:lang(en) { font-size: 5.7vw }
@@ -559,21 +604,13 @@ kbd:has(+ kbd) { margin-right: 4px }
 }
 
 @media (max-width: 430px) {
-  nav { gap: 10px }
-  .language { margin-left: 8px }
-  .language svg:first-child { display: none }
-  #language { padding-left: 6px; font-size: 12px }
   .brand:lang(en) { font-size: 18px }
-  nav a { white-space: nowrap }
   figcaption:lang(en) { flex-wrap: wrap; gap: 12px }
 }
 
 @media (max-width: 385px) {
-  nav a:first-child span { display: none }
-  nav a:first-child svg { width: 21px; height: 21px }
   .brand { font-size: 18px }
   .brand img { width: 34px; height: 34px }
-  nav .github { width: 21px; height: 21px }
   figcaption { gap: 3vw }
 }
 

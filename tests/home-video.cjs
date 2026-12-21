@@ -4,6 +4,9 @@ const fs = require('node:fs');
 const html = fs.readFileSync('web/home.html', 'utf8');
 const demo = html.match(/<figure id="demo" class="macbook">(.*?)<\/figure>/s)?.[1];
 assert.ok(demo, 'Keep the MacBook frame on the homepage');
+assert.match(demo, /<a\b[^>]*class="display"[^>]*href="demo\.html"[^>]*>.*<video\b.*<\/a>/s,
+  'The video screen links to the online playground');
+assert.match(demo, /data-en="Click to play">点击试玩<\/span>/);
 assert.match(demo, /<video\b.*class="laptop-base"/s);
 assert.doesNotMatch(html, /frame-picker|data-frame=|searchParams\.\w+\(['"]frame['"]/);
 const videos = html.match(/<video\b[^>]*>/gi) ?? [];
