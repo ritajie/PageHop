@@ -1,0 +1,161 @@
+README.en.md
+  s_1ed9a8d2229ce9::t_72dfa51e00db36 22
+  s_1ed9a8d2229ce9::t_59c5c4ad0e8677 23
+tests/bugs.cjs
+  s_1ed9a8d2229ce9::t_86966ec691e2ca 693-700,703,705-706,709-717,809,811-812,814
+  s_1ed9a8d2229ce9::t_5cd7a9b76b4486 823
+  s_1ed9a8d2229ce9::t_5dfe5fbacab7f6 826
+  s_1ed9a8d2229ce9::t_c4628a745c6a11 666-692
+  s_1ed9a8d2229ce9::t_e246e149bc8dd4 162,652-664,748-750,785,787-788,790-792,794-796,798-799,824-825,827-830,832-833
+  s_1ed9a8d2229ce9::t_923bc8f9c0ec85 755-756,775,777,779-784
+  s_1ed9a8d2229ce9::t_92390c6c3c9a72 789
+  s_1ed9a8d2229ce9::t_b47eafaf415c14 648
+  s_1ed9a8d2229ce9::t_49cbf2116133be 163,168-170,186,701-702,704,707-708,774,776,778,797,802,831,834
+  s_1ed9a8d2229ce9::t_59c5c4ad0e8677 649-651,718-736,738-741,743-747,751-754,757-760,763-773,786,793,800-801,803-808,810,813,815-822,847
+  s_1ed9a8d2229ce9::t_2f07a165533b7f 737
+  s_1ed9a8d2229ce9::t_9b7f7077a7d6f3 742,761-762,835
+  s_1ed9a8d2229ce9::t_ed97ac2c52b9f9 85-86,91,106,456,470,476
+  s_1ed9a8d2229ce9::t_ce85fc9ccd8eca 665
+docs/guide.md
+  s_1ed9a8d2229ce9::t_59c5c4ad0e8677 9,30
+  s_1ed9a8d2229ce9::t_72dfa51e00db36 29,31
+  s_1ed9a8d2229ce9::t_9c33cfc067ed4b 32
+outputs/PageHop/game.js
+  s_1ed9a8d2229ce9::t_2f07a165533b7f 2247,2555,2557
+  s_1ed9a8d2229ce9::t_4f207d54f9f082 1352-1373,1575,1580,1865,1868,1871,1895,2082-2085,2112,2115-2116,2546,2567
+  s_1ed9a8d2229ce9::t_0abfc829bfd585 1317,1921,1940-1953,1955,1974,2010-2017,2075,2192,2196
+  s_1ed9a8d2229ce9::t_fc4059973944b1 1307,1318-1320,2069-2072,2074,2076-2081,2086-2088,2090-2092,2094-2097,2099,2114,2146-2151,2184-2189,2197-2201
+  s_1ed9a8d2229ce9::t_bc9799a643ad0f 2214,2577-2582
+  s_1ed9a8d2229ce9::t_2093d4abcdad06 2350,2538-2539,2542-2543,2552,2554,2556,2558-2566,2572-2576,2583,2586-2593
+  s_1ed9a8d2229ce9::t_5736e5ec656d94 2073,2093,2190-2191,2193-2195,2544-2545,2547-2551
+  s_1ed9a8d2229ce9::t_5e04d99b351d47 1954,2540-2541,2553,2568-2571,2584-2585,2595-2601
+  s_1ed9a8d2229ce9::t_ed97ac2c52b9f9 2594
+outputs/安装说明.txt
+  s_1ed9a8d2229ce9::t_72dfa51e00db36 9,23
+README.md
+  s_1ed9a8d2229ce9::t_72dfa51e00db36 22
+  s_1ed9a8d2229ce9::t_59c5c4ad0e8677 23
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "1b6fda7db4f4f313edf13e46ed74c73232dd3aa9",
+  "prompts": {},
+  "sessions": {
+    "s_1ed9a8d2229ce9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a297b5-6579-7b10-bf49-6449ca4453cd",
+        "model": "gpt-6-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":9,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"16194137f6b3381e9e97f67b29ea842b74fb505bc9666df7ffc42ad77595d4a2\",\"start_ms\":1797841593148,\"end_ms\":1797841649640,\"method\":\"native_interval\"},{\"source_key\":\"1fbf176d1bfc7a2484f0d95321feb5113e48392ab95ecfa9d4319fb4c874a344\",\"start_ms\":1797841727541,\"end_ms\":1797841834741,\"method\":\"native_interval\"},{\"source_key\":\"44906866bae8aada73724dd98ae4496ed4ce1b3ae5f2873fceb5fc727d004f31\",\"start_ms\":1797841871505,\"end_ms\":1797841891417,\"method\":\"native_interval\"},{\"source_key\":\"55015906976c3ebcd1bebe31ae1b317d6ccd9ede2e610c2963c381e0591da017\",\"start_ms\":1797842931021,\"end_ms\":1797843657295,\"method\":\"native_interval\"},{\"source_key\":\"123cc2f6436f9534327234a182991680a36dd93c48526f76f7efc4fe909986e8\",\"start_ms\":1797843783692,\"end_ms\":1797843890143,\"method\":\"native_interval\"},{\"source_key\":\"27e21f5ed8fa9ab069650505d9644b38bd28800079f406c9da4b356300e8dcde\",\"start_ms\":1797843992481,\"end_ms\":1797844426059,\"method\":\"native_interval\"},{\"source_key\":\"751a5e91348414e1a8be2719aede3ba4fd77d4b6039c1811ecbec3d6cb81e0ab\",\"start_ms\":1797844546273,\"end_ms\":1797844693811,\"method\":\"native_interval\"},{\"source_key\":\"c03ccb2dbbb1cc465fbb606a4ddfadece1e2aa499ed289e87546ffff2d74ca94\",\"start_ms\":1797844756661,\"end_ms\":1797845013708,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"bcc87befe0815da65b45315aae087df3e96ef208b6393f8776dcc432e354fe01\",\"reason\":\"missing_boundary\",\"start_ms\":1797845684458}]}",
+        "tlab.token_usage.cache_read_tokens": "11569572",
+        "tlab.token_usage.input_tokens": "240225",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "46699",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797840000,134152,15135,2568390,0],[1797843600,106073,31564,9001182,0]]}",
+        "tlab.session_started_at": "2026-12-21T08:26:33Z"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.en.md",
+      "new_path": "README.en.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 183
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 20
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 202
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_1ed9a8d2229ce9",
+            "lines": 9
+          }
+        ]
+      }
+    }
+  ]
+}
