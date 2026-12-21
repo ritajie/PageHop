@@ -17,12 +17,12 @@ web/home.css
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage.cache_read_tokens": "1136627",
-        "tlab.session_started_at": "2026-12-21T09:10:01Z",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":7,\"state\":\"available\",\"buckets\":[[1797843600,60594,7256,1136627,0]]}",
+        "tlab.token_usage.input_tokens": "62830",
+        "tlab.token_usage.cache_read_tokens": "1207335",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.output_tokens": "7256",
-        "tlab.token_usage.input_tokens": "60594",
+        "tlab.token_usage.output_tokens": "7338",
+        "tlab.session_started_at": "2026-12-21T09:10:01Z",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":8,\"state\":\"available\",\"buckets\":[[1797843600,62830,7338,1207335,0]]}",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"d437d16a6c9392c9c8beefb92f6fb921717d4c5798538d638880a0a6c8f492ca\",\"start_ms\":1797844201577,\"end_ms\":1797844318078,\"method\":\"native_interval\"},{\"source_key\":\"a41ff6d49ab48858012fd2165ced3a316a6cdd6b34bb62af874e7ca2dd308f8d\",\"start_ms\":1797844450922,\"end_ms\":1797844496955,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"f4412ef614df16a5202a3cb5fe22c9ae6d5b74a4f7d34aefc5a947b6a7a84f69\",\"reason\":\"missing_boundary\",\"start_ms\":1797844663130}]}"
       }
     }
