@@ -126,7 +126,7 @@ nav > a:hover .nav-tip, nav > a:focus-visible .nav-tip { visibility: visible }
 main {
   text-align: center;
   width: min(92%, 840px);
-  margin: clamp(26px, 20svh - 120px, 88px) auto 0;
+  margin: clamp(8px, 5svh - 24px, 32px) auto 0;
 }
 
 h1 {
@@ -417,6 +417,12 @@ figure {
   max-width: 79vw;
   margin: 0 auto calc(min(79vw, 840px, 100svh) * .073 + 32px);
 }
+.demo-screen {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.65% / 2.45%;
+}
 .preview {
   display: block;
   width: 100%;
@@ -435,6 +441,7 @@ figure {
   border-radius: 1.65% / 2.45%;
   background: #1c263473;
   opacity: 0;
+  transition: opacity .2s ease;
   pointer-events: none;
 }
 .demo-overlay > span {
@@ -449,7 +456,10 @@ figure {
   font-weight: 600;
 }
 .demo-overlay svg { fill: currentColor; stroke: none }
-.display:hover .demo-overlay, .display:focus-visible .demo-overlay { opacity: 1 }
+.demo-screen:hover .demo-overlay, .demo-screen:focus-visible .demo-overlay { opacity: 1 }
+@media (prefers-reduced-motion: reduce) {
+  .demo-overlay { transition: none }
+}
 @media (hover: none) {
   .demo-overlay { opacity: 1; background: transparent; align-items: flex-end; padding-bottom: 16px }
 }
@@ -559,7 +569,7 @@ kbd:has(+ kbd) { margin-right: 4px }
 
 @media (max-width: 800px) {
   .landscape::before, .landscape::after { display: none }
-  main { margin-top: 65px }
+  main { margin-top: 32px }
   figure { margin-top: 70px }
 }
 
@@ -575,7 +585,7 @@ kbd:has(+ kbd) { margin-right: 4px }
   header { height: 70px }
   .brand { font-size: 21px; gap: 2px }
   .brand img { width: 42px; height: 42px }
-  main { margin-top: clamp(48px, 13vw, 74px) }
+  main { margin-top: 24px }
   h1 { font-size: min(9.6vw, 54px) }
   h1:lang(en) { font-size: 5.7vw }
   .landscape {

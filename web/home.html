@@ -6,7 +6,7 @@
   <title data-en="Add PageHop to your browser">为浏览器装上路小跳</title>
   <meta name="description" data-en-content="Add PageHop to your browser. Jump and play on any page." content="为浏览器装上路小跳，在任意网页跳跃玩耍。">
   <link rel="icon" href="PageHop/48.png">
-  <link rel="stylesheet" href="home.css?v=8">
+  <link rel="stylesheet" href="home.css?v=10">
 </head>
 <body>
   <header>
@@ -126,16 +126,18 @@
       </div>
     </section>
     <figure id="demo" class="macbook">
-      <a class="display" href="demo.html" aria-label="在线试玩" data-en-aria-label="Play demo">
-        <video class="preview" width="1680" height="1134"
-          src="assets/baidu-demo.mp4" data-en-src="assets/google-demo.mp4"
-          aria-label="路小跳在百度搜索页跳跃捉虫" data-en-aria-label="PageHop jumps and catches bugs on Google."
-          autoplay muted loop playsinline disablepictureinpicture disableremoteplayback></video>
-        <span class="demo-overlay" aria-hidden="true">
-          <span><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg><span data-en="Click to play">点击试玩</span></span>
-        </span>
+      <div class="display">
+        <a class="demo-screen" href="demo.html" aria-label="在线试玩" data-en-aria-label="Play demo">
+          <video class="preview" width="1680" height="1134"
+            src="assets/baidu-demo.mp4" data-en-src="assets/google-demo.mp4"
+            aria-label="路小跳在百度搜索页跳跃捉虫" data-en-aria-label="PageHop jumps and catches bugs on Google."
+            autoplay muted loop playsinline disablepictureinpicture disableremoteplayback></video>
+          <span class="demo-overlay" aria-hidden="true">
+            <span><svg viewBox="0 0 24 24"><path d="m9 5 11 7-11 7Z"/></svg><span data-en="Click to play">点击试玩</span></span>
+          </span>
+        </a>
         <div class="laptop-base" aria-hidden="true"></div>
-      </a>
+      </div>
       <figcaption>
         <span><kbd>←</kbd><kbd>→</kbd><span data-en="Move">移动</span></span>
         <span><kbd data-en="Space">空格</kbd><span data-en="Jump">跳跃</span></span>
