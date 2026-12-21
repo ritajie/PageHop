@@ -17,13 +17,13 @@ web/home.css
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"d437d16a6c9392c9c8beefb92f6fb921717d4c5798538d638880a0a6c8f492ca\",\"start_ms\":1797844201577,\"end_ms\":1797844318078,\"method\":\"native_interval\"},{\"source_key\":\"a41ff6d49ab48858012fd2165ced3a316a6cdd6b34bb62af874e7ca2dd308f8d\",\"start_ms\":1797844450922,\"end_ms\":1797844496955,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"f4412ef614df16a5202a3cb5fe22c9ae6d5b74a4f7d34aefc5a947b6a7a84f69\",\"reason\":\"missing_boundary\",\"start_ms\":1797844663130}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":19,\"state\":\"available\",\"buckets\":[[1797843600,71578,8404,2050135,0]]}",
-        "tlab.token_usage.output_tokens": "8404",
         "tlab.token_usage.input_tokens": "71578",
-        "tlab.session_started_at": "2026-12-21T09:10:01Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"available\",\"runtime\":[{\"source_key\":\"d437d16a6c9392c9c8beefb92f6fb921717d4c5798538d638880a0a6c8f492ca\",\"start_ms\":1797844201577,\"end_ms\":1797844318078,\"method\":\"native_interval\"},{\"source_key\":\"a41ff6d49ab48858012fd2165ced3a316a6cdd6b34bb62af874e7ca2dd308f8d\",\"start_ms\":1797844450922,\"end_ms\":1797844496955,\"method\":\"native_interval\"},{\"source_key\":\"f4412ef614df16a5202a3cb5fe22c9ae6d5b74a4f7d34aefc5a947b6a7a84f69\",\"start_ms\":1797844663130,\"end_ms\":1797844861898,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":19,\"state\":\"available\",\"buckets\":[[1797843600,71578,8404,2050135,0]]}",
         "tlab.token_usage.cache_read_tokens": "2050135",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.session_started_at": "2026-12-21T09:10:01Z",
+        "tlab.token_usage.output_tokens": "8404"
       }
     }
   },
