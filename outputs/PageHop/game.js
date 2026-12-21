@@ -358,6 +358,57 @@ window.__pageHopStart = () => {
   const loads=[];
   const fields=new Map();
   let lastFieldCheck=-Infinity;
+  // CSS translations change screen coordinates without DOM mutations. Keep
+  // local line boxes so even a message starting outside its player can enter.
+  const movers=[];
+  let staticPlatforms=[],staticGlyphs=[];
+  function movingElements(){
+    const targets=new Set();
+    for(const animation of document.getAnimations?.() || []){
+      const effect=animation.effect;
+      if(!effect?.target || effect.pseudoElement || animation.playState!=='running')continue;
+      const moves=animation.transitionProperty ? ['transform','translate'].includes(animation.transitionProperty) :
+        effect.getKeyframes().some(k=>k.transform || k.translate);
+      if(moves)targets.add(effect.target);
+    }
+    return targets;
+  }
+  function ride(m,r){
+    x=Math.max(15,Math.min(W-15,x+r.left-m.left));
+    y+=r.top-m.top;
+  }
+  function updateMotion(rescanning=false){
+    if(!movers.length)return;
+    let rebuild=rescanning;
+    for(const m of movers){
+      const connected=m.el.isConnected;
+      const r=connected && !rescanning ? m.el.getBoundingClientRect() : m;
+      if(!rescanning && r.left===m.left && r.top===m.top && connected)continue;
+      if(ground?.motion===m)ride(m,r);
+      const dy=r.top-m.top;
+      m.left=r.left;m.top=r.top;
+      // Horizontal travel only changes the ends of existing platforms.
+      // Keep their identity and order until one enters or leaves the clip.
+      for(const p of m.parts){
+        p.a=Math.max(m.clip.left,r.left+p.localLeft);
+        p.b=Math.min(m.clip.right,r.left+p.localRight);
+        p.h+=dy;p.top+=dy;p.bottom+=dy;
+        const visible=connected && p.a<p.b && p.h>=m.clip.top && p.h<m.clip.bottom;
+        if(visible!==p.visible || dy)rebuild=true;
+        p.visible=visible;
+      }
+    }
+    if(rebuild){
+      platforms=staticPlatforms.slice();
+      glyphs=staticGlyphs.slice();
+      for(const m of movers){
+        for(const p of m.lines)if(p.visible)platforms.push(p);
+        for(const p of m.letters)if(p.visible)glyphs.push(p);
+      }
+      platforms.sort((a,b)=>a.h-b.h);
+    }
+    if(!rescanning && ground?.motion && (!ground.visible || ground.h<33 || !overlaps(ground)))ground=null;
+  }
   const watchOptions={childList:true,subtree:true,characterData:true,attributes:true,
     attributeFilter:['class','style','hidden','open','placeholder','type','slot','name']};
   function* renderedChildren(el){
@@ -372,7 +423,10 @@ window.__pageHopStart = () => {
   }
   function scan(){
     dirty=false;
+    if(ground?.motion?.el.isConnected)ride(ground.motion,ground.motion.el.getBoundingClientRect());
     fields.clear();
+    movers.length=0;
+    const moving=movingElements();
     for(const [node,list] of cuts){
       for(let i=list.length-1;i>=0;i--){
         const r=list[i];
@@ -391,25 +445,32 @@ window.__pageHopStart = () => {
     changes.observe(html,watchOptions);
     let bodyOverflowOnViewport=false;
     // Walk visible subtrees, preserving wrapped lines as separate ledges.
-    function visit(el, left, top, right, bottom, fixed, flow){
+    function visit(el, left, top, right, bottom, fixed, flow, scroller, motion){
       if(el===host || eatenIcons.has(el) || next.length>3500 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD)$/.test(el.tagName)) return;
       const r=el.getBoundingClientRect();
       const css=getComputedStyle(el);
       if(css.display==='none'||css.opacity==='0'||css.contentVisibility==='hidden') return;
+      if(!motion && moving.has(el)){
+        motion={el,left:r.left,top:r.top,clip:{left,top,right,bottom},parts:[]};
+        movers.push(motion);
+        left=top=-Infinity;right=bottom=Infinity;
+      }
       fixed ||= css.position==='fixed'||css.position==='sticky';
       if(!flow || !['inline','contents'].includes(css.display) || el.matches('button,[role="button"]'))flow=el;
       const visible=css.visibility==='visible';
       const nearby=r.right>left && r.left<right && r.bottom>top && r.top<bottom;
       function add(rect,node,icon=false,space=false){
         let a=Math.max(left,rect.left),b=Math.min(right,rect.right);
-        const h=rect.top+(icon?0:rect.height*.1);
+        // A tight line-height can clip the font's ascent above a visible title.
+        let h=rect.top+(icon?0:rect.height*.1);
+        if(!icon && h<top && rect.top+rect.height/2>=top)h=top;
         if(b-a<=0 || rect.height<1 || h<top || h>=bottom)return;
         if(icon && b-a<minIconWidth){
           const center=(a+b)/2;
-          a=Math.max(0,Math.min(W-minIconWidth,center-minIconWidth/2));
-          b=Math.min(W,a+minIconWidth);
+          a=motion ? center-minIconWidth/2 : Math.max(0,Math.min(W-minIconWidth,center-minIconWidth/2));
+          b=motion ? a+minIconWidth : Math.min(W,a+minIconWidth);
         }
-        next.push({a,b,h,node,icon,fixed,flow,space,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
+        next.push({a,b,h,node,icon,fixed,flow,space,scroller,motion,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
       }
       if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){
         if(visible && nearby && el.placeholder){
@@ -447,10 +508,17 @@ window.__pageHopStart = () => {
         if(css.overflowX!=='visible'){left=Math.max(left,r.left);right=Math.min(right,r.right)}
         if(css.overflowY!=='visible'){top=Math.max(top,r.top);bottom=Math.min(bottom,r.bottom)}
         if(right<=left||bottom<=top) return;
-        if(!nearby && r.height>0 && r.width>0 && el!==body) return;
+        // A carousel track can be a single slide tall and translated entirely
+        // offscreen while later slides still paint inside the viewport.
+        if(!nearby && r.height>0 && r.width>0 && el!==body &&
+            !(css.overflowY==='visible' && el.scrollHeight>el.clientHeight) &&
+            !(css.overflowX==='visible' && el.scrollWidth>el.clientWidth))return;
+        if(el!==document.scrollingElement && /^(auto|scroll)$/.test(css.overflowY)){
+          scroller={el,offset:el.scrollTop};
+        }
       }
       for(const n of renderedChildren(el)){
-        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow);
+        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow,scroller,motion);
         else if(visible && n.nodeType===3 && n.length){
           let cursor=0;
           function piece(end){
@@ -477,16 +545,35 @@ window.__pageHopStart = () => {
     }
     visit(html,0,0,W,H,false);
     // Placeholder ledges support walking but have no page text to shoot.
-    glyphs=next.filter(p=>!p.space && !fields.has(p.node));
-    platforms=joinTextLines(next);
+    const stationary=[];
+    for(const p of next){
+      if(p.motion)p.motion.parts.push(p);
+      else stationary.push(p);
+    }
+    const shootable=p=>!p.space && !fields.has(p.node);
+    for(const m of movers){
+      m.lines=joinTextLines(m.parts);
+      m.letters=m.parts.filter(shootable);
+      m.parts=new Set([...m.lines,...m.letters]);
+      for(const p of m.parts){
+        p.localLeft=p.a-m.left;
+        p.localRight=p.b-m.left;
+      }
+    }
+    glyphs=staticGlyphs=stationary.filter(shootable);
+    platforms=staticPlatforms=joinTextLines(stationary);
+    updateMotion(true);
     if(ground && !loads.includes(ground)){
       // A rescan can happen mid-stride, while neither side is under our centre.
       const crossing=!overlaps(ground);
+      const scroll=!ground.motion && ground.scroller;
+      const feet=scroll ? y+scroll.offset-scroll.el.scrollTop : y;
       ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) &&
-        Math.abs(p.h-y)<3 && (overlaps(p) || (crossing && p.node===ground.node && p.a===ground.a && p.b===ground.b))) || null;
+        p.h>=33 && Math.abs(p.h-feet)<3 && (overlaps(p) || (crossing && p.node===ground.node && p.a===ground.a && p.b===ground.b))) || null;
     }
     if(ground)y=ground.h;
-    syncBug(next);
+    // Bugs need stable feeding sites while they chew.
+    syncBug(stationary);
   }
   const gravity=1600;
   const strideWidth=20, edgeGrace=.09;
@@ -1160,6 +1247,7 @@ window.__pageHopStart = () => {
     buffer=0;
     // A drop just inside a line should land on its top edge.
     if(dirty){sx=scrollX;sy=scrollY;scan()}
+    else updateMotion();
     if(pointer.bug){
       const bug=pointer.bug;
       heldBug=bug.held=null;
@@ -2503,14 +2591,14 @@ window.__pageHopStart = () => {
       }
     }
     if(dirty&&now-lastScan>65){
-      if(ground&&!ground.fixed&&!loads.includes(ground)){x+=sx-scrollX;y+=sy-scrollY}
+      if(ground&&!ground.fixed&&!ground.motion&&!loads.includes(ground)){x+=sx-scrollX;y+=sy-scrollY}
       sx=scrollX;sy=scrollY;
       scan();lastScan=now;
       if(!dead){
         if(drag){x=Math.min(x,W-15);y=Math.min(y,H-1)}
         else if(y>=H)drown();else if(y<32)spawn(bugs);
       }
-    }
+    }else updateMotion();
     let dt=Math.min(.05,(now-last)/1000);last=now;
     while(dt>0){
       const t=Math.min(dt,1/120);
@@ -2541,6 +2629,11 @@ window.__pageHopStart = () => {
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});
   on('scroll',()=>{dirty=true;resetJumps()});on('resize',resize);on('load',()=>dirty=true);
+  for(const type of ['transitionrun','transitionend','transitioncancel','animationstart','animationend','animationcancel']){
+    on(type,e=>{
+      if(!e.propertyName || /^(transform|translate|opacity|width|height|max-width|max-height|flex-basis)$/.test(e.propertyName))dirty=true;
+    });
+  }
   for(const type of ['focusin','focusout','input','transitionend']){
     on(type,({target})=>{
       if(type==='focusin'&&editing(target))keys.clear();

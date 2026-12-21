@@ -111,9 +111,97 @@ vm.runInNewContext(scanner + step + `
   html.firstChild=null;
   scan();
   assert.ok(!observed.has(time.shadowRoot));
+
+  // The text box can extend above a tightly cropped video caption. Keep the
+  // visible row, but not an earlier row with only its bottom edge showing.
+  html.firstChild=box('DIV',100,500,390,16,{overflowY:'hidden'},
+    title(100,483),title(100,496));
+  scan();
+  assert.equal(platforms.length,1);
+  assert.deepEqual([platforms[0].a,platforms[0].b,platforms[0].h],[100,300,500]);
+
+  // Douyin translates a one-slide track above the viewport after swiping.
+  // Later slides overflow its own box but are visible inside the player.
+  const caption=title(176,630),danmu=title(310,120),reply=title(970,210);
+  const slide=box('DIV',160,56,1120,650,{overflowX:'hidden',overflowY:'hidden'},caption,danmu,reply);
+  const track=box('DIV',160,-1268,1120,650,{display:'flex',transform:'matrix(1,0,0,1,0,-1324)'},
+    title(176,-700),slide,title(310,790));
+  track.clientHeight=650;
+  track.scrollHeight=6608;
+  html.firstChild=box('DIV',160,56,1120,664,{overflowX:'hidden',overflowY:'hidden'},track);
+  scan();
+  assert.equal(platforms.length,3);
+  assert.equal(platforms[0].node,danmu.firstChild);
+  assert.equal(platforms[1].node,reply.firstChild);
+  assert.equal(platforms[2].node,caption.firstChild);
+  x=240;y=615;vy=vx=0;buffer=grace=drop=0;
+  for(let i=0;i<20;i++)step(1/120);
+  assert.equal(ground.node,caption.firstChild);
+  track.style.overflowY='hidden';
+  scan();
+  assert.equal(platforms.length,0);
+  assert.equal(ground,null);
+
+  // An independent comment scroller moves by exactly one row. Keep the
+  // original comment underfoot even with another line now at the old height.
+  const comment=title(700,250),other=title(700,290);
+  const list=box('DIV',700,200,250,100,{overflowY:'scroll'},comment,other);
+  list.scrollTop=0;
+  html.firstChild=list;
+  for(const el of [comment,other]){
+    const rect=el.getBoundingClientRect();
+    el.getBoundingClientRect=()=>({...rect,top:rect.top-list.scrollTop,bottom:rect.bottom-list.scrollTop});
+  }
+  scan();
+  x=745;land(platforms[0]);
+  list.scrollTop=40;
+  scan();
+  assert.equal(ground.node,comment.firstChild);
+  assert.equal(y,212);
+  list.scrollTop=80;
+  scan();
+  assert.equal(ground,null);
+  assert.equal(platforms.length,1);
+
+  // The player clips scrolling messages. No mutation or new text measurement
+  // occurs between frames, even as a message enters from outside the player.
+  const message=title(0,100);
+  let left=810;
+  message.isConnected=true;
+  message.getBoundingClientRect=()=>({left,right:left+200,width:200,top:100,bottom:120,height:20});
+  html.firstChild=box('DIV',100,60,700,350,{overflowX:'hidden',overflowY:'hidden'},
+    message,title(320,300));
+  document.getAnimations=()=>[{effect:{target:message},playState:'running',transitionProperty:'transform'}];
+  scan();
+  assert.equal(platforms.length,1);
+  const fixedRow=platforms[0];
+  left=735;
+  updateMotion();
+  assert.equal(platforms[1],fixedRow);
+  assert.deepEqual([platforms[0].a,platforms[0].b],[735,800]);
+  x=760;y=85;vy=vx=0;buffer=grace=drop=0;
+  for(let i=0;i<20;i++)step(1/120);
+  assert.equal(ground.node,message.firstChild);
+  left=600;
+  updateMotion();
+  assert.equal(x,625);
+  assert.equal(ground,platforms[0]);
+  assert.deepEqual([glyphs[1].a,glyphs[1].b],[600,800]);
+  left=480;
+  scan();
+  assert.equal(x,505);
+  assert.equal(ground.node,message.firstChild);
+  left=50;
+  updateMotion();
+  assert.equal(ground,null);
+  assert.deepEqual([platforms[0].a,platforms[0].b],[100,250]);
+  message.isConnected=false;
+  updateMotion();
+  assert.equal(platforms.length,1);
+  assert.equal(glyphs.length,1);
 `, {
   assert, document, html, body, heading, box, title, window: {}, getComputedStyle: el => el.style,
   observed: targets, changes: {observe(node) {targets.add(node);}, disconnect() {targets.clear();}},
   host: {}, cuts: new Map(), eatenIcons: new Set(), syncBug() {},
 }, {timeout: 2000});
-console.log('viewport overflow, nested clipping, shadow DOM, slots and landing passed');
+console.log('viewport overflow, nested scrolling, clipped titles, moving platforms, shadow DOM and slots passed');
