@@ -1,0 +1,75 @@
+tests/viewport.cjs
+  s_57c3132c7a0247::t_dca1e41e8a8bc4 212,219,230,233
+  s_57c3132c7a0247::t_93138fa3566c04 202-204,207-211,213-215,217-218,220-221,225,227-229,231-232,234-235,237-238
+  s_57c3132c7a0247::t_688062fed14cb9 8,205-206,216,222-224,226,242
+outputs/PageHop/game.js
+  s_57c3132c7a0247::t_ad647ffabca9fe 428,433,435,475-480,541,543-544
+  s_57c3132c7a0247::t_0bb97641448380 425-427,429-432,434,436-438,463,481
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "e0ff8ddc606d40a548108352d4c37e34699d80fa",
+  "prompts": {},
+  "sessions": {
+    "s_57c3132c7a0247": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29cb3-ad41-7522-bc38-aa4db4d69d2e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797922800,73275,8707,2444525,0],[1797926400,52075,5652,3135392,0]]}",
+        "tlab.token_usage.cache_read_tokens": "5579917",
+        "tlab.session_started_at": "2026-12-22T07:42:47Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"72fbebef469c02401a47b0596de11a9dd0d945200e0b95e522ce508368780516\",\"start_ms\":1797925367026,\"end_ms\":1797925791944,\"method\":\"native_interval\"},{\"source_key\":\"08da80a2289f1d40b53f7a0c00eb843a6d297073a405c09d0a6625a51b6c5f73\",\"start_ms\":1797926822643,\"end_ms\":1797927075508,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"0f811c80356244209d3a0c9dea5d27452de3f29edd523a9198f97ab5e02b1fee\",\"reason\":\"missing_boundary\",\"start_ms\":1797927164986}]}",
+        "tlab.token_usage.input_tokens": "125350",
+        "tlab.token_usage.output_tokens": "14359"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 25
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/viewport.cjs",
+      "new_path": "tests/viewport.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 38
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 3
+          }
+        ]
+      }
+    }
+  ]
+}
