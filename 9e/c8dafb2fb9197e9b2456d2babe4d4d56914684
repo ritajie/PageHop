@@ -1,0 +1,87 @@
+outputs/PageHop/game.js
+  s_b67c36934b94f0::t_f2ac615a7c43fb 283-284,289-292,295,365-366,515-518,520-521,597,1576
+  s_b67c36934b94f0::t_eece3e5030735a 293,297-298,300,310,519
+tests/placeholder.cjs
+  s_b67c36934b94f0::t_2aa877b2413a0c 5,7,9-13,79-119,167
+docs/guide.md
+  s_b67c36934b94f0::t_622eb852b0bc12 95-96
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "9ec8dafb2fb9197e9b2456d2babe4d4d56914684",
+  "prompts": {},
+  "sessions": {
+    "s_b67c36934b94f0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eac-9b24-7592-84c9-f64033170b29",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.output_tokens": "5774",
+        "tlab.token_usage.cache_read_tokens": "1829279",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797955200,50524,5312,1543827,0],[1797958800,4431,462,285452,0]]}",
+        "tlab.session_started_at": "2026-12-22T16:54:18Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"8694b68732c0fe734f1889ece840ca499859bf94800a8d6650b8a5b5b09b3652\",\"start_ms\":1797958458952,\"end_ms\":1797958460824,\"method\":\"native_interval\"},{\"source_key\":\"6f0dca9eac605577ee43928f560bafd2d12da2b117b82c921c653837c679c7bc\",\"start_ms\":1797958462638,\"end_ms\":1797958495394,\"method\":\"native_interval\"},{\"source_key\":\"abdd54525d327448c17e2d9cd79179543d504778bca0dbc7cf368b88065d4397\",\"start_ms\":1797958507103,\"end_ms\":1797958720056,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"998bd4e37efe5956d2e7e15552fc959ccf716c6ea63f80dbd8687ae0edd0e1ad\",\"reason\":\"missing_boundary\",\"start_ms\":1797959820134}]}",
+        "tlab.token_usage.input_tokens": "54955"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b67c36934b94f0",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b67c36934b94f0",
+            "lines": 23
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b67c36934b94f0",
+            "lines": 14
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/placeholder.cjs",
+      "new_path": "tests/placeholder.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b67c36934b94f0",
+            "lines": 49
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b67c36934b94f0",
+            "lines": 3
+          }
+        ]
+      }
+    }
+  ]
+}
