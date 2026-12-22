@@ -21,6 +21,8 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Bugs only look ahead and ignore nearby movement while eating. Most turn away as PageHop approaches and glance back at the edge of a line. Bombardier beetles spray gas when approached head-on. Jump when you see the exclamation mark to dodge the blast.
 
+- Hornets hover and aim when PageHop comes within 350 pixels in front of them. They keep firing stingers even as you move closer.
+
 - If there's no text or icon directly below to catch a falling aphid mother or cockroach, it takes flight immediately to avoid the water.
 
 - Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It wakes up at twice the speed with its antennae pointing forward. Touch it again within 4 seconds to defeat it. Each cockroach can play dead only twice. Even if it escapes both times, the third hit defeats it.

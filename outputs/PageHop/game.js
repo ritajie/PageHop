@@ -1890,7 +1890,6 @@ window.__pageHopStart = () => {
       bug.alert=null;
       bug.readyAt=age+hornetCooldown;
       bug.hungryAt=Math.max(bug.hungryAt??0,bug.readyAt);
-      dodgeFlight(bug,-dx,-dy);
     }
   }
   function advanceNeedles(oldX,oldY,dt){
@@ -2072,12 +2071,12 @@ window.__pageHopStart = () => {
   }
   function planFlight(bug){
     if(!roachRunning(bug) && age>=bug.hungryAt && food.length){
-      const aware=seesRobot(bug);
-      const safe=!aware?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
+      const avoid=bug.kind!=='hornet' && seesRobot(bug);
+      const safe=!avoid?food:food.filter(p=>Math.hypot((p.a+p.b)/2-x,p.h-foot-y+16)>avoidRadius+8);
       const near=safe.filter(p=>Math.abs(p.h-bug.y)<155&&p.a<bug.x+220&&p.b>bug.x-220);
       const p=choose(near.length?near:safe);
       const t=p&&foodAt(p,clamp(bug.x+(Math.random()-.5)*220,p.a+.25,p.b-.25));
-      if(t && (!aware || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
+      if(t && (!avoid || Math.hypot(t.x-x,t.y-y+16)>avoidRadius+8)){
         const aim=t.x>W-24?-1:t.x<24?1:t.x>=bug.x?1:-1;
         setFlight(bug,t.x-aim*8,t.y,t);
         return;
@@ -2194,11 +2193,12 @@ window.__pageHopStart = () => {
     }
     const prevX=bug.x,prevY=bug.y;
     wakeRoach(bug);
-    // Fleeing at 300px would turn a bombardier away before spray range.
+    // Hornets and bombardiers face an approaching robot even at close range.
     if(bug.kind==='bombardier'){
       if(!dead && !bug.falling)defend(bug);
+    }else if(bug.kind==='hornet'){
+      if(!dead && !bug.target && age>=bug.waitUntil)aimHornet(bug);
     }else avoidRobot(bug);
-    if(!dead && !bug.target && !(bug.fleeUntil>age) && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug);
     if(bug.kind==='snail')snailStep(bug,dt);
     const preparing=preparingBirth(bug);
     if(preparing && bug.target)releaseBite(bug);

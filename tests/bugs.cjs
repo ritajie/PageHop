@@ -364,6 +364,9 @@ return {firstTouch,test(){
         assert(!warning(),'the warning disappears when the blast fires');
         assert.equal(blasts.at(-1).side,side);
         assert(knockback>0 && vx*side>0 && vy<0);
+      }else if(kind==='hornet'){
+        assert.equal(bug.facing,side);
+        assert(bug.alert && !bug.flight && !bug.fleeUntil,'aim even at close range');
       }else{
         assert.equal(bug.facing,-side,kind+' must turn away from a visible robot');
         assert(bug.fleeUntil>age,kind);
@@ -445,7 +448,14 @@ return {firstTouch,test(){
       robotAt(10,490);finishFall();
     }
   }
-  // Bombardiers hold their heading until spray range. Other bugs flee earlier.
+  // Hornets can plan a meal near the robot. Flies still avoid that area.
+  for(const kind of ['hornet','fly']){
+    place(kind,320);robotAt(400,157);
+    bugs[0].hungryAt=age;
+    planFlight(bugs[0]);
+    assert.equal(!!bugs[0].flight.meal,kind==='hornet');
+  }
+  // Hornets attack and bombardiers hold their heading until spray range.
   for(const kind of types){
     for(const side of [-1,1]){
       for(const distance of [140,250,299]){
@@ -453,9 +463,10 @@ return {firstTouch,test(){
         assert.equal(bugs[0].facing,side,kind+' ignores a robot behind it');
         assert(!bugs[0].fleeUntil,kind);
         robotAt(bugs[0].x+side*distance,bugs[0].y+16);tick();
-        if(kind==='bombardier'){
+        if(kind==='bombardier' || kind==='hornet'){
           assert.equal(bugs[0].facing,side);
-          assert(!bugs[0].fleeUntil && !bugs[0].alert);
+          assert(!bugs[0].fleeUntil);
+          assert.equal(!!bugs[0].alert,kind==='hornet');
           continue;
         }
         assert.equal(bugs[0].facing,-side,kind+' flees inside 300px');

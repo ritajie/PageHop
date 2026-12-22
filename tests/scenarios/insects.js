@@ -154,7 +154,7 @@
       const hornet=start('hornet',695,330);
       advance(.3);
       keyEvent('keydown','ArrowLeft');
-      until(()=>hornet.alert,.3,'entering the outer band should start aiming');
+      until(()=>hornet.alert,.3,'entering range should start aiming');
       keyEvent('keyup','ArrowLeft');
       const hover=hornet.x;
       advance(.75);
@@ -162,10 +162,11 @@
       advance(.1);
       assert.equal(needles.length,1,'fire after the 0.8s warning');
       keyEvent('keydown','ArrowLeft');
-      until(()=>hornet.flight?.evading,.3,'entering 300px should interrupt the burst');
-      assert(!hornet.alert && hornet.facing===-1 && needles.length===1);
+      until(()=>x-hornet.x<280,.4,'approach during the burst');
       keyEvent('keyup','ArrowLeft');
-      until(()=>knockback>0,1,'the first needle stays dangerous after retreat');
+      until(()=>needles.length===2,.4,'keep firing inside 300px');
+      assert(hornet.x===hover && hornet.alert && hornet.facing===1 && !hornet.fleeUntil);
+      until(()=>knockback>0,1,'a needle should hit the approaching robot');
     },
     roach(){
       const roach=feeding('roach'),meal=roach.target;

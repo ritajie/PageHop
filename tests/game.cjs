@@ -392,22 +392,23 @@ async function testGame(lang) {
   x=flanked.x-100;
   simulate();
   assert(!flanked.alert && flanked.flight && !needles.length);
-  // A frontal rush inside the shared sight threshold cancels the warning
-  // and sends the hornet away instead of firing at point-blank range.
+  // Closing to point-blank range keeps the original warning and aim.
   for(const side of [-1,1]){
-    const {h}=encounter(side);
+    const {h,at}=encounter(side);
     x=h.x+side*60;
-    simulate();
-    assert(!h.alert && h.flight?.evading && !needles.length);
-    assert.equal(h.facing,-side);
+    for(let i=0;i<4 && !needles.length;i++)simulate();
+    assert.equal(h.alert?.at,at);
+    assert.equal(needles.length,1);
+    assert(!h.flight && !h.fleeUntil && h.facing===side);
+    for(let i=0;i<48 && !knockback;i++)simulate();
+    assert(knockback>0 && vx*side>0);
     assert.equal(score,0);
   }
-  // Count launches independently of hits. A retreat must last three seconds
-  // even if the robot stays nearby; cooldown never grants rearward vision.
+  // Count launches independently of hits. Patrol normally during cooldown.
   for(const nearby of [true,false]){
     reset();
     ground={a:0,b:800,h:300};platforms=[ground];
-    x=730;y=ground.h;
+    x=660;y=ground.h;
     const h=placeBug({kind:'hornet',x:400,y:y-16,facing:1,waitUntil:age});
     function burst(){
       let fired=0;
@@ -417,25 +418,26 @@ async function testGame(lang) {
         needles.length=0;
       }
       assert.equal(fired,5);
-      assert(!h.alert && h.flight?.evading);
+      assert(!h.alert && h.flight && !h.flight.evading && h.flight.ex>h.x);
     }
     burst();
     const lastShot=age;
     for(let i=0;i<359;i++){
       simulate();
-      assert(!h.alert && !needles.length);
+      assert(!h.alert && !needles.length && !h.fleeUntil && !h.flight?.evading);
     }
-    assert(h.x<350);
-    // Put the robot behind the retreating hornet just before the range check.
-    x=nearby?h.x-h.facing*120:785;
+    assert(h.x>400);
+    // Move behind the hornet or outside its range before cooldown ends.
+    // Hold a predictable heading across the last two ticks of the cooldown.
+    h.facing=1;
+    setFlight(h,h.x+80,h.y,null);
+    x=nearby?h.x-120:15;
     const gap=Math.hypot(x-h.x,y-16-h.y);
     assert.equal(gap<=350,nearby);
     for(let i=0;i<2;i++)simulate();
     assert(!h.alert && !needles.length,'cooldown must not detect the blind side');
     // Only moving into its actual field of view can start another warning.
-    // Recenter so the longer frontal approach stays inside the viewport.
-    h.x=400;h.y=284;
-    x=h.x+h.facing*320;y=h.y+16;
+    x=h.x+h.facing*120;y=h.y+16;
     simulate();
     assert(h.alert && !h.flight);
     assert(age-lastShot>=3);
