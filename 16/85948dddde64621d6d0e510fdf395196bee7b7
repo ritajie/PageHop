@@ -1,0 +1,50 @@
+outputs/PageHop/manifest.json
+  s_2ac29363574db9::t_08b273634d5ecd 5
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "1685948dddde64621d6d0e510fdf395196bee7b7",
+  "prompts": {},
+  "sessions": {
+    "s_2ac29363574db9": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ebc-4dd1-7d90-a39d-1da3e8b0bcb3",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.session_started_at": "2026-12-22T17:11:23Z",
+        "tlab.token_usage.cache_read_tokens": "274789",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797958800,16460,1633,274789,0]]}",
+        "tlab.token_usage.input_tokens": "16460",
+        "tlab.token_usage.output_tokens": "1633",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"e2f9918a5f158a7ab263ebae04f39a6f78d40986b20e55b9ca0f32b6f64f0871\",\"start_ms\":1797959483974,\"end_ms\":1797959512630,\"method\":\"native_interval\"},{\"source_key\":\"c70e450343694a25b6387b893bf2f1ff535cd6f2ce76279379ae8fe52cca3bde\",\"start_ms\":1797959577596,\"end_ms\":1797959596434,\"method\":\"native_interval\"},{\"source_key\":\"c39387e53ac01dab9def10a9cdc2f9d1b4c1874a8f638d6f207c95c701147727\",\"start_ms\":1797959703433,\"end_ms\":1797959714283,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"dafb416da94671bd7c81fbdbf44f6f0b1c40c20056a1f301b1741062be0c2579\",\"reason\":\"missing_boundary\",\"start_ms\":1797959981414}]}",
+        "tlab.token_usage.cache_creation_tokens": "0"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_2ac29363574db9",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_2ac29363574db9",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
