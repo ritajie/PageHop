@@ -6,6 +6,7 @@ function cut(a,b){
   return src.slice(start,end);
 }
 const code=cut('  function paintStinger','  function paintEffects')+
+  cut('  const splashes=', '  function paintWater')+
   cut('  function joinTextLines','  const fields')+cut('  const types=','  function reset(){');
 
 // Capture the sprite in its own coordinates, independent of flight and screen position.
@@ -62,6 +63,7 @@ return {firstTouch,test(){
   function advance(s){for(let i=0;i<Math.round(s*120);i++)tick()}
   function finishFall(){
     const points=score;
+    const before=splashes.length,fallen=knockouts.slice();
     let lastY;
     for(let i=0;i<360&&knockouts.length;i++){
       assert.equal(bugs.length,0,'no live bug during knockout');
@@ -69,6 +71,8 @@ return {firstTouch,test(){
       tick();
     }
     assert.equal(knockouts.length,0);
+    const positions=items=>items.map(item=>item.x).sort((a,b)=>a-b);
+    assert.deepEqual(positions(splashes.slice(before)),positions(fallen));
     assert(lastY>=H-16,'the bug must drop past the ledges to the screen bottom');
     assert.equal(score,points);
   }
@@ -228,8 +232,12 @@ return {firstTouch,test(){
   }
   assert.equal(bugs[0].y,211);assert(!bugs[0].falling);
   place('snail',200);bugs[0].facing=-1;tick();assert(bugs[0].falling);
+  const snailX=bugs[0].x,priorWaves=splashes.length;
   for(let i=0;i<150 && bugs[0];i++)tick();
   assert.equal(bugs.length,0);
+  assert.equal(splashes.length,priorWaves+1);
+  assert.equal(splashes.at(-1).x,snailX);
+  assert.equal(dead,false);
   // Rebind a moving crawler on scroll, and fall if its support is shot away.
   sample=.42;syncBug(row);place('worm',350);
   sy=50;syncBug([line(200,440,100)]);assert.equal(bugs[0].y,91);

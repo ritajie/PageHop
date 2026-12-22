@@ -155,7 +155,7 @@ window.__pageHopStart = () => {
   function restore(){
     while(bugs.length)disappear(bugs[bugs.length-1]);
     loads.length=0;
-    knockouts.length=needles.length=0;
+    knockouts.length=needles.length=splashes.length=0;
     for(const anim of eatenIcons.values())anim.cancel();
     eatenIcons.clear();
     holes.clear();cuts.clear();shots.length=bits.length=0;
@@ -276,6 +276,7 @@ window.__pageHopStart = () => {
     canvas.width=Math.round(W*devicePixelRatio);
     canvas.height=Math.round(H*devicePixelRatio);
     ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+    if(dead)positionRecovery();
     updateIcon();
     dirty=true;
   }
@@ -923,8 +924,8 @@ window.__pageHopStart = () => {
     ground=p;airJumpReady=true;y=p.h;vy=0;flash=.14;
     if(!dragHintDone)checkLanding();
   }
-  let dead=false,waterTime=0;
-  const drops=[];
+  let dead=false,reviveAt=0;
+  const reviveDelayMs=10000;
   function drown(){
     quip=null;
     impacts.length=0;
@@ -932,32 +933,37 @@ window.__pageHopStart = () => {
       if(bug.target)bug.facing=bug.alert.side;
       bug.alert=null;
     }
-    dead=true;waterTime=0;ground=null;
+    dead=true;ground=null;
     keys.clear();shots.length=needles.length=0;
-    for(let i=0;i<66;i++){
+    splash(x,vx);
+    reviveAt=performance.now()+reviveDelayMs;
+    recoveryBorder.style.strokeDashoffset=0;
+    recovery.hidden=false;
+    positionRecovery();
+  }
+  const splashes=[],splashDuration=.9,waterGravity=1100;
+  function splash(cx,drift=0){
+    const drops=[];
+    for(let i=0;i<46;i++){
       const side=i%2?1:-1;
       const speed=Math.random();
-      drops.push({x:x+side*Math.random()*11,y:H,
-        dx:side*(24+speed*200)+vx*.2,dy:-160-Math.random()*350+speed*90,
-        size:3+Math.floor(Math.random()*5),color:['#1076cd','#00b9ef','#58e6ff','#c0faff'][i%4]});
+      drops.push({x:cx+side*Math.random()*10,
+        dx:side*(22+speed*170)+drift*.2,dy:-145-Math.random()*295+speed*75,
+        size:3+Math.floor(Math.random()*4),color:['#1076cd','#00b9ef','#58e6ff','#c0faff'][i%4]});
     }
+    splashes.push({x:cx,at:age,drops});
   }
-  function splash(dt){
-    waterTime+=dt;
-    for(const d of drops){
-      d.dy+=1100*dt;d.x+=d.dx*dt;d.y+=d.dy*dt;
-    }
-  }
-  function paintWater(){
-    const t=waterTime;
-    ctx.globalAlpha=Math.min(1,Math.max(0,(1.1-t)*3));
+  function paintWater({x,at,drops}){
+    const t=age-at;
+    ctx.globalAlpha=Math.min(1,(splashDuration-t)*3);
     // Two spreading wave crests with a bright pixel foam edge.
-    for(const side of [-1,1]){
-      for(let i=0;i<240;i+=4){
-        const crest=Math.exp(-Math.pow((i-190*t)/20,2));
-        const jet=Math.exp(-Math.pow((i-68*t)/15,2));
-        const h=Math.round((20*crest+74*jet+4)*Math.sin(Math.min(1,t*7)*1.57)*Math.max(0,1-t)/3)*3;
-        if(!h)continue;
+    const scale=Math.sin(Math.min(1,t*7)*Math.PI/2)*(1-t);
+    for(let i=0;i<160*t+40;i+=4){
+      const crest=Math.exp(-Math.pow((i-160*t)/20,2));
+      const jet=Math.exp(-Math.pow((i-58*t)/15,2));
+      const h=Math.round((16*crest+58*jet+3)*scale/3)*3;
+      if(!h)continue;
+      for(const side of [-1,1]){
         const a=Math.round(x)+(side<0?-i-4:i);
         ctx.fillStyle='#127acb';ctx.fillRect(a,H-h,4,h);
         ctx.fillStyle='#15cafa';ctx.fillRect(a,H-h,4,Math.ceil(h*.55));
@@ -965,9 +971,10 @@ window.__pageHopStart = () => {
       }
     }
     for(const d of drops){
-      if(d.y>H)continue;
+      const dy=(d.dy+.5*waterGravity*t)*t;
+      if(dy>0)continue;
       ctx.fillStyle=d.color;
-      ctx.fillRect(Math.round(d.x),Math.round(d.y),d.size,d.size+Math.round(Math.abs(d.dy)*.008));
+      ctx.fillRect(Math.round(d.x+d.dx*t),Math.round(H+dy),d.size,d.size+Math.round(Math.abs(d.dy+waterGravity*t)*.008));
     }
     ctx.globalAlpha=1;
   }
@@ -1079,13 +1086,30 @@ window.__pageHopStart = () => {
   translate(card,['PageHop game controls','路小跳游戏控制'],'aria-label');
   const cardSheet=new CSSStyleSheet();
   cardSheet.replaceSync(`
-    #hop,#hop *{box-sizing:border-box}
-    #hop{position:absolute;width:184px;padding:6px 10px 8px;z-index:1;
+    #hop,#hop *,#recovery,#recovery *{box-sizing:border-box}
+    #hop,#recovery{position:absolute;pointer-events:auto;direction:ltr}
+    #hop{width:184px;padding:6px 10px 8px;z-index:2;
       max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
-      background:#fffdf6;color:#172438;pointer-events:auto;border-radius:14px;
+      background:#fffdf6;color:#172438;border-radius:14px;
       box-shadow:0 14px 36px #563a1712,0 3px 8px #563a170c,0 1px 2px #1724380d;
-      border:1px solid #17243824;direction:ltr;text-align:left;
+      border:1px solid #17243824;text-align:left;
       font:500 12px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    #recovery:not([hidden]){display:flex;gap:2px;width:128px;height:36px;padding:4px;
+      bottom:14px;z-index:1;animation:surface .6s ease-out;background:white;border-radius:999px;
+      box-shadow:0 2px 5px #1724380c,0 6px 16px #1724380e}
+    @keyframes surface{0%,65%{visibility:hidden;opacity:0}100%{visibility:visible;opacity:1}}
+    #recovery>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+      fill:none;stroke:#19bda5;stroke-width:2;stroke-linecap:round;stroke-dasharray:100 100}
+    #recovery button{display:flex;align-items:center;justify-content:center;gap:5px;height:28px;
+      border-radius:999px;font:600 12px/1 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+    #recovery button:active{transform:scale(.96)}
+    #continue{width:62px;background:#3ddbc1;color:#172438}
+    #continue svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;
+      stroke-linecap:round;stroke-linejoin:round}
+    #continue:hover{filter:brightness(.94)}
+    #quit{width:56px;background:transparent;color:#485567}
+    #quit:hover{background:#f1f3f6;color:#172438}
+    #quit::before{content:"";width:7px;height:7px;border-radius:1.5px;background:currentColor}
     header,strong,#stop,dl div,dd,kbd{display:flex;align-items:center}
     header{margin:0 -5px 5px 0}
     strong{gap:5px;font-size:14px;font-weight:700;margin-right:auto}
@@ -1129,6 +1153,32 @@ window.__pageHopStart = () => {
   stopButton.type='button';
   translate(stopButton,['Stop game','停止游戏']);
   stopButton.onclick=stop;
+  const recovery=document.createElement('div');
+  recovery.id='recovery';
+  recovery.hidden=true;
+  const outline=document.createElementNS(svgNS,'svg');
+  outline.setAttribute('viewBox','0 0 128 36');
+  outline.setAttribute('aria-hidden','true');
+  const recoveryBorder=document.createElementNS(svgNS,'path');
+  recoveryBorder.setAttribute('d','M64 1H110a17 17 0 0 1 0 34H18a17 17 0 0 1 0-34Z');
+  recoveryBorder.setAttribute('pathLength','100');
+  outline.append(recoveryBorder);
+  const resumeButton=document.createElement('button'),quitButton=document.createElement('button');
+  resumeButton.type=quitButton.type='button';
+  resumeButton.id='continue';
+  quitButton.id='quit';
+  const resumeLabel=document.createElement('span');
+  translate(resumeLabel,['Revive','复活']);
+  translate(quitButton,['Stop','停止']);
+  resumeButton.append(symbol('M17 2.8V8h-5.2M16.7 7.8A7 7 0 1 0 16.6 13',20),resumeLabel);
+  resumeButton.onclick=()=>restart();
+  quitButton.onclick=stop;
+  recovery.append(outline,resumeButton,quitButton);
+  root.append(recovery);
+  function positionRecovery(){
+    const w=recovery.offsetWidth;
+    recovery.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
+  }
   closeButton.onclick=()=>{
     card.hidden=true;
     canvas.focus({preventScroll:true});
@@ -1156,8 +1206,9 @@ window.__pageHopStart = () => {
       recent.length=0;
       quip=null;
     }
-    card.lang=lang==='en'?'en':'zh-CN';
+    recovery.lang=card.lang=lang==='en'?'en':'zh-CN';
     for(const render of translations)render(lang);
+    if(dead)positionRecovery();
     if(!card.hidden)positionCard();
   }
   if(locale){
@@ -1915,7 +1966,11 @@ window.__pageHopStart = () => {
       bug.ledge=landing;bug.y=landing.h-foot;
       if(!roachDown(bug))bug.facing=bug.x<(landing.a+landing.b)/2?1:-1;
       wander(bug);
-    }else if(bug.y>H+12){disappear(bug);return true}
+    }else if(bug.y>=H){
+      splash(bug.x);
+      disappear(bug);
+      return true;
+    }
   }
   // An eased quadratic Bézier bows away from the direct line even when
   // travelling almost vertically. Duration scales with length, not a fixed cap.
@@ -2051,7 +2106,10 @@ window.__pageHopStart = () => {
       fallen.vx*=Math.exp(-1.3*dt);
       fallen.y+=(fallen.vy+.5*knockoutGravity*dt)*dt;
       fallen.vy+=knockoutGravity*dt;
-      if(fallen.y>=H+18)knockouts.splice(i,1);
+      if(fallen.y>=H){
+        splash(fallen.x,fallen.vx);
+        knockouts.splice(i,1);
+      }
     }
     if(!dirty && age>=nextBug && (bugs.length || !knockouts.length))spawnBug();
     // A step can remove this insect or append one newborn. Update each only once.
@@ -2673,15 +2731,15 @@ window.__pageHopStart = () => {
   function reset(){
     restart(true);
   }
-  function restart(fresh=!dead){
-    card.hidden=true;release();
-    canvas.focus({preventScroll:true});
+  function restart(fresh=!dead,focus=true){
+    card.hidden=recovery.hidden=true;release();
+    if(focus)canvas.focus({preventScroll:true});
     quip=null;
     if(fresh){
       restore();
       impacts.length=blasts.length=0;score=eaten=nextBug=0;lastAttack='';
     }
-    dead=false;drops.length=0;keys.clear();grace=0;dir=1;
+    dead=false;keys.clear();grace=0;dir=1;
     if(dirty){sx=scrollX;sy=scrollY;scan()}
     spawn(bugs);
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);
@@ -2697,7 +2755,8 @@ window.__pageHopStart = () => {
       }
       bug.handle.style.transform='translate('+Math.round(bug.x-18)+'px,'+Math.round(bug.y-13)+'px)'+(bug.young?' scale(.68)':'');
     }
-    if(dead && waterTime<1.1)paintWater();
+    while(splashes.length && age-splashes[0].at>=splashDuration)splashes.shift();
+    for(const wave of splashes)paintWater(wave);
     paintEffects();
     for(const blast of blasts)paintGas(blast);
     for(const p of loads)drawLoad(p);
@@ -2736,6 +2795,11 @@ window.__pageHopStart = () => {
   let last=performance.now();
   function frame(now){
     if(!host.isConnected)return stop();
+    // Use elapsed time even when physics is paused or the tab was inactive.
+    if(dead){
+      if(now>=reviveAt)return restart(false,false);
+      recoveryBorder.style.strokeDashoffset=100*((reviveAt-now)/reviveDelayMs-1);
+    }
     if(!card.hidden||press){
       last=now;raf=requestAnimationFrame(frame);return;
     }
@@ -2760,7 +2824,6 @@ window.__pageHopStart = () => {
       const t=Math.min(dt,1/120);
       const oldX=x,oldY=y;
       if(dead||drag)age+=t;else step(t);
-      if(dead && waterTime<1.1)splash(t);
       advanceBug(oldX,oldY,t);
       effects(t);
       dt-=t;

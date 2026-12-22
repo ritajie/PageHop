@@ -80,12 +80,12 @@ async function testToolbar(context) {
 async function testGame(lang) {
   now=0; removed=false;
   let pending;
-  function runFrames(count) {
+  function runFrames(count,interval=50) {
     for(let i=0;i<count;i++){
       const next=pending;
       assert.ok(next,'A frame must stay scheduled after the splash ends');
       pending=null;
-      next(now+=50);
+      next(now+=interval);
     }
   }
   const signals=[];
@@ -148,8 +148,16 @@ async function testGame(lang) {
   assert.equal(repo.href,'https://github.com/ritajie/PageHop');
   assert.equal(repo.target,'_blank');
   assert.equal(repo.rel,'noopener noreferrer');
+  assert.ok(recovery.hidden);
+  recovery.offsetWidth=128;
+  x=15;
   drown();
+  assert.equal(parseFloat(recovery.style.left),8);
+  assert.equal(splashes.length,1);
+  assert.equal(splashes[0].x,x);
+  assert.ok(splashes[0].drops.length<66);
   reset();
+  assert.ok(recovery.hidden && !splashes.length);
   assert.equal(jumpHeight,initialJumpHeight);
 
   // Returning to the search field hands the arrow keys back to the page.
@@ -790,8 +798,20 @@ async function testGame(lang) {
   score=3;x=100;y=H-1;vy=200;ground=null;
   runFrames(1);
   assert.ok(dead && handle.hidden && !bugs[0].handle.hidden);
+  assert.ok(!recovery.hidden);
+  assert.equal(resumeLabel.textContent,lang==='en'?'Revive':'复活');
+  assert.equal(quitButton.textContent,lang==='en'?'Stop':'停止');
+  assert.deepEqual([...recovery.children],[outline,resumeButton,quitButton]);
+  assert.equal(outline['aria-hidden'],'true');
+  assert.equal(recoveryBorder.pathLength,'100');
+  assert.equal(resumeButton.children.length,2);
+  assert.equal(resumeButton.children[0]['aria-hidden'],'true');
+  assert.equal(resumeButton.children[1],resumeLabel);
+  assert.equal(recoveryBorder.style.strokeDashoffset,0);
   dirty=true;
   runFrames(44);
+  assert.equal(splashes.length,0);
+  assert.equal(Math.round(recoveryBorder.style.strokeDashoffset),-22);
   assert.equal(bugs[0].target,meal);
   assert.ok(meal.stage>=2 && holes.has(meal.range));
 
@@ -810,9 +830,34 @@ async function testGame(lang) {
   assert.equal(bugs[0].target,meal);
   document.activeElement=search;
   toolbarClick();
-  assert.ok(!dead && card.hidden && document.activeElement===canvas);
+  assert.ok(!dead && card.hidden && recovery.hidden && document.activeElement===canvas);
   assert.equal(bugs[0],crawler);assert.equal(bugs[0].target,meal);
   assert.ok(holes.has(previous.range) && holes.has(meal.range) && score===3 && eaten===1);
+  x=W-15;
+  drown();
+  assert.equal(parseFloat(recovery.style.left),W-recovery.offsetWidth-8);
+  runFrames(1,5000);
+  assert.equal(recoveryBorder.style.strokeDashoffset,-50);
+  document.activeElement=resumeButton;
+  resumeButton.onclick();
+  assert.ok(!dead && recovery.hidden && document.activeElement===canvas);
+  assert.ok(bugs[0]===crawler && holes.has(previous.range) && score===3);
+
+  // A second fall starts a full countdown. Long frame gaps must not extend it.
+  drown();
+  assert.equal(recoveryBorder.style.strokeDashoffset,0);
+  document.activeElement=search;
+  runFrames(1,9999);
+  assert.ok(dead && !recovery.hidden);
+  assert.ok(recoveryBorder.style.strokeDashoffset < -99);
+  runFrames(1,1);
+  assert.ok(!dead && recovery.hidden && document.activeElement===search);
+  assert.ok(bugs[0]===crawler && bugs[0].target===meal);
+  assert.ok(holes.has(previous.range) && holes.has(meal.range) && score===3 && eaten===1);
+  document.activeElement=canvas;
+  drown();
+  assert.ok(keyEvent('keydown','KeyR'));
+  assert.ok(!dead && recovery.hidden && bugs[0]===crawler && score===3);
   runFrames(2);
   assert.ok(!handle.hidden);
 
@@ -866,11 +911,15 @@ async function testGame(lang) {
   assert.equal(bits.length,16);
   assert.equal(node.data,'跳');
   assert.deepEqual(shadow.adoptedStyleSheets,[originalSheet,sheet]);
-  stopButton.onclick();
+  if(lang==='zh'){
+    drown();
+    quitButton.onclick();
+  }else stopButton.onclick();
   assert.deepEqual(shadow.adoptedStyleSheets,[originalSheet]);
   assert.equal(holes.size+cuts.size+bits.length,0);
 };
 window.__pageHopStart();`, context, {timeout: 2000});
+  assert.equal(pending,null);
   assert.equal(window.__pageHop_v1, undefined);
   assert.ok(signals.length && signals.every(signal=>signal.aborted), 'Stop must remove input listeners');
   assert.equal(CSS.highlights.size, 0);

@@ -9,7 +9,7 @@ Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 所有小虫只感知前方，近距离看到路小跳会转身逃开；进食时不受靠近影响。被挤到文字边缘时，会回头查看，再被吓得转回去。
 蟑螂通常爬行，偶尔短途飞行。碰到它会先弹起翻身，装死 2 秒，起身后以两倍速度逃窜 4 秒，触须转向后方。追上再碰一次即可消灭；没追上，它会恢复装死能力。
 拖动路小跳或小虫可以换位置，单击可暂停游戏并打开卡片。点击卡片右上角的 GitHub 图标可在新标签页打开项目仓库。点击右上角的 ×、卡片外或按 Esc 收起卡片并继续游戏。点击“停止游戏”或在卡片关闭时按 Esc 退出。
-落水后小虫继续活动。点击扩展图标或按 R 复活路小跳，保留小虫、得分和文字缺口。路小跳在场时，同样的操作会重置本局。
+落水后小虫继续活动。点击「复活」、点击扩展图标或按 R 都能立即复活，薄荷绿外框消失后会自动复活。复活保留小虫、得分和文字缺口。点击「停止」退出。路小跳在场时，点击扩展图标或按 R 会重置本局。
 打开试玩.html 即可直接体验，退出后可点击右上角的图标重新开始。
 默认跟随浏览器语言。点击或左右滑动暂停卡片底部的开关可切换中英文，扩展会记住你的选择。
 
@@ -25,5 +25,5 @@ All bugs notice only what is in front of them and turn away when PageHop gets cl
 Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It then flees at twice the speed for 4 seconds with its antennae swept back. Catch it with another touch to defeat it. If it escapes, it can play dead again.
 Drag PageHop or a bug to move it. Click either character to pause. Click or drag the switch at the bottom of the pause card to choose English or Simplified Chinese. The extension remembers your choice.
 Click GitHub to open the repository in a new tab. Click ×, click outside the card or press Esc to resume. Choose Stop game or press Esc while playing to exit.
-After falling into the water, click the toolbar icon or press R to revive without losing bugs, points or gaps in the text. While PageHop is active, either action resets the game.
+After a fall into the water, click Revive, click the toolbar icon or press R to revive immediately. PageHop revives automatically when the mint green outline disappears. Bugs, points and gaps in the text carry over. Click Stop to quit. While PageHop is on the page, clicking the toolbar icon or pressing R resets the game.
 Open 试玩.html to try the game without installing it. Click the icon at the top right to play again.
