@@ -55,12 +55,12 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":23,\"state\":\"available\",\"buckets\":[[1797908400,131149,14849,5444897,0]]}",
-        "tlab.token_usage.output_tokens": "14849",
-        "tlab.token_usage.cache_read_tokens": "5444897",
-        "tlab.token_usage.input_tokens": "131149",
+        "tlab.token_usage.cache_read_tokens": "5585696",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":24,\"state\":\"available\",\"buckets\":[[1797908400,131448,15026,5585696,0]]}",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"a2bc8524155925800c1da12ce9342c82578e577ceac2aa916a680e894c836d4d\",\"start_ms\":1797910901917,\"end_ms\":1797911183590,\"method\":\"native_interval\"},{\"source_key\":\"ddd4dff9cf4f829619fe88d78bd7c1ce67b8be21b4ba095d3a9d3e6f65e0d2e6\",\"start_ms\":1797911316354,\"end_ms\":1797911701861,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"56818248dc8c3784afe1ca09077be454cacb75606d040e2f2422d8f04c7b4061\",\"reason\":\"missing_boundary\",\"start_ms\":1797911833931}]}",
         "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "15026",
+        "tlab.token_usage.input_tokens": "131448",
         "tlab.session_started_at": "2026-12-22T03:41:41Z"
       }
     },
@@ -72,13 +72,13 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage.input_tokens": "37151",
-        "tlab.token_usage.output_tokens": "3643",
+        "tlab.token_usage.cache_read_tokens": "763420",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"2f2197d80c37ebdbaa5aa97c5eb51977b873629688d242dc284a23d912810850\",\"start_ms\":1797909159015,\"end_ms\":1797909194254,\"method\":\"native_interval\"},{\"source_key\":\"4b86bb05ae34e644ce7414cd13dac1ec7205771daef13c402f7ffb0240a41b54\",\"start_ms\":1797909317980,\"end_ms\":1797909822498,\"method\":\"native_interval\"},{\"source_key\":\"e54e503806adb351b4d554a64706d768411dac41b9992d8ad22912ddc8921de5\",\"start_ms\":1797909822506,\"end_ms\":1797910278801,\"method\":\"native_interval\"}]}",
         "tlab.session_started_at": "2026-12-22T03:12:39Z",
         "tlab.token_usage.cache_creation_tokens": "0",
         "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797908400,37151,3643,763420,0]]}",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"available\",\"runtime\":[{\"source_key\":\"2f2197d80c37ebdbaa5aa97c5eb51977b873629688d242dc284a23d912810850\",\"start_ms\":1797909159015,\"end_ms\":1797909194254,\"method\":\"native_interval\"},{\"source_key\":\"4b86bb05ae34e644ce7414cd13dac1ec7205771daef13c402f7ffb0240a41b54\",\"start_ms\":1797909317980,\"end_ms\":1797909822498,\"method\":\"native_interval\"},{\"source_key\":\"e54e503806adb351b4d554a64706d768411dac41b9992d8ad22912ddc8921de5\",\"start_ms\":1797909822506,\"end_ms\":1797910278801,\"method\":\"native_interval\"}]}",
-        "tlab.token_usage.cache_read_tokens": "763420"
+        "tlab.token_usage.output_tokens": "3643",
+        "tlab.token_usage.input_tokens": "37151"
       }
     },
     "s_dd1131968511a2": {
@@ -89,13 +89,13 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797904800,12164,281,29062,0],[1797908400,76571,6617,1913744,0]]}",
         "tlab.token_usage.input_tokens": "88735",
         "tlab.token_usage.cache_read_tokens": "1942806",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797904800,12164,281,29062,0],[1797908400,76571,6617,1913744,0]]}",
         "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"14645f4620b09b9f9cb7d378b654ef3b58d1a52eb5d2a22d6e3c07b72968c695\",\"start_ms\":1797908378302,\"end_ms\":1797908751887,\"method\":\"native_interval\"}]}",
         "tlab.session_started_at": "2026-12-22T02:59:38Z",
-        "tlab.token_usage.output_tokens": "6898",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"14645f4620b09b9f9cb7d378b654ef3b58d1a52eb5d2a22d6e3c07b72968c695\",\"start_ms\":1797908378302,\"end_ms\":1797908751887,\"method\":\"native_interval\"}]}"
+        "tlab.token_usage.output_tokens": "6898"
       }
     }
   },
