@@ -5,7 +5,7 @@ const source = require('node:fs').readFileSync('outputs/PageHop/game.js', 'utf8'
 function box(tagName, left, top, width, height, css, ...children) {
   const el = {
     nodeType: 1, tagName, firstChild: children[0], textContent: 'Title',
-    style: {display: 'block', visibility: 'visible', contain: 'none',
+    style: {display: 'block', visibility: 'visible', contain: 'none', zIndex: 'auto',
       overflowX: 'visible', overflowY: 'visible', ...css},
     getBoundingClientRect: () => ({left, top, width, height, right: left+width, bottom: top+height}),
     matches: () => false, closest: () => null, getAttribute: () => null, hasAttribute: () => false,
@@ -199,9 +199,44 @@ vm.runInNewContext(scanner + step + `
   updateMotion();
   assert.equal(platforms.length,1);
   assert.equal(glyphs.length,1);
+
+  // V2EX Polish paints over the separators and last reply, then raises
+  // the author and time above the opaque ::after layer.
+  const author=box('A',100,200,200,20,{}, {nodeType:3,data:'tinywind',length:8});
+  const lastReply=box('A',430,200,200,20,{}, {nodeType:3,data:'Gonier',length:6});
+  const raised={position:'relative',zIndex:'2'};
+  const timeLabel=box('SPAN',320,200,60,20,raised,{nodeType:3,data:'几秒前',length:3});
+  const row=box('DIV',100,200,600,24,{display:'flex',position:'relative',pointerEvents:'none'},
+    box('STRONG',100,200,200,20,raised,author),
+    {nodeType:3,data:'•',length:1},timeLabel,
+    box('STRONG',430,200,200,20,{},lastReply));
+  row.clientWidth=600;row.clientHeight=24;
+  row.after={content:'""',display:'block',position:'absolute',visibility:'visible',zIndex:'1',
+    top:'0px',left:'0px',width:'600px',height:'30px',backgroundColor:'rgb(255, 255, 255)',
+    opacity:'1',transform:'none',translate:'none',clipPath:'none',maskImage:'none'};
+  html.firstChild=row;
+  scan();
+  assert.equal(platforms.length,2);
+  assert.deepEqual(platforms.map(p=>p.node),[author.firstChild,timeLabel.firstChild]);
+  assert.deepEqual(glyphs.map(p=>p.node),[author.firstChild,timeLabel.firstChild]);
+  x=500;y=180;vy=vx=0;buffer=grace=drop=0;
+  for(let i=0;i<30;i++)step(1/120);
+  assert.ok(y>220 && !ground);
+  for(const change of [{opacity:'.5'},{backgroundColor:'rgba(255, 255, 255, 0.5)'},
+    {width:'20px'},{content:'none'},{zIndex:'-1'},{translate:'100%'}]){
+    const original=row.after;
+    row.after={...original,...change};
+    scan();
+    assert.ok(glyphs.some(p=>p.node===lastReply.firstChild));
+    row.after=original;
+  }
+  x=500;land(platforms.find(p=>p.node===lastReply.firstChild));
+  scan();
+  assert.equal(ground,null);
 `, {
-  assert, document, html, body, heading, box, title, window: {}, getComputedStyle: el => el.style,
+  assert, document, html, body, heading, box, title, window: {},
+  getComputedStyle: (el,part) => part==='::after' ? el.after || {content:'none'} : el.style,
   observed: targets, changes: {observe(node) {targets.add(node);}, disconnect() {targets.clear();}},
   host: {}, cuts: new Map(), eatenIcons: new Set(), syncBug() {},
 }, {timeout: 2000});
-console.log('viewport overflow, nested scrolling, clipped titles, moving platforms, shadow DOM and slots passed');
+console.log('viewport overflow, nested scrolling, clipped titles, moving platforms, shadow DOM, slots and covered text passed');

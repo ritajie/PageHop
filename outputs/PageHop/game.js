@@ -422,6 +422,20 @@ window.__pageHopStart = () => {
     if(shadow)changes.observe(shadow,watchOptions);
     for(let n=(shadow||el).firstChild;n;n=n.nextSibling)yield n;
   }
+  // A flex or grid row can paint an opaque ::after over its contents and
+  // raise selected items above it. Covered text still has DOM range boxes.
+  function coverLevel(el,css){
+    if(css.position!=='relative' || !/^(inline-)?(flex|grid)$/.test(css.display) || !el.firstChild)return 0;
+    const layer=getComputedStyle(el,'::after');
+    if(layer.content!=='""' || layer.position!=='absolute' || layer.display==='none' ||
+        layer.visibility!=='visible' || !(layer.zIndex>0) || layer.opacity!=='1' ||
+        !layer.backgroundColor.startsWith('rgb(') || layer.transform!=='none' ||
+        layer.translate!=='none' || layer.clipPath!=='none' || layer.maskImage!=='none')return 0;
+    const left=parseFloat(layer.left),top=parseFloat(layer.top);
+    // clientWidth and clientHeight round fractional CSS pixels.
+    return left<=0 && top<=0 && left+parseFloat(layer.width)>=el.clientWidth-.5 &&
+      top+parseFloat(layer.height)>=el.clientHeight-.5 ? Number(layer.zIndex) : 0;
+  }
   function scan(){
     dirty=false;
     if(ground?.motion?.el.isConnected)ride(ground.motion,ground.motion.el.getBoundingClientRect());
@@ -446,7 +460,7 @@ window.__pageHopStart = () => {
     changes.observe(html,watchOptions);
     let bodyOverflowOnViewport=false;
     // Walk visible subtrees, preserving wrapped lines as separate ledges.
-    function visit(el, left, top, right, bottom, fixed, flow, scroller, motion){
+    function visit(el, left, top, right, bottom, fixed, flow, scroller, motion, cover=0){
       if(el===host || eatenIcons.has(el) || next.length>3500 || /^(SCRIPT|STYLE|NOSCRIPT|TEMPLATE|HEAD)$/.test(el.tagName)) return;
       const r=el.getBoundingClientRect();
       const css=getComputedStyle(el);
@@ -458,7 +472,13 @@ window.__pageHopStart = () => {
       }
       fixed ||= css.position==='fixed'||css.position==='sticky';
       if(!flow || !['inline','contents'].includes(css.display) || el.matches('button,[role="button"]'))flow=el;
-      const visible=css.visibility==='visible';
+      // An item with its own stacking context moves as a unit. Descendants
+      // of an auto-level item can still rise above the cover independently.
+      if(cover && css.zIndex!=='auto'){
+        if(Number(css.zIndex)<=cover)return;
+        cover=0;
+      }
+      const visible=!cover && css.visibility==='visible';
       const nearby=r.right>left && r.left<right && r.bottom>top && r.top<bottom;
       function add(rect,node,icon=false,space=false){
         let a=Math.max(left,rect.left),b=Math.min(right,rect.right);
@@ -518,9 +538,10 @@ window.__pageHopStart = () => {
           scroller={el,offset:el.scrollTop};
         }
       }
+      const childCover=cover || coverLevel(el,css);
       for(const n of renderedChildren(el)){
-        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow,scroller,motion);
-        else if(visible && n.nodeType===3 && n.length){
+        if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow,scroller,motion,childCover);
+        else if(visible && !childCover && n.nodeType===3 && n.length){
           let cursor=0;
           function piece(end){
             if(end<=cursor)return;
