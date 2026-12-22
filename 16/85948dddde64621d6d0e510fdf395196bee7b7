@@ -15,13 +15,13 @@ outputs/PageHop/manifest.json
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-22T17:11:23Z",
-        "tlab.token_usage.cache_read_tokens": "274789",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797958800,16460,1633,274789,0]]}",
-        "tlab.token_usage.input_tokens": "16460",
-        "tlab.token_usage.output_tokens": "1633",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"e2f9918a5f158a7ab263ebae04f39a6f78d40986b20e55b9ca0f32b6f64f0871\",\"start_ms\":1797959483974,\"end_ms\":1797959512630,\"method\":\"native_interval\"},{\"source_key\":\"c70e450343694a25b6387b893bf2f1ff535cd6f2ce76279379ae8fe52cca3bde\",\"start_ms\":1797959577596,\"end_ms\":1797959596434,\"method\":\"native_interval\"},{\"source_key\":\"c39387e53ac01dab9def10a9cdc2f9d1b4c1874a8f638d6f207c95c701147727\",\"start_ms\":1797959703433,\"end_ms\":1797959714283,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"dafb416da94671bd7c81fbdbf44f6f0b1c40c20056a1f301b1741062be0c2579\",\"reason\":\"missing_boundary\",\"start_ms\":1797959981414}]}",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1797958800,16827,1819,301066,0]]}",
+        "tlab.token_usage.input_tokens": "16827",
+        "tlab.token_usage.cache_read_tokens": "301066",
+        "tlab.session_started_at": "2026-12-22T17:11:23Z",
+        "tlab.token_usage.output_tokens": "1819"
       }
     }
   },
