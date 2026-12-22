@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 529" font-family="Arial, sans-serif" fill="#32373f">
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      #runner { animation: run 6s linear infinite }
+      #robot { animation: jump 6s infinite }
+      #bug { animation: tumble 6s linear infinite }
+    }
+    @keyframes run {
+      0%, 8% { transform: translateX(155px) }
+      55%, 65% { transform: translateX(430px) }
+      95%, 100% { transform: translateX(155px) }
+    }
+    @keyframes jump {
+      0%, 8%, 95%, 100% { transform: translateY(414px); animation-timing-function: ease-out }
+      19% { transform: translateY(241px); animation-timing-function: ease-in }
+      26%, 34% { transform: translateY(276px); animation-timing-function: ease-out }
+      46% { transform: translateY(96px); animation-timing-function: ease-in }
+      55%, 65% { transform: translateY(138px); animation-timing-function: ease-in }
+      78% { transform: translateY(276px); animation-timing-function: ease-in }
+    }
+    @keyframes tumble {
+      0% { transform: translate(483px,122px) }
+      54% { transform: translate(438px,122px); animation-timing-function: ease-out }
+      60% { transform: translate(476px,68px) rotate(180deg); animation-timing-function: ease-in }
+      81%, 100% { transform: translate(620px,560px) rotate(540deg) }
+    }
+  </style>
+  <rect width="960" height="529" fill="white"/>
+  <text x="42" y="59" font-size="34" font-weight="bold" letter-spacing="-1.5" fill="#2862bc">Search</text>
+  <rect x="182" y="21" width="646" height="54" rx="27" stroke="#d4d9e1" fill="#fafbfc"/>
+  <text x="209" y="56" font-size="23">jump</text>
+  <g fill="none" stroke="#2862bc" stroke-width="3">
+    <circle cx="789" cy="45" r="10"/><path d="M796 52l9 9"/>
+  </g>
+  <path d="M0 98H960" stroke="#e2e5ea"/>
+  <g font-size="29" fill="#1a0dab">
+    <text x="93" y="160">Jump | Definition and examples</text>
+    <text x="93" y="298">How high can a flea jump?</text>
+    <text x="93" y="436">The art of the double jump</text>
+  </g>
+  <g font-size="21">
+    <text x="93" y="195">To push yourself off the ground with your legs and go up into the air.</text>
+    <text x="93" y="225">Example: The robot jumped over a line of text.</text>
+    <text x="93" y="333">A flea can leap many times its own height. The secret lies in a tiny</text>
+    <text x="93" y="363">spring that stores energy and releases it in an instant.</text>
+    <text x="93" y="471">In a platform game, a second jump in midair can take you to new heights.</text>
+    <text x="93" y="501">Try pressing the jump key again at the top of your first jump.</text>
+  </g>
+  <g id="bug" transform="translate(465 122)" shape-rendering="crispEdges">
+    <path fill="#172438" d="M-16-15h6v6h6v3h18v3h6v14h-4v4h-5v-4H6v4H1v-4h-5v4h-5v-4h-10V7h-3V-5h4v-4h4v-3h-2z"/>
+    <path fill="#54db82" d="M-5-3h17v3h5v8H-5z"/>
+    <path fill="#a2e74b" d="M-16-6h9V8h-9V5h-3v-8h3zm17 6h6v8H1z"/>
+    <path fill="#172438" d="M-16-2h4v5h-4z"/>
+  </g>
+  <g id="runner" transform="translate(235 0)">
+    <g id="robot" transform="translate(0 276)" shape-rendering="crispEdges">
+      <g transform="translate(-22 -42) scale(3)">
+        <path fill="#172438" d="M5 0h3v1H5zM4 1h1v1H4zM8 1h1v1H8zM3 2h9v1H3zM2 3h1v1H2zM12 3h1v1H12zM1 4h1v1H1zM6 4h8v1H6zM1 5h1v1H1zM5 5h1v1H5zM13 5h1v1H13zM1 6h1v1H1zM5 6h1v1H5zM8 6h1v1H8zM10 6h1v1H10zM13 6h1v1H13zM1 7h1v1H1zM5 7h1v1H5zM8 7h1v1H8zM10 7h1v1H10zM13 7h1v1H13zM2 8h1v1H2zM6 8h7v1H6zM3 9h4v1H3zM10 9h1v1H10zM2 10h1v1H2zM5 10h5v1H5zM11 10h1v1H11zM2 11h1v1H2zM5 11h1v1H5zM9 11h1v1H9zM11 11h1v1H11zM3 12h3v1H3zM9 12h2v1H9zM5 13h5v1H5z"/>
+        <path fill="#ff713d" d="M7 1h1v1H7zM4 3h8v1H4zM3 4h3v1H3zM3 5h2v1H3zM2 6h3v1H2zM3 7h2v1H3zM4 8h2v1H4zM3 10h2v1H3zM10 10h1v1H10zM4 11h1v1H4zM8 11h1v1H8zM8 12h1v1H8z"/>
+        <path fill="#ffc150" d="M5 1h2v1H5zM3 3h1v1H3zM2 4h1v1H2zM2 5h1v1H2zM6 11h2v1H6z"/>
+        <path fill="#fffcef" d="M6 5h7v1H6zM6 6h2v1H6zM9 6h1v1H9zM11 6h2v1H11zM12 7h1v1H12zM10 11h1v1H10z"/>
+        <path fill="#3ddbc1" d="M6 7h2v1H6zM9 7h1v1H9zM11 7h1v1H11zM7 9h3v1H7z"/>
+        <path fill="#c83c32" d="M2 7h1v1H2zM3 8h1v1H3zM3 11h1v1H3zM6 12h2v1H6z"/>
+      </g>
+    </g>
+  </g>
+</svg>
