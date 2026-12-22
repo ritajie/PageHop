@@ -1,0 +1,42 @@
+web/assets/search.svg
+  s_09ff5fae4b259d::t_3d0cd043dc77bb 10,22-25,49
+  s_09ff5fae4b259d::t_92cff7763c3601 1-9,11-21,26-48,50-67
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "cb1976db9ec1eb977e1477ad77954a474b9b9ac5",
+  "prompts": {},
+  "sessions": {
+    "s_09ff5fae4b259d": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a291fa-97ba-7961-88cb-ef791202bddc",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <zylu@gitlab.cn>",
+      "custom_attributes": {
+        "tlab.token_usage.output_tokens": "20365",
+        "tlab.token_usage.cache_read_tokens": "4946591",
+        "tlab.token_usage.input_tokens": "139690",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797742800,121462,18673,3398877,0],[1797746400,18228,1692,1547714,0]]}",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"runtime\":[{\"source_key\":\"70b0d16abb7f52e7f0f839740da264d763497580a81eb06ad24a31549e281b51\",\"start_ms\":1797745502442,\"end_ms\":1797746248026,\"method\":\"native_interval\"},{\"source_key\":\"ba8685a058e3532e15ad394eafb5d722e89c06e14302fee2ffe3a7c8e051e71f\",\"start_ms\":1797746998975,\"end_ms\":1797747121815,\"method\":\"native_interval\"}]}",
+        "tlab.session_started_at": "2026-12-20T05:45:02Z"
+      }
+    }
+  },
+  "changes": [
+    {
+      "new_path": "web/assets/search.svg",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_09ff5fae4b259d",
+            "lines": 67
+          }
+        ]
+      }
+    }
+  ]
+}
