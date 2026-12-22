@@ -1,0 +1,178 @@
+tests/bugs.cjs
+  s_57c3132c7a0247::t_4177950c33ec28 367-369,451-458,466,468-469
+README.md
+  s_57c3132c7a0247::t_0bbbea2ec61e8c 25
+  s_57c3132c7a0247::t_b439b3e1f707d6 24
+tests/game.cjs
+  s_57c3132c7a0247::t_4177950c33ec28 395,397,399-404,407,411,421,427,429-430,440
+  s_57c3132c7a0247::t_b439b3e1f707d6 431-434
+outputs/安装说明.txt
+  s_57c3132c7a0247::t_b439b3e1f707d6 10
+  s_57c3132c7a0247::t_0bbbea2ec61e8c 26
+README.en.md
+  s_57c3132c7a0247::t_0bbbea2ec61e8c 24-25
+docs/guide.md
+  s_57c3132c7a0247::t_0bbbea2ec61e8c 11,27,29
+outputs/PageHop/game.js
+  s_57c3132c7a0247::t_ed688d0b72392a 2074-2075,2079,2196,2199-2200
+tests/scenarios/insects.js
+  s_57c3132c7a0247::t_4177950c33ec28 157,165,167-169
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "9b089812979c52fef029fa61a66abc90e8a23130",
+  "prompts": {},
+  "sessions": {
+    "s_57c3132c7a0247": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29cb3-ad41-7522-bc38-aa4db4d69d2e",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797922800,73275,8707,2444525,0],[1797926400,52075,5652,3135392,0]]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.cache_read_tokens": "5579917",
+        "tlab.token_usage.input_tokens": "125350",
+        "tlab.session_started_at": "2026-12-22T07:42:47Z",
+        "tlab.token_usage.output_tokens": "14359",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"72fbebef469c02401a47b0596de11a9dd0d945200e0b95e522ce508368780516\",\"start_ms\":1797925367026,\"end_ms\":1797925791944,\"method\":\"native_interval\"},{\"source_key\":\"08da80a2289f1d40b53f7a0c00eb843a6d297073a405c09d0a6625a51b6c5f73\",\"start_ms\":1797926822643,\"end_ms\":1797927075508,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"0f811c80356244209d3a0c9dea5d27452de3f29edd523a9198f97ab5e02b1fee\",\"reason\":\"missing_boundary\",\"start_ms\":1797927164986}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.en.md",
+      "new_path": "README.en.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "human": 6
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 14
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 19
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 17
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/scenarios/insects.js",
+      "new_path": "tests/scenarios/insects.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_57c3132c7a0247",
+            "lines": 4
+          }
+        ]
+      }
+    }
+  ]
+}
