@@ -1444,12 +1444,32 @@ window.__pageHopStart = () => {
     bug.waitUntil=age;
     return true;
   }
-  function fall(bug){
+  function fall(bug,vy=0){
     dropLoad(bug);
     bug.ledge=null;
     bug.alert=null;
     bug.falling=true;
+    bug.vy=vy;
+    checkDescent(bug);
+  }
+  function checkDescent(bug){
+    // A stunned roach can land back on its own row after the upward bounce.
+    if(bug.vy<0 || (bug.kind!=='roach' && !isAdultAphid(bug)))return;
+    if(ledges.some(p=>p.h>bug.y+foot && covers(p,bug.x)))return;
+    bug.falling=false;
     bug.vy=0;
+    bug.waitUntil=age;
+    // Head for the nearest foothold, even outside normal short-flight range.
+    // With no ledges, patrol and try again at the end of the curve.
+    if(!ledges.length)return planFlight(bug);
+    let nearest=Infinity,ex,ey;
+    for(const p of ledges){
+      const inset=Math.min(16,(p.b-p.a)/2);
+      const cx=clamp(bug.x,p.a+inset,p.b-inset),cy=p.h-foot;
+      const distance=Math.hypot(cx-bug.x,cy-bug.y);
+      if(distance<nearest){nearest=distance;ex=cx;ey=cy}
+    }
+    setFlight(bug,ex,ey,null);
   }
   function disappear(bug){
     if(press?.bug===bug)release();
@@ -1532,7 +1552,8 @@ window.__pageHopStart = () => {
     }
     bug.scrollX=sx;bug.scrollY=sy;
     if(bug.x<0||bug.x>W||bug.y<0||bug.y>H){disappear(bug);return}
-    if(isFlier(bug.kind)||bug.flight||bug.falling)return;
+    if(isFlier(bug.kind)||bug.flight)return;
+    if(bug.falling)return checkDescent(bug);
     const old=bug.ledge;
     bug.ledge=ledges.find(p=>covers(p,bug.x) && Math.abs(p.h-bug.y-foot)<3 &&
       (old.icon?p.node===old.node:!p.icon&&p.flow===old.flow));
@@ -1874,7 +1895,7 @@ window.__pageHopStart = () => {
       bug.facing=bug.alert.side;
       bug.alert=null;
     }
-    if(bug.target || bug.fleeUntil>age || (!bug.alert && age<bug.waitUntil))return;
+    if(bug.target || (!bug.alert && age<bug.waitUntil))return;
     const dx=x-bug.x,dy=y-16-bug.y;
     const level=ground?Math.abs(y-bug.y-foot)<18:Math.abs(dy)<23;
     if(!bug.alert){
@@ -1959,7 +1980,12 @@ window.__pageHopStart = () => {
   }
   function fallStep(bug,dt){
     const from=bug.y+foot;
+    const rising=bug.vy<0;
     bug.vy=Math.min(380,bug.vy+810*dt);
+    if(rising && bug.vy>=0){
+      checkDescent(bug);
+      if(!bug.falling)return;
+    }
     bug.y+=bug.vy*dt;
     const landing=ledges.find(p=>p.h>from && p.h<=bug.y+foot && covers(p,bug.x));
     if(landing){
@@ -2021,7 +2047,7 @@ window.__pageHopStart = () => {
     if(best>0){
       setFlight(bug,ex,ey,null,true);
       bug.facing=Math.sign(dx)||bug.facing;
-    }else bug.flight=null;
+    }else if(isFlier(bug.kind))bug.flight=null; // Short-flight bugs still need their landing route.
   }
   function planFlight(bug){
     if(!roachRunning(bug) && age>=bug.hungryAt && food.length){
@@ -2147,9 +2173,10 @@ window.__pageHopStart = () => {
     }
     const prevX=bug.x,prevY=bug.y;
     wakeRoach(bug);
-    // Only a visible robot can start a reaction; eating takes priority.
-    avoidRobot(bug);
-    if(!dead && !bug.falling && bug.kind==='bombardier')defend(bug);
+    // Fleeing at 300px would turn a bombardier away before spray range.
+    if(bug.kind==='bombardier'){
+      if(!dead && !bug.falling)defend(bug);
+    }else avoidRobot(bug);
     if(!dead && !bug.target && !(bug.fleeUntil>age) && bug.kind==='hornet' && age>=bug.waitUntil)aimHornet(bug);
     if(bug.kind==='snail')snailStep(bug,dt);
     const preparing=preparingBirth(bug);
@@ -2235,15 +2262,16 @@ window.__pageHopStart = () => {
     if(kind==='roach'){
       wakeRoach(bug);
       if(roachDown(bug))return;
-      if(!roachRunning(bug)){
+      const timesDown=bug.timesDown||0;
+      if(!roachRunning(bug) && timesDown<2){
+        bug.timesDown=timesDown+1;
         releaseBite(bug);
         bug.downUntil=age+roachDownTime;
         bug.bumpAt=age;
         bug.bumpSpin=(touch?Math.sign(Math.cos(touch.angle)):shotDir)||facing;
         bug.flight=null;
-        fall(bug);
         // Pop up about 27px, with less lift near the top of the viewport.
-        bug.vy=-Math.min(210,Math.sqrt(2*810*Math.max(0,cy-30)));
+        fall(bug,-Math.min(210,Math.sqrt(2*810*Math.max(0,cy-30))));
         bug.waitUntil=age;
         bug.needsSeparation=true;
         impacts.push({x:cx,y:cy,at:age,touch});
@@ -2587,7 +2615,7 @@ window.__pageHopStart = () => {
       box(9+bite,-10+dip,2,2,'#ff8c36');
       head(-5, '#ff963b','#b6412c','#ffde88');
     } else if (kind === 'roach') {
-      const down=state.downUntil>tick && !knockedOut;
+      const down=state.downUntil>tick && !state.flight && !knockedOut;
       const chewing=feeding && !down && !knockedOut;
       const chew=chewing?Math.floor(tick*10)%2:0;
       const rust='#a34425',deep='#562637',gold='#ffad4a',red='#e86a2c',chest='#793127',cream=white;
@@ -2625,11 +2653,12 @@ window.__pageHopStart = () => {
       run([[-2,-2,5,6],[-1,-3,7,6],[1,-4,5,5],[-3,1,3,3]],chest);
       run([[-3,1,1,3],[-2,-2,1,3],[-1,-3,2],[1,-4,4]],gold);
       run([[-1,-2,3,2],[1,-3,3]],red);
-      // The feelers sweep back after waking and flick independently while eating.
+      // The feelers sweep back only after the chase ends.
+      const sweptBack=state.awakened && !(state.runUntil>tick);
       const feelers=[[6,-8,2,6],[7,-10,2,3],[8,-11,2,2],[9,-12,2,2],[11,-13,3,2],[14,-14,5,2],[19,-13,2],[21,-12,1],[10,-6,2,4],[11,-7,2,2],[13,-8,3,2],[16,-9,6,2],[22,-8,3],[25,-7,2],[27,-6,1,2]];
       for(const [i,[fx,fy,fw=1,fh=1]] of feelers.entries()){
         const wave=chewing?dip+Math.round(Math.sin(tick*12+i*.35)):0;
-        box(state.awakened?16-fx-fw:fx,fy+wave,fw,fh);
+        box(sweptBack?16-fx-fw:fx,fy+wave,fw,fh);
       }
       // Face
       ctx.save();

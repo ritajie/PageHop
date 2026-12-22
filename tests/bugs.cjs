@@ -11,14 +11,14 @@ const code=cut('  function paintStinger','  function paintEffects')+
 
 // Capture the sprite in its own coordinates, independent of flight and screen position.
 const ctx={save(){},restore(){},translate(){}};
-function render(paint){
-  const pixels=Array.from({length:32},()=>Array(64).fill(null));
+function render(paint,originY=16){
+  const pixels=Array.from({length:originY+16},()=>Array(64).fill(null));
   const frame={pixels,angle:0,sx:1,sy:1};
   Object.assign(ctx,{
     scale(sx,sy){frame.sx*=sx;frame.sy*=sy},
     rotate(angle){frame.angle+=angle},
     fillRect(x,y,w,h){
-      for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixels[16+y+j][32+x+i]=this.fillStyle;
+      for(let j=0;j<h;j++)for(let i=0;i<w;i++)pixels[originY+y+j][32+x+i]=this.fillStyle;
     }
   });
   paint();
@@ -242,6 +242,47 @@ return {firstTouch,test(){
   sample=.42;syncBug(row);place('worm',350);
   sy=50;syncBug([line(200,440,100)]);assert.equal(bugs[0].y,91);
   syncBug([line(200,320,100),line(366,440,100)]);assert(bugs[0].falling);
+  // Losing support only calls for wings if the fall has no landing.
+  for(const kind of ['aphid','roach']){
+    bugs.length=0;syncBug(row);place(kind,320);
+    const winged=bugs[0],side=line(400,520,210);
+    syncBug([side]);
+    assert(winged.flight && !winged.falling && !winged.ledge,kind+' takes off immediately');
+    assert.equal(winged.flight.ay,141);
+    advance(winged.flight.duration+.05);
+    assert.equal(winged.ledge,ledges[0]);
+    assert.equal(winged.y,side.h-foot);
+
+    bugs.length=0;syncBug(row);place(kind,320);
+    const falling=bugs[0];
+    syncBug([side,line(300,350,280)]);
+    advance(.2);
+    assert(falling.falling && !falling.flight && falling.y>141);
+    syncBug([side]);
+    assert(falling.flight && !falling.falling,'the landing vanished in midair');
+    syncBug([]);
+    advance(5);
+    assert(bugs[0]===falling && falling.flight && falling.y+foot<H,'stay airborne without any platforms');
+    syncBug([icon]);
+    advance(falling.flight.duration+.05);
+    if(falling.flight)advance(falling.flight.duration+.05);
+    assert.equal(falling.ledge,icon);
+
+    // A drop in a corner can leave no room to dodge an approaching player.
+    place(kind,15);
+    const corner=bugs[0];
+    corner.y=H-foot;
+    fall(corner);
+    robotAt(65,H-60);tick();
+    assert(corner.flight && !corner.falling);
+    robotAt(900,490);advance(.2);
+    assert(corner.y<H-foot);
+  }
+  robotAt(10,490);
+  bugs.length=0;syncBug(row);place('aphid',320);
+  bugs[0].young=true;
+  syncBug([]);advance(1.5);
+  assert.equal(bugs.length,0,'a nymph cannot fly');
   // Check both path curvature and nonuniform speed, including vertical tracks.
   for(const [ex,ey] of [[330,141],[380,141],[310,244],[410,277]]){
     place('fly',310);bugs[0].ledge=null;
@@ -311,14 +352,28 @@ return {firstTouch,test(){
       assert.equal(bug.facing,side,kind+' must ignore its blind side');
       assert(!bug.alert && !bug.fleeUntil && !bug.shellUntil,kind);
       robotAt(bug.x+side*55,bug.y+16);tick();
-      assert.equal(bug.facing,-side,kind+' must turn away from a visible robot');
-      assert(bug.fleeUntil>age,kind);
-      assert(!bug.alert && !bug.shellUntil,kind+' flees before special defenses');
-      if(isFlier(kind))assert(bug.flight?.evading,kind);
-      else{
-        const before=bug.x;
-        advance(.25);
-        assert((bug.x-before)*side<0,kind+' must move away after turning');
+      if(kind==='bombardier'){
+        assert.equal(bug.alert?.side,side);
+        assert(!bug.fleeUntil && !bug.alert.fired);
+        const warning=()=>render(()=>drawBug(bug),28).pixels.slice(0,12).flat().includes('#ffcc38');
+        assert(warning(),'the warning mark appears above the beetle');
+        advance(.15);
+        assert.equal(bug.facing,-side);
+        assert(!bug.alert.fired && !knockback);
+        advance(.16);
+        assert(!warning(),'the warning disappears when the blast fires');
+        assert.equal(blasts.at(-1).side,side);
+        assert(knockback>0 && vx*side>0 && vy<0);
+      }else{
+        assert.equal(bug.facing,-side,kind+' must turn away from a visible robot');
+        assert(bug.fleeUntil>age,kind);
+        assert(!bug.alert && !bug.shellUntil,kind+' flees before special defenses');
+        if(isFlier(kind))assert(bug.flight?.evading,kind);
+        else{
+          const before=bug.x;
+          advance(.25);
+          assert((bug.x-before)*side<0,kind+' must move away after turning');
+        }
       }
       robotAt(10,490);
       place(kind,310,side);
@@ -390,7 +445,7 @@ return {firstTouch,test(){
       robotAt(10,490);finishFall();
     }
   }
-  // All species react across the expanded range, but never to the blind side.
+  // Bombardiers hold their heading until spray range. Other bugs flee earlier.
   for(const kind of types){
     for(const side of [-1,1]){
       for(const distance of [140,250,299]){
@@ -398,6 +453,11 @@ return {firstTouch,test(){
         assert.equal(bugs[0].facing,side,kind+' ignores a robot behind it');
         assert(!bugs[0].fleeUntil,kind);
         robotAt(bugs[0].x+side*distance,bugs[0].y+16);tick();
+        if(kind==='bombardier'){
+          assert.equal(bugs[0].facing,side);
+          assert(!bugs[0].fleeUntil && !bugs[0].alert);
+          continue;
+        }
         assert.equal(bugs[0].facing,-side,kind+' flees inside 300px');
         assert(bugs[0].fleeUntil>age && !bugs[0].alert,kind);
       }
@@ -406,6 +466,19 @@ return {firstTouch,test(){
     }
   }
   blasts.length=0;
+  for(const side of [-1,1]){
+    place('bombardier',320,side);
+    robotAt(320+side*120);tick();
+    assert.equal(bugs[0].alert?.side,side);
+    moveTo(320+side*35);
+    assert(knockback>0 && vx*side>0,'a rush triggers an immediate burst before contact');
+    blasts.length=0;
+    place('bombardier',320,side);
+    robotAt(320+side*90);advance(.15);
+    robotAt(320-side*60);advance(.2);
+    assert.equal(blasts.at(-1).side,side,'jumping over the bug cannot redirect a burst');
+    assert.equal(knockback,0);
+  }
   // Physical frontal contact still sprays, including during a pending scan.
   for(const side of [-1,1]){
     dirty=true;blasts.length=0;place('bombardier',320,side);
@@ -439,7 +512,7 @@ return {firstTouch,test(){
     assert.equal(bugs.length,0);assert.equal(score,points+1);assert.equal(lastAttack,move);
     robotAt(10,490);finishFall();
   }
-  // At both edges, all crawlers look back, see the robot, and turn away.
+  // At both edges, crawlers look back and either spray or turn away.
   // Every visible heading lasts at least .18s, and a blocked edge rolls once.
   for(const kind of types.filter(k=>!isFlier(k))){
     for(const side of [-1,1]){
@@ -449,6 +522,11 @@ return {firstTouch,test(){
       robotAt(edge-side*55);tick();
       assert.equal(bug.facing,-side,kind+' turns normally at the edge');
       sample=.01; // Would fall if the same edge rolled again.
+      if(kind==='bombardier'){
+        advance(.8);
+        assert(knockback>0 && vx*side<0 && bug.x===edge);
+        continue;
+      }
       let last=age,reversals=0;
       for(let i=0;i<240;i++){
         const before=bug.facing;tick();
@@ -765,7 +843,23 @@ return {firstTouch,test(){
       assert.equal(bugs.length,0);assert.equal(score,points+1);
       robotAt(10,490);finishFall();
     }
-    // Missed chases restore the armor, without extending the four-second window.
+    // Missing both chases leaves the next hit lethal, even after the second timeout.
+    place('roach',320);robotAt(10,490);
+    const survivor=bugs[0],initialScore=score;
+    for(let i=0;i<2;i++){
+      hitBug(survivor,null,1);
+      assert(roachDown(survivor));
+      hitBug(survivor,null,1);
+      assert.equal(score,initialScore);
+      age=survivor.downUntil;advanceOne(survivor,x,y,0);
+      assert.equal(survivor.runUntil,age+4);
+      age=survivor.runUntil;advanceOne(survivor,x,y,0);
+      assert(!roachRunning(survivor));
+    }
+    hitBug(survivor,null,1);
+    assert.equal(bugs.length,0);assert.equal(score,initialScore+1);
+    finishFall();
+    // A new roach gets its own two chances.
     place('roach',320);robotAt(10,490);
     let roach=bugs[0],points=score;
     hitBug(roach,null,1);
@@ -777,7 +871,7 @@ return {firstTouch,test(){
     assert.equal(roach.runUntil,runEnd);
     age=runEnd;advanceOne(roach,x,y,0);
     assert(!roachRunning(roach));assert.equal(roach.target,null);
-    assert(roach.awakened,'the backward antennae persist after the chase');
+    assert(roach.awakened,'the antennae sweep back after the chase');
     checkRoachSpeed(roach,140);
     hitBug(roach,null,1);
     assert(roachDown(roach));assert.equal(score,points);
@@ -837,21 +931,28 @@ return {firstTouch,test(){
     assert.equal(render(()=>drawBug({...roach,x:0,y:4})).sy,1,'dragging early in the bounce preserves the upright pose');
     advance(.5);assert(Math.abs(roach.downUntil-heldUntil-.5)<.001);
     assert(Math.abs(roach.bumpAt-heldBumpAt-.5)<.001,'holding freezes the flip animation too');
-    roach.held=null;dead=true;age=roach.downUntil;
+    roach.held=null;dead=true;
+    advance(.3);
+    assert(roach.flight && !roach.falling && roachDown(roach),'recover at the top of an unsupported bounce');
+    assert(Math.abs(roach.downUntil-heldUntil-.5)<.001);
+    age=roach.downUntil;
     advanceOne(roach,x,y,0);
     assert(roachRunning(roach));assert.equal(roach.target,null);
     dead=false;
     // Down pose is upside down with closed eyes, distinct from the final knockout.
     const downPose=render(()=>paintBug('roach',0,0,1,0,false,false,{downUntil:2}));
     assert.equal(downPose.sy,-1);assert.equal(countCrosses(downPose.pixels),0);
-    const sprint=render(()=>paintBug('roach',0,0,1,0,false,false,{runUntil:4}));
+    const sprint=render(()=>paintBug('roach',0,0,1,0,false,false,{awakened:true,runUntil:4}));
+    assert(sprint.pixels[16-14][32+14],'the upper feeler points ahead during the chase');
+    assert(sprint.pixels[16-6][32+27],'the lower feeler points ahead during the chase');
+    assert.equal(sprint.pixels[16-14][32-3],null);
     assert(!sprint.pixels.flat().includes('#82cffc'),'a running roach has no sweat effect');
     const feeding=t=>render(()=>paintBug('roach',0,0,1,t,true)).pixels;
     assert.notDeepEqual(feeding(0),feeding(.15),'mouth and feelers move during feeding');
     const antenna=(awakened,facing=1)=>render(()=>paintBug('roach',0,0,facing,0,false,false,{awakened,held:{}}));
     assert(antenna(false).pixels[16-14][32+14],'the initial feelers point ahead');
     assert.equal(antenna(true).pixels[16-14][32+14],null);
-    assert(antenna(true).pixels[16-14][32-3],'the revived feelers point behind the head');
+    assert(antenna(true).pixels[16-14][32-3],'the feelers point back after the chase');
     assert.equal(antenna(true,-1).sx,-1,'the whole pose mirrors when facing left');
     const flying=t=>render(()=>paintBug('roach',0,0,1,t,false,false,{flight:{}})).pixels;
     assert.notDeepEqual(flying(.02),flying(.08),'live wings flap before the first revival');

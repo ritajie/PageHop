@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const script = file => require('node:fs').readFileSync('outputs/PageHop/'+file, 'utf8');
 const source = script('game.js');
+const insectScenarios = require('node:fs').readFileSync(__dirname+'/scenarios/insects.js','utf8');
 assert.doesNotMatch(source, /#languages:focus-within/, 'Pointer focus should not outline the language switch');
 assert.match(source, /#languages:has\(input:focus-visible\)/);
 const language = script('language.js');
@@ -24,8 +25,9 @@ const element = () => ({
     contains(name) { return this.names.has(name); },
   },
   setAttribute(name,value) {this[name]=value;}, attachShadow: element, getContext: () => ({
-    setTransform(){}, clearRect(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
-    fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){}, roundRect(){}, fill(){}, stroke(){},
+    fills:new Set(), clearRect(){this.fills.clear();}, fill(){this.fills.add(this.fillStyle);},
+    setTransform(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
+    fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){}, roundRect(){}, stroke(){}, arc(){},
     measureText:()=>({width:16,actualBoundingBoxAscent:14,actualBoundingBoxDescent:2}),
   }),
   getBoundingClientRect: () => rect,
@@ -276,16 +278,17 @@ async function testGame(lang) {
   // The blast must actually carry the robot away even with Right held down.
   reset();
   ground={a:0,b:800,h:260};platforms=[ground];
-  x=220;y=260;
+  x=60;y=260;
   placeBug({x:380,y:y-foot,kind:'bombardier',facing:-1,ledge:ground});
   wander(bugs[0]);keys.add('ArrowRight');
-  x=bugs[0].x;touchBug(bugs[0],220,260);
   function simulate(){
     const oldX=x,oldY=y;
     step(1/120);advanceBug(oldX,oldY,1/120);
   }
-  for(let i=0;i<80&&!blasts.length;i++)simulate();
+  // Walk through the normal 300px flee zone and get repelled before contact.
+  for(let i=0;i<180&&!blasts.length && bugs.length;i++)simulate();
   assert.ok(blasts.length && knockback>0 && !ground);
+  assert.ok(bugs[0].x-x>contactRadius);
   const launchX=x;
   for(let i=0;i<24;i++)simulate();
   assert.ok(x<launchX-65 && y<240 && score===0);
@@ -499,6 +502,9 @@ async function testGame(lang) {
   html.textContent='字'.repeat(24);
   html.firstChild={nodeType:3,data:html.textContent,length:24,parentElement:html,isConnected:true,getRootNode:()=>document};
   scan();
+
+  // Run each species through scheduled game frames on the scanned text row.
+  ${insectScenarios}
 
   // Both sides are ignored throughout a meal, including the final bite.
   for(const side of [-1,1]){
