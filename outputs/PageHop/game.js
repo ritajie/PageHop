@@ -410,15 +410,26 @@ window.__pageHopStart = () => {
     }
     if(!rescanning && ground?.motion && (!ground.visible || ground.h<33 || !overlaps(ground)))ground=null;
   }
-  const watchOptions={childList:true,subtree:true,characterData:true,attributes:true,
-    attributeFilter:['class','style','hidden','open','placeholder','type','slot','name']};
-  function* renderedChildren(el){
+  // Themes and content blockers can select any attribute. Batch their
+  // mutations with other layout changes in frame(), including in shadow roots.
+  const watchOptions={childList:true,subtree:true,characterData:true,attributes:true};
+  const extensionDOM=globalThis.browser?.dom ?? globalThis.chrome?.dom;
+  function componentRoot(el){
+    if(el.shadowRoot)return el.shadowRoot;
+    // Only query HTML elements that can host author shadow trees. Never
+    // descend into the browser's private form controls or media controls.
+    if(el.namespaceURI!=='http://www.w3.org/1999/xhtml' ||
+        !(el.localName.includes('-') || /^(article|aside|blockquote|body|div|footer|h[1-6]|header|main|nav|p|section|span)$/.test(el.localName)))return null;
+    if(extensionDOM?.openOrClosedShadowRoot)return extensionDOM.openOrClosedShadowRoot(el);
+    // Firefox exposes this property to content scripts instead.
+    return globalThis.browser?.runtime?.id ? el.openOrClosedShadowRoot : null;
+  }
+  function* renderedChildren(el,shadow){
     // Follow the rendered tree. Assigned nodes replace a slot's fallback.
     if(el.tagName==='SLOT'){
       const assigned=el.assignedNodes();
       if(assigned.length){yield* assigned;return}
     }
-    const shadow=el.shadowRoot;
     if(shadow)changes.observe(shadow,watchOptions);
     for(let n=(shadow||el).firstChild;n;n=n.nextSibling)yield n;
   }
@@ -480,7 +491,7 @@ window.__pageHopStart = () => {
       }
       const visible=!cover && css.visibility==='visible';
       const nearby=r.right>left && r.left<right && r.bottom>top && r.top<bottom;
-      function add(rect,node,icon=false,space=false){
+      function add(rect,node,icon=false,space=false,fragment=0){
         let a=Math.max(left,rect.left),b=Math.min(right,rect.right);
         // A tight line-height can clip the font's ascent above a visible title.
         let h=rect.top+(icon?0:rect.height*.1);
@@ -491,7 +502,7 @@ window.__pageHopStart = () => {
           a=motion ? center-minIconWidth/2 : Math.max(0,Math.min(W-minIconWidth,center-minIconWidth/2));
           b=motion ? a+minIconWidth : Math.min(W,a+minIconWidth);
         }
-        next.push({a,b,h,node,icon,fixed,flow,space,scroller,motion,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
+        next.push({a,b,h,node,icon,fixed,flow,space,scroller,motion,fragment,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
       }
       if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){
         if(visible && nearby && el.placeholder){
@@ -501,10 +512,11 @@ window.__pageHopStart = () => {
         }
         return;
       }
+      const shadow=componentRoot(el);
       if(visible && nearby && !el.matches('button,a,select')){
         const named=/(icon|symbol|octicon|\bfa[srbld]?\b)/i.test(el.getAttribute('class')||'') || el.hasAttribute('data-icon');
         const picture=el.matches('svg,img');
-        const graphic=picture || (!el.shadowRoot && !el.firstElementChild && !el.textContent.trim() &&
+        const graphic=picture || (!shadow && !el.firstElementChild && !el.textContent.trim() &&
           (named || el.matches('[role="img"],i') || (css.maskImage && css.maskImage!=='none') || css.backgroundImage.startsWith('url(')));
         if(graphic && r.width<=(named?160:64) && r.height<=(named?160:64)){
           const padding=side=>parseFloat(css['padding'+side])+parseFloat(css['border'+side+'Width']);
@@ -539,7 +551,7 @@ window.__pageHopStart = () => {
         }
       }
       const childCover=cover || coverLevel(el,css);
-      for(const n of renderedChildren(el)){
+      for(const n of renderedChildren(el,shadow)){
         if(n.nodeType===1) visit(n,left,top,right,bottom,fixed,flow,scroller,motion,childCover);
         else if(visible && !childCover && n.nodeType===3 && n.length){
           let cursor=0;
@@ -553,7 +565,8 @@ window.__pageHopStart = () => {
               range.setStart(n,match.index);
               range.setEnd(n,Math.min(end,runs.lastIndex));
               const space=/^[\s\u200b]/u.test(match[0]);
-              for(const line of range.getClientRects())add(line,n,false,space);
+              let fragment=0;
+              for(const line of range.getClientRects())add(line,n,false,space,fragment++);
               if(runs.lastIndex>=end)break;
             }
           }
@@ -590,7 +603,11 @@ window.__pageHopStart = () => {
       const crossing=!overlaps(ground);
       const scroll=!ground.motion && ground.scroller;
       const feet=scroll ? y+scroll.offset-scroll.el.scrollTop : y;
-      ground=platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) &&
+      // A banner collapsing above a title moves the whole row. Match its
+      // original text fragment first, even if another row took its place.
+      const moved=ground.node?.nodeType===3 && platforms.find(p=>p.node===ground.node &&
+        p.start===ground.start && p.fragment===ground.fragment && p.h>=33 && overlaps(p));
+      ground=moved || platforms.find(p=>(p.node===ground.node || (!p.icon&&!ground.icon&&p.flow===ground.flow)) &&
         p.h>=33 && Math.abs(p.h-feet)<3 && (overlaps(p) || (crossing && p.node===ground.node && p.a===ground.a && p.b===ground.b))) || null;
     }
     if(ground)y=ground.h;
@@ -2881,12 +2898,20 @@ window.__pageHopStart = () => {
     draw();raf=requestAnimationFrame(frame);
   }
   const changes=new MutationObserver(()=>dirty=true);
+  // Injected stylesheet rules can move text without mutating the DOM or
+  // resizing the document. Observe the resulting shifts where supported.
+  let shifts;
+  if(window.PerformanceObserver?.supportedEntryTypes?.includes('layout-shift')){
+    shifts=new window.PerformanceObserver(()=>dirty=true);
+    shifts.observe({type:'layout-shift'});
+  }
   const size=new ResizeObserver(()=>{
     if(host.clientWidth!==W||host.clientHeight!==H)resize();
     dirty=true;
   });
   function stop(){
     iconChanges.disconnect();
+    shifts?.disconnect();
     release();restore();
     CSS.highlights.delete(name);
     document.adoptedStyleSheets=document.adoptedStyleSheets.filter(s=>s!==sheet);

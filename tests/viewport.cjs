@@ -4,7 +4,8 @@ const source = require('node:fs').readFileSync('outputs/PageHop/game.js', 'utf8'
 
 function box(tagName, left, top, width, height, css, ...children) {
   const el = {
-    nodeType: 1, tagName, firstChild: children[0], textContent: 'Title',
+    nodeType: 1, tagName, localName: tagName.toLowerCase(), namespaceURI: 'http://www.w3.org/1999/xhtml',
+    firstChild: children[0], textContent: 'Title',
     style: {display: 'block', visibility: 'visible', contain: 'none', zIndex: 'auto',
       overflowX: 'visible', overflowY: 'visible', ...css},
     getBoundingClientRect: () => ({left, top, width, height, right: left+width, bottom: top+height}),
@@ -34,6 +35,7 @@ const document = {
     setEnd(node, offset) { this.endOffset = offset; },
     getClientRects() {
       if (this.node.unrendered) return [];
+      if (this.node.lines) return this.node.lines;
       const rect = this.node.parentElement.getBoundingClientRect();
       const width = this.node.charWidth ?? rect.width / this.node.length;
       return [{...rect, left: rect.left + this.startOffset*width, right: rect.left + this.endOffset*width}];
@@ -74,6 +76,43 @@ vm.runInNewContext(scanner + step + `
   scan();
   assert.equal(platforms.length,0);
 
+  // A theme reveals a title by changing only its id. A content blocker
+  // can then collapse the banner above it via an arbitrary attribute.
+  for(const name of ['id','data-theme','data-hide-banner']){
+    assert.ok(watchOptions.attributes && (!watchOptions.attributeFilter ||
+      watchOptions.attributeFilter.includes(name)), 'Observe '+name);
+  }
+  const link=box('A',180,330,200,20,{display:'none'}, {nodeType:3,data:'Title',length:5});
+  html.firstChild=link;
+  scan();
+  assert.equal(platforms.length,0);
+  link.id='linkTitle';
+  link.style.display='block';
+  scan();
+  x=260;y=302;vy=vx=0;buffer=grace=drop=0;
+  for(let i=0;i<30;i++)step(1/120);
+  assert.equal(ground.node,link.firstChild);
+  link.getBoundingClientRect=title(180,234).getBoundingClientRect;
+  scan();
+  assert.equal(ground?.node,link.firstChild);
+  assert.equal(y,236);
+  assert.equal(platforms.length,1);
+
+  // Both lines of one unbroken run have the same node and start offset.
+  // When a banner appears, the first line takes the second line's old spot.
+  const linesAt=top=>[top,top+20].map(t=>title(180,t).getBoundingClientRect());
+  link.firstChild.lines=linesAt(234);
+  scan();
+  land(platforms[1]);
+  link.firstChild.lines=linesAt(254);
+  scan();
+  assert.equal(y,276);
+  assert.equal(ground,platforms[1]);
+  link.style.display='none';
+  scan();
+  assert.equal(ground,null);
+  assert.equal(platforms.length,0);
+
   // GitHub renders the formatted date in an open shadow root. The light DOM
   // has fallback text, but its range has no layout boxes.
   const date={nodeType:3,data:'on Aug 18, 2023',length:15,charWidth:6};
@@ -111,6 +150,49 @@ vm.runInNewContext(scanner + step + `
   html.firstChild=null;
   scan();
   assert.ok(!observed.has(time.shadowRoot));
+
+  // V2EX's saved nodes render #linkTitle in a closed <node-sidebar>.
+  // Only the extension API can see the text. The host spans the whole row.
+  const remote={nodeType:3,data:'远程工作',length:4,charWidth:14};
+  const linkTitle=box('A',1146,319,56,16,{display:'inline'},remote);
+  linkTitle.id='linkTitle';
+  const sidebar=box('NODE-SIDEBAR',1105,310,170,34,{});
+  const closed={mode:'closed',firstChild:box('DIV',1105,310,170,34,{},linkTitle)};
+  sidebar.shadowRoot=null;
+  const svg=box('SVG',800,100,200,200,{});
+  svg.namespaceURI='http://www.w3.org/2000/svg';
+  html.firstChild=box('DIV',800,100,480,350,{},sidebar,svg,box('SELECT',900,300,60,30,{}));
+  chrome.dom.openOrClosedShadowRoot=el=>{
+    assert.notEqual(el,svg);
+    assert.notEqual(el.tagName,'SELECT');
+    return el===sidebar ? closed : null;
+  };
+  scan();
+  assert.equal(platforms.length,1,'Closed sidebar title should be a platform');
+  assert.deepEqual([platforms[0].a,platforms[0].b],[1146,1202]);
+  assert.ok(observed.has(closed));
+  x=1174;y=280;vy=vx=0;buffer=grace=drop=0;
+  for(let i=0;i<35;i++)step(1/120);
+  assert.equal(ground?.node,remote);
+  scan();
+  assert.equal(ground?.node,remote);
+  remote.data='远';remote.length=1;
+  scan();
+  assert.equal(platforms[0].b,1160);
+  assert.equal(ground,null);
+  delete chrome.dom.openOrClosedShadowRoot;
+  scan();
+  assert.equal(platforms.length,0,'Without a privileged API the host must not become a platform');
+  assert.ok(!observed.has(closed));
+  globalThis.browser={runtime:{id:'firefox-test'}};
+  sidebar.openOrClosedShadowRoot=closed;
+  scan();
+  assert.equal(platforms[0].node,remote);
+  assert.ok(observed.has(closed));
+  delete globalThis.browser;
+  html.firstChild=null;
+  scan();
+  assert.ok(!observed.has(closed));
 
   // The text box can extend above a tightly cropped video caption. Keep the
   // visible row, but not an earlier row with only its bottom edge showing.
@@ -234,7 +316,7 @@ vm.runInNewContext(scanner + step + `
   scan();
   assert.equal(ground,null);
 `, {
-  assert, document, html, body, heading, box, title, window: {},
+  assert, document, html, body, heading, box, title, window: {}, chrome: {dom:{}},
   getComputedStyle: (el,part) => part==='::after' ? el.after || {content:'none'} : el.style,
   observed: targets, changes: {observe(node) {targets.add(node);}, disconnect() {targets.clear();}},
   host: {}, cuts: new Map(), eatenIcons: new Set(), syncBug() {},

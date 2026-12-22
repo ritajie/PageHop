@@ -92,6 +92,15 @@ async function testGame(lang) {
   }
   const signals=[];
   window.addEventListener=(_type,_fn,{signal})=>signals.push(signal);
+  const layoutObservers=new Set();
+  if(lang==='en'){
+    window.PerformanceObserver=class {
+      static supportedEntryTypes=['layout-shift'];
+      constructor(notify) {this.notify=notify;}
+      observe({type}) {assert.equal(type,'layout-shift');layoutObservers.add(this);}
+      disconnect() {layoutObservers.delete(this);}
+    };
+  }else delete window.PerformanceObserver;
   window.navigator={language:lang,systemLanguage:lang==='en'?'zh':'en'};
   document.activeElement = search;
   const listeners=new Set();
@@ -100,7 +109,7 @@ async function testGame(lang) {
     onChanged:{addListener:fn=>listeners.add(fn),removeListener:fn=>listeners.delete(fn)},
   }};
   const context = vm.createContext({
-    lang, assert, window, document, CSS, AbortController, Highlight: Set, search,
+    lang, assert, window, document, CSS, AbortController, Highlight: Set, search, layoutObservers,
     innerWidth:800, innerHeight:600, devicePixelRatio:1,
     CSSStyleSheet: class {replaceSync() {}}, MutationObserver: Observer, ResizeObserver: Observer,
     scrollX:0, scrollY:0, location:{}, runFrames,
@@ -130,6 +139,12 @@ async function testGame(lang) {
   assert.equal(jumpHeight,72);
   const initialJumpHeight=jumpHeight;
   W=800; H=600; dirty=false; x=100; y=100;
+  assert.equal(layoutObservers.size,lang==='en'?1:0);
+  for(const observer of layoutObservers){
+    observer.notify();
+    assert.ok(dirty,'Injected CSS can shift text without a DOM mutation');
+    dirty=false;
+  }
   assert.equal(card.hidden,true);
   assert.deepEqual([...card.children],[cardHeader,stopButton,guide,languageRow]);
   assert.deepEqual([...cardHeader.children],[title,repo,closeButton]);
@@ -174,6 +189,15 @@ async function testGame(lang) {
   assert.equal(keyEvent('keydown','AltLeft',{altKey:true}),false);
   window.__pageHopStart();
   assert.equal(document.activeElement, canvas);
+  for(const pendingScan of [false,true]){
+    dirty=pendingScan;
+    for(const visible of [true,false]){
+      keyEvent('keydown','KeyP');
+      keyEvent('keyup','KeyP');
+      assert.equal(show,visible);
+      assert.equal(dirty,pendingScan,'P must not schedule or cancel a layout scan');
+    }
+  }
   assert.equal(keyEvent('keydown','ArrowRight'),true);
   assert.ok(keys.has('ArrowRight'));
   assert.equal(keyEvent('keyup','ArrowRight'),true);
@@ -930,6 +954,7 @@ window.__pageHopStart();`, context, {timeout: 2000});
   assert.equal(pending,null);
   assert.equal(window.__pageHop_v1, undefined);
   assert.ok(signals.length && signals.every(signal=>signal.aborted), 'Stop must remove input listeners');
+  assert.equal(layoutObservers.size,0);
   assert.equal(CSS.highlights.size, 0);
   assert.equal(document.adoptedStyleSheets.length, 0);
   assert.equal(listeners.size,0);
