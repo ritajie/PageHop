@@ -1,0 +1,56 @@
+tests/viewport.cjs
+  s_10a1bf2c57a8ac::t_e28ada832a4a13 116-136
+outputs/PageHop/game.js
+  s_10a1bf2c57a8ac::t_1ab2f7867a863f 435-442
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "bcf0c22f3825c8d8dc7e83ff9a8786e7d1393575",
+  "prompts": {},
+  "sessions": {
+    "s_10a1bf2c57a8ac": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29e06-a341-7be1-ba7a-f071055517a9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.output_tokens": "3718",
+        "tlab.session_started_at": "2026-12-22T13:53:19Z",
+        "tlab.token_usage.cache_read_tokens": "1183613",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797944400,56786,3718,1183613,0]]}",
+        "tlab.token_usage.input_tokens": "56786",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"264e3c640d7b6208245628c133d1ce1aebd1b97583284e3e5e644fc0c4b07e06\",\"start_ms\":1797947599760,\"end_ms\":1797947785681,\"method\":\"native_interval\"}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_10a1bf2c57a8ac",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/viewport.cjs",
+      "new_path": "tests/viewport.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_10a1bf2c57a8ac",
+            "lines": 21
+          }
+        ]
+      }
+    }
+  ]
+}
