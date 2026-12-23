@@ -1,0 +1,166 @@
+web/home.html
+  s_b3855d6e831e3f::t_573ff0916a272a 68,72,76,80,171
+  s_b3855d6e831e3f::t_9a5e57ec1d5469 9
+tests/browser.cjs
+  s_b3855d6e831e3f::t_e55e8662db087d 7
+  s_b3855d6e831e3f::t_c09b009e05c00d 8-14
+  s_b3855d6e831e3f::t_01f6d968b92240 209-224
+web/assets/browser.js
+  s_b3855d6e831e3f::t_573ff0916a272a 121-122,124
+web/home.css
+  s_b3855d6e831e3f::t_8a9a843cac3b1d 224
+  s_b3855d6e831e3f::t_9a5e57ec1d5469 169-171,173-175,186-187,193-195
+  s_b3855d6e831e3f::t_c09b009e05c00d 163,172
+outputs/安装说明.txt
+  s_b3855d6e831e3f::t_8f06519ed16a1d 1
+outputs/PageHop/manifest.json
+  s_b3855d6e831e3f::t_8f06519ed16a1d 5
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "6281f15fafba7aae1b538c5f4e359c9ad0c27305",
+  "prompts": {},
+  "sessions": {
+    "s_b3855d6e831e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a447-8be8-76d0-8748-c71df6c1967f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.input_tokens": "63136",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":11,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"d7858454a7d93742fba46c0fb43856e0b41353e50d85b7ef83c6e1bc9f19d513\",\"start_ms\":1798052612433,\"end_ms\":1798052665970,\"method\":\"native_interval\"},{\"source_key\":\"6445fa30d8de18ce4890811498241d8ba8e6e45b0acd89b3eac785e7cb9aca21\",\"start_ms\":1798052946767,\"end_ms\":1798053057172,\"method\":\"native_interval\"},{\"source_key\":\"a37b86cda268719d5fa59675ca832ac8b77ca18faad58e23a090224724af1d61\",\"start_ms\":1798053171163,\"end_ms\":1798053213279,\"method\":\"native_interval\"},{\"source_key\":\"8b792fe882ce6d0c55129d6de4654196fdbd0282f35a5dc6f8129e618bf6f671\",\"start_ms\":1798053356810,\"end_ms\":1798053475472,\"method\":\"native_interval\"},{\"source_key\":\"6015c34fc9eca56c151b74bb04e09d26db19c6cb1a92b2db3194a74f58596e59\",\"start_ms\":1798053524235,\"end_ms\":1798053580815,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"57241cea7f8173d6901cc8d1310d919526d83fc47e97055bc047067472eb1794\",\"reason\":\"missing_boundary\",\"start_ms\":1798053748356}]}",
+        "tlab.session_started_at": "2026-12-23T19:03:32Z",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":47,\"state\":\"available\",\"buckets\":[[1798052400,63136,8223,2684519,0]]}",
+        "tlab.token_usage.output_tokens": "8223",
+        "tlab.token_usage.cache_read_tokens": "2684519"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/browser.cjs",
+      "new_path": "tests/browser.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 24
+          }
+        ]
+      },
+      "deletions": {
+        "human": 1,
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/assets/browser.js",
+      "new_path": "web/assets/browser.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.css",
+      "new_path": "web/home.css",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 14
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 11
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.html",
+      "new_path": "web/home.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 6
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 6
+          }
+        ]
+      }
+    }
+  ]
+}
