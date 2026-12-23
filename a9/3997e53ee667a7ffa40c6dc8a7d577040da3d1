@@ -1,0 +1,289 @@
+scripts/package.py
+  s_94dbddef0640fa::t_7680269c7d561a 99-103
+tests/browser.cjs
+  s_94dbddef0640fa::t_3af9d52395a226 11,69-84,142-160,166,170-184,195-197,201-208,210-220,222-224,226-228,230-232
+  s_94dbddef0640fa::t_f0c3ac4436daa5 209,221,225,229
+web/assets/install.svg
+  s_94dbddef0640fa::t_b2987e89dcc3d0 7,16-45
+web/home.html
+  s_94dbddef0640fa::t_f0c3ac4436daa5 176
+  s_94dbddef0640fa::t_9dc86360efb87b 9,96-100,104,106-108,111,114,116-119,121-122,128-147,149
+  s_94dbddef0640fa::t_ef581f0a3e806d 120
+web/home.css
+  s_94dbddef0640fa::t_f0a09a7a404834 274-281,287-289,313,318,349-350,353,355,357-358,361,385-387,389-478,480-481,502-504,513-517,519-520
+  s_94dbddef0640fa::t_737ad9fad85f5b 282-283,323,345-346,354,388,479,518
+outputs/安装说明.txt
+  s_94dbddef0640fa::t_74979edd691154 1-2,19
+Makefile
+  s_94dbddef0640fa::t_6a4277a297097c 25
+tests/stores.py
+  s_94dbddef0640fa::t_7680269c7d561a 40-43
+web/assets/browser.js
+  s_94dbddef0640fa::t_ef581f0a3e806d 16-20,22,25,28,31-33,37,40,43-45,54,78,94-98,100-106,108-117,140-141,143,145,151,156-167,173-177,210-211,216-217,219-220,222-225
+  s_94dbddef0640fa::t_737ad9fad85f5b 21,29,41
+  s_94dbddef0640fa::t_f0c3ac4436daa5 107,150
+.github/workflows/tests.yml
+  s_94dbddef0640fa::t_6a4277a297097c 26,79-80
+docs/guide.md
+  s_94dbddef0640fa::t_74979edd691154 117-118,120
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "a93997e53ee667a7ffa40c6dc8a7d577040da3d1",
+  "prompts": {},
+  "sessions": {
+    "s_76806d39538b75": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29eec-b685-70b3-8e51-60e59fca6c7d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
+        "tlab.token_usage.output_tokens": "15857",
+        "tlab.token_usage.cache_read_tokens": "4604203",
+        "tlab.session_started_at": "2026-12-22T18:04:04Z",
+        "tlab.token_usage.input_tokens": "213618",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797962400,100879,15727,4599595,0],[1797994800,112739,130,4608,0]]}"
+      }
+    },
+    "s_94dbddef0640fa": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a29ee4-e71b-7873-b2c9-f067069e52e9",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.output_tokens": "31961",
+        "tlab.token_usage.input_tokens": "186899",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1797958800,37166,2114,383825,0],[1797962400,117946,25098,7701594,0],[1797991200,16316,893,1193660,0],[1797994800,15471,3856,3597320,0]]}",
+        "tlab.session_started_at": "2026-12-22T17:55:59Z",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":10,\"state\":\"available\",\"runtime\":[{\"source_key\":\"4f6b2bc460f9e5e2a8c6623465d73786d4aff258fc79a06916463bd50484bf23\",\"start_ms\":1797962159900,\"end_ms\":1797962255470,\"method\":\"native_interval\"},{\"source_key\":\"a13347070115088fafa09130142d3f65274eb99a27de81741aa4f20c83190ab1\",\"start_ms\":1797962361883,\"end_ms\":1797962372499,\"method\":\"native_interval\"},{\"source_key\":\"b6059c60cfe4fa24f7d35e13e40446a9b6ffa817e550ce9c5fde5981def9ff77\",\"start_ms\":1797962431463,\"end_ms\":1797962625952,\"method\":\"native_interval\"},{\"source_key\":\"481dcc27284c6ad2f812c76cd2ffa1734a48a002a7fe04d24336ed2615030bc6\",\"start_ms\":1797962738769,\"end_ms\":1797962966211,\"method\":\"native_interval\"},{\"source_key\":\"f05f7a25a29439fc60db862352ddda8b6b41c1f028eced360034638ec1f34935\",\"start_ms\":1797963078259,\"end_ms\":1797963088345,\"method\":\"native_interval\"},{\"source_key\":\"a020efc29274287b90369c07635d150d7764d30064158a5a0600e26488e78ffc\",\"start_ms\":1797963157242,\"end_ms\":1797963592870,\"method\":\"native_interval\"},{\"source_key\":\"5700cf93258603a88d1f7130dc3cee9532d035f5585b1bd55ecc067f67cb8937\",\"start_ms\":1797994250400,\"end_ms\":1797994319021,\"method\":\"native_interval\"},{\"source_key\":\"f7caffdddca686c8e7866db2ca12488b039a6de058694e17245a77e7ba049861\",\"start_ms\":1797994793435,\"end_ms\":1797994911719,\"method\":\"native_interval\"},{\"source_key\":\"b15b3d274551877e24236f4da44852638de0803d23dc82b44ef114f73c8b7643\",\"start_ms\":1797994956351,\"end_ms\":1797995074932,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.cache_read_tokens": "12876399"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": ".github/workflows/tests.yml",
+      "new_path": ".github/workflows/tests.yml",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "Makefile",
+      "new_path": "Makefile",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "scripts/package.py",
+      "new_path": "scripts/package.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/browser.cjs",
+      "new_path": "tests/browser.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 87
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 10
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/stores.py",
+      "new_path": "tests/stores.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/assets/browser.js",
+      "new_path": "web/assets/browser.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 77
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 26
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/assets/install.svg",
+      "new_path": "web/assets/install.svg",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 31
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_76806d39538b75",
+            "lines": 1
+          },
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.css",
+      "new_path": "web/home.css",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 134
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 17
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.html",
+      "new_path": "web/home.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 41
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_94dbddef0640fa",
+            "lines": 15
+          }
+        ]
+      }
+    }
+  ]
+}
