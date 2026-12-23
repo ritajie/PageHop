@@ -113,6 +113,27 @@ vm.runInNewContext(scanner + step + `
   assert.equal(ground,null);
   assert.equal(platforms.length,0);
 
+  // A collapsed GitLab checklist still returns range boxes over the buttons
+  // below it. Only the first direct summary is painted while closed.
+  const summary=box('SUMMARY',100,200,200,20,{}, {nodeType:3,data:'Scope',length:5});
+  const paragraph=title(120,280);
+  const details=box('DETAILS',100,200,700,20,{},
+    {nodeType:3,data:'Intro',length:5},summary,paragraph,
+    box('SUMMARY',100,320,200,20,{}, {nodeType:3,data:'Extra',length:5}));
+  html.firstChild=details;
+  details.open=false;
+  scan();
+  assert.deepEqual(platforms.map(p=>p.node),[summary.firstChild]);
+  assert.deepEqual(glyphs.map(p=>p.node),[summary.firstChild]);
+  details.open=true;
+  scan();
+  x=220;
+  land(platforms.find(p=>p.node===paragraph.firstChild));
+  details.open=false;
+  scan();
+  assert.equal(ground,null);
+  assert.deepEqual(platforms.map(p=>p.node),[summary.firstChild]);
+
   // GitHub renders the formatted date in an open shadow root. The light DOM
   // has fallback text, but its range has no layout boxes.
   const date={nodeType:3,data:'on Aug 18, 2023',length:15,charWidth:6};

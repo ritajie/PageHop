@@ -432,6 +432,14 @@ window.__pageHopStart = () => {
     return globalThis.browser?.runtime?.id ? el.openOrClosedShadowRoot : null;
   }
   function* renderedChildren(el,shadow){
+    // Closed details can still report layout boxes for unpainted content.
+    // Only the first direct summary is visible.
+    if(el.tagName==='DETAILS' && !el.open){
+      for(let n=el.firstChild;n;n=n.nextSibling){
+        if(n.tagName==='SUMMARY'){yield n;break}
+      }
+      return;
+    }
     // Follow the rendered tree. Assigned nodes replace a slot's fallback.
     if(el.tagName==='SLOT'){
       const assigned=el.assignedNodes();
