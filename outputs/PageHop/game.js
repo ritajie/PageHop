@@ -280,19 +280,24 @@ window.__pageHopStart = () => {
     updateIcon();
     dirty=true;
   }
-  // A placeholder has no text node. Measure its visible run in the overlay,
-  // leaving the input and its value untouched.
+  // Placeholders and native button labels have no text nodes. Measure
+  // their visible text in the overlay without changing the page.
   const placeholderProbe=document.createElement('div');
   placeholderProbe.style.cssText='all:initial;position:absolute;left:0;top:0;visibility:hidden;white-space:pre';
   root.append(placeholderProbe);
   function* placeholderRects(el,css,r,range){
+    const shown=el.matches(':placeholder-shown');
+    fields.set(el,shown);
+    if(shown)yield* controlTextRects(el,css,r,range,el.placeholder,getComputedStyle(el,'::placeholder'));
+  }
+  function* controlTextRects(el,css,r,range,text,placeholder){
     const multiline=el.tagName==='TEXTAREA';
-    const text=multiline?el.placeholder:el.placeholder.replace(/[\r\n]/g,'');
+    if(!multiline)text=text.replace(/[\r\n]/g,'');
     if(!text.trim())return;
-    const hint=getComputedStyle(el,'::placeholder');
-    if(hint.opacity==='0'||hint.visibility==='hidden'||/^rgba\(.*, 0\)$/.test(hint.color))return;
+    const ink=placeholder||css;
+    if(ink.opacity==='0'||ink.visibility==='hidden'||/^rgba\(.*, 0\)$/.test(ink.color))return;
     const inset=side=>parseFloat(css['padding'+side])+parseFloat(css['border'+side+'Width'])+
-      (parseFloat(hint['padding'+side])||0);
+      (parseFloat(placeholder?.['padding'+side])||0);
     const left=r.left+inset('Left'),right=r.right-inset('Right');
     const top=r.top+inset('Top'),bottom=r.bottom-inset('Bottom');
     if(right<=left||bottom<=top)return;
@@ -302,7 +307,7 @@ window.__pageHopStart = () => {
     style.overflowWrap=multiline?css.overflowWrap:'normal';
     style.lineHeight=multiline?css.lineHeight:'normal';
     for(const key of ['direction','textAlign','textIndent'])style[key]=css[key];
-    for(const key of ['fontFamily','fontSize','fontStyle','fontWeight','fontStretch','letterSpacing','wordSpacing','textTransform'])style[key]=hint[key];
+    for(const key of ['fontFamily','fontSize','fontStyle','fontWeight','fontStretch','letterSpacing','wordSpacing','textTransform'])style[key]=ink[key];
     placeholderProbe.textContent=text;
     range.setStart(placeholderProbe.firstChild,text.length-text.trimStart().length);
     range.setEnd(placeholderProbe.firstChild,text.trimEnd().length);
@@ -357,6 +362,8 @@ window.__pageHopStart = () => {
   }
   // Moving letters have stable identities across scans, separate from page geometry.
   const loads=[];
+  // Only text nodes and icons can be shot or eaten.
+  const isControlText=p=>!p.icon && p.node.nodeType===1;
   const fields=new Map();
   let lastFieldCheck=-Infinity;
   // CSS translations change screen coordinates without DOM mutations. Keep
@@ -505,10 +512,13 @@ window.__pageHopStart = () => {
         next.push({a,b,h,node,icon,fixed,flow,space,scroller,motion,fragment,paragraph:el.closest("p"),top:rect.top,bottom:rect.bottom,start:range.startOffset,end:range.endOffset});
       }
       if(el.tagName==='INPUT'||el.tagName==='TEXTAREA'){
-        if(visible && nearby && el.placeholder){
-          const shown=el.matches(':placeholder-shown');
-          fields.set(el,shown);
-          if(shown)for(const line of placeholderRects(el,css,r,range))add(line,el);
+        if(!visible || !nearby)return;
+        if(el.tagName==='INPUT' && ['submit','button','reset'].includes(el.type)){
+          // Only these input types use the value attribute as a public label.
+          const label=el.getAttribute('value');
+          if(label)for(const line of controlTextRects(el,css,r,range,label))add(line,el);
+        }else if(el.placeholder){
+          for(const line of placeholderRects(el,css,r,range))add(line,el);
         }
         return;
       }
@@ -579,13 +589,12 @@ window.__pageHopStart = () => {
       }
     }
     visit(html,0,0,W,H,false);
-    // Placeholder ledges support walking but have no page text to shoot.
     const stationary=[];
     for(const p of next){
       if(p.motion)p.motion.parts.push(p);
       else stationary.push(p);
     }
-    const shootable=p=>!p.space && !fields.has(p.node);
+    const shootable=p=>!p.space && !isControlText(p);
     for(const m of movers){
       m.lines=joinTextLines(m.parts);
       m.letters=m.parts.filter(shootable);
@@ -1564,7 +1573,7 @@ window.__pageHopStart = () => {
     // Preserve real inter-word spaces, but never bridge holes or gutters.
     const paths=rects.filter(p=>{
       const el=p.icon?p.node:p.node.parentElement;
-      return p.h>34 && p.bottom<=H && p.b>12 && p.a<W-12 && el && !fields.has(p.node) && !el.isContentEditable &&
+      return p.h>34 && p.bottom<=H && p.b>12 && p.a<W-12 && el && !isControlText(p) && !el.isContentEditable &&
         !el.closest('button,textarea,input,select,[contenteditable]');
     });
     food=paths.filter(p=>!p.space);

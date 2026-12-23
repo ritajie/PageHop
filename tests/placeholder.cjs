@@ -2,10 +2,15 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const source = require('node:fs').readFileSync('outputs/PageHop/game.js', 'utf8');
 
-// Exercise the real scanner and physics with a single input and a measured hint.
+// Exercise the real scanner and physics with a single form control.
 const field = {
-  tagName: 'INPUT', placeholder: '  搜索  ', shown: true,
+  nodeType: 1, tagName: 'INPUT', type: 'search', placeholder: '  搜索  ', shown: true,
   get value() { throw Error('The game must not read input values'); },
+  getAttribute(name) {
+    assert.equal(name, 'value');
+    assert.ok(['submit', 'button', 'reset'].includes(this.type));
+    return this.label;
+  },
   matches(selector) {
     if (selector === ':placeholder-shown') return this.shown;
     return selector.split(',').includes(this.tagName.toLowerCase());
@@ -71,6 +76,47 @@ vm.runInNewContext([
   scan();
   assert.equal(platforms.length,0);
 
+  // Google uses submit inputs with centered labels and no text children.
+  field.placeholder='';
+  field.label='Google Search';
+  css.fontSize='14px';
+  line.left=44; line.right=136; line.height=16;
+  hint.opacity='0';
+  for(const type of ['submit','button','reset']){
+    field.type=type;
+    scan();
+    assert.equal(platforms.length,1,type);
+    assert.equal(fields.size,0);
+    assert.equal(glyphs.length,0);
+    assert.equal(placeholderProbe.textContent,field.label);
+    assert.equal(placeholderProbe.style.fontSize,'14px');
+    const ledge=platforms[0];
+    assert.deepEqual([ledge.a,ledge.b,ledge.h],[154,246,218.6]);
+    ground=null; x=200; y=180; vy=0;
+    for(let i=0;i<45;i++)step(1/120);
+    assert.equal(ground,ledge);
+  }
+  field.label=' 手气不错 ';
+  line.left=62; line.right=118;
+  scan();
+  assert.deepEqual([ground.a,ground.b,ground.start,ground.end],[172,228,1,5]);
+  css.color='rgba(0, 0, 0, 0)';
+  scan();
+  assert.equal(platforms.length,0);
+  css.color='black';
+  for(const label of [null,'','   ']){
+    field.label=label;
+    scan();
+    assert.equal(platforms.length,0);
+  }
+  field.label='private';
+  for(const type of ['text','search','password','hidden','email','number']){
+    field.type=type;
+    scan();
+    assert.equal(platforms.length,0);
+  }
+  hint.opacity='1';
+
   // Baidu sets the search hint on a textarea after loading. Its first line
   // stays at the top even when the field is taller than the line height.
   field.tagName='TEXTAREA';
@@ -118,4 +164,4 @@ vm.runInNewContext([
   getComputedStyle: (el, pseudo) => pseudo === '::placeholder' ? hint : css,
   scrollX: 0, scrollY: 0,
 }, {timeout: 2000});
-console.log('placeholder landing, clipping, visibility and input privacy passed');
+console.log('button and placeholder landing, clipping, visibility and input privacy passed');

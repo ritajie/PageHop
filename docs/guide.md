@@ -92,6 +92,8 @@
 
 扫描网页组件时，扩展通过 Chromium 的 `chrome.dom.openOrClosedShadowRoot()` 或 Firefox 的 `element.openOrClosedShadowRoot` 读取封闭 Shadow DOM 内的可见文字和图标。普通网页里的试玩版只能访问开放的 Shadow DOM。浏览器原生输入框和媒体控件的内部结构不参与扫描。
 
+输入框的占位提示和 `<input>` 按钮的可见文字都能踩，子弹和小虫不会破坏它们。只有 `submit`、`button` 和 `reset` 三种按钮会用 `value` 属性测量文字范围。游戏不读取用户在输入框里填写的内容。
+
 ## 检查与打包
 
 在仓库根目录使用 Node.js 18+、Python 3.9+、OpenSSL 和 Make，无需下载项目依赖。
