@@ -3,8 +3,7 @@ const vm = require('node:vm');
 const script = file => require('node:fs').readFileSync('outputs/PageHop/'+file, 'utf8');
 const source = script('game.js');
 const insectScenarios = require('node:fs').readFileSync(__dirname+'/scenarios/insects.js','utf8');
-assert.doesNotMatch(source, /#languages:focus-within/, 'Pointer focus should not outline the language switch');
-assert.match(source, /#languages:has\(input:focus-visible\)/);
+assert.match(source, /button:focus-visible,header a:focus-visible/);
 const language = script('language.js');
 const start = script('start.js');
 let now = 0, removed = false;
@@ -14,10 +13,10 @@ const search = {tagName: 'INPUT'};
 const element = () => ({
   focus({preventScroll}) {
     assert.equal(preventScroll, true);
-    assert.equal(this.tabIndex, -1);
+    if(this.type!=='button')assert.equal(this.tabIndex, -1);
     document.activeElement = this;
   },
-  style: {}, isConnected:true, children:[], append(...items) { this.children.push(...items); },
+  style: {setProperty(name,value){this[name]=value;}}, isConnected:true, children:[], append(...items) { this.children.push(...items); },
   classList: {
     names:new Set(),
     toggle(name,on) { if(on)this.names.add(name);else this.remove(name); },
@@ -25,7 +24,7 @@ const element = () => ({
     contains(name) { return this.names.has(name); },
   },
   setAttribute(name,value) {this[name]=value;}, attachShadow: element, getContext: () => ({
-    fills:new Set(), clearRect(){this.fills.clear();}, fill(){this.fills.add(this.fillStyle);},
+    frames:0, fills:new Set(), clearRect(){this.frames++;this.fills.clear();}, fill(){this.fills.add(this.fillStyle);},
     setTransform(){}, save(){}, restore(){}, translate(){}, scale(){}, rotate(){},
     fillRect(){}, beginPath(){}, rect(){}, clip(){}, fillText(){}, roundRect(){}, stroke(){}, arc(){},
     measureText:()=>({width:16,actualBoundingBoxAscent:14,actualBoundingBoxDescent:2}),
@@ -146,14 +145,20 @@ async function testGame(lang) {
     dirty=false;
   }
   assert.equal(card.hidden,true);
-  assert.deepEqual([...card.children],[cardHeader,stopButton,guide,languageRow]);
-  assert.deepEqual([...cardHeader.children],[title,repo,closeButton]);
+  card.offsetWidth=268;card.offsetHeight=357;
+  assert.deepEqual([...card.children],[cardHeader,pad,guide,stopButton]);
+  assert.deepEqual([...cardHeader.children],[title,home,globe,languageMenu,repo,closeButton]);
+  assert.equal(home.href,'https://ritajie.github.io/PageHop');
+  assert.equal(home.target,'_blank');
+  assert.equal(home.rel,'noopener noreferrer');
   assert.deepEqual([...title.children],[logo,brand]);
   assert.equal(brand.textContent,lang==='en'?'PageHop':'路小跳');
-  assert.deepEqual([...guide.children].map(row=>row.children[0].textContent),
-    lang==='en'?['Move','Jump','Drop through','Shoot']:['移动','跳跃','穿过平台','发射']);
-  assert.deepEqual([...keycaps.keys()],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','AltLeft','AltRight']);
-  assert.equal(guide.children[3].children[1].children[0].children[1],'Option');
+  assert.deepEqual([...pad.children].map(cap=>cap.children[1].textContent),
+    lang==='en'?['Jump','Left','Drop','Right']:['跳跃','左移','跳下','右移']);
+  assert.deepEqual([...guide.children].map(row=>row.children[0].children[0].textContent),
+    lang==='en'?['Shoot','Restart','Close menu']:['发射','重开','收起弹窗']);
+  assert.deepEqual([...guide.children].map(row=>row.children[1].children[0].children.at(-1)),['Option','R','Esc']);
+  assert.deepEqual([...keycaps.keys()],['ArrowUp','ArrowLeft','ArrowDown','ArrowRight','AltLeft','AltRight','KeyR','Escape']);
   assert.ok(!('seconds' in window.__pageHop_v1));
   assert.equal(closeButton.type,'button');
   assert.equal(closeButton.children.length,1);
@@ -231,23 +236,31 @@ async function testGame(lang) {
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(103));
   assert.equal(card.hidden,false);
+  assert.equal(card.style['--tip-x'],'0');
+  assert.equal(card.style['--tip-angle'],'135deg');
   const game=window.__pageHop_v1;
-  assert.deepEqual(Array.from(languageRow.children.slice(0,2),el=>el.textContent),['中文','English']);
-  assert.equal(languageSlider.type,'range');
-  assert.equal(languageSlider.max,'1');
-  assert.equal(languageSlider.value,lang==='en'?'1':'0');
-  languageSlider.value=lang==='en'?'0':'1';
-  languageSlider.oninput({isTrusted:true});
+  const [zhButton,enButton]=languageMenu.children;
+  assert.deepEqual([zhButton.children[0],enButton.children[0]],['简体中文','English']);
+  assert.ok(languageMenu.hidden);
+  assert.equal(globe['aria-expanded'],'false');
+  globe.onclick();
+  assert.ok(!languageMenu.hidden);
+  assert.equal(globe['aria-expanded'],'true');
+  assert.equal(enButton['aria-pressed'],String(lang==='en'));
+  (lang==='en'?zhButton:enButton).onclick({isTrusted:true});
+  assert.ok(languageMenu.hidden && document.activeElement===globe);
+  assert.equal(zhButton['aria-pressed'],String(lang==='en'));
   assert.equal(card.hidden,false);
   assert.equal(card.lang,lang==='en'?'zh-CN':'en');
   assert.equal(stopButton.textContent,lang==='en'?'停止游戏':'Stop game');
-  assert.equal(guide.children[3].title,lang==='en'?'按住可连发':'Hold for rapid fire');
+  assert.equal(guide.children[0].children[0].children[1].textContent,lang==='en'?'按住连发':'Hold for rapid fire');
+  assert.equal(keycaps.get('ArrowDown').children[1].textContent,lang==='en'?'跳下':'Drop');
   assert.equal(keycaps.get('ArrowUp')['aria-label'],lang==='en'?'上方向键':'Up arrow');
   assert.equal(closeButton.title,lang==='en'?'继续游戏':'Resume game');
   celebrate();
   assert.equal(/[一-龥]/.test(quip.text),lang==='en');
-  languageSlider.value=lang==='en'?'1':'0';
-  languageSlider.oninput({isTrusted:true});
+  globe.onclick();
+  (lang==='en'?enButton:zhButton).onclick({isTrusted:true});
   assert.equal(quip,null);
   assert.equal(card.lang,lang==='en'?'en':'zh-CN');
   assert.equal(game,window.__pageHop_v1);
@@ -260,11 +273,51 @@ async function testGame(lang) {
   closeButton.onclick();
   assert.ok(card.hidden && document.activeElement===canvas);
   assert.equal(window.__pageHop_v1.state,'playing');
+
+  // An arrow must both resume play and reach the physics loop on the first press.
+  toggleCard(handle);
+  for(const modifiers of [{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true},{isComposing:true}]){
+    assert.equal(keyEvent('keydown','ArrowLeft',modifiers),false);
+    assert.ok(!card.hidden && !keys.size);
+  }
+  document.activeElement=search;
+  assert.equal(keyEvent('keydown','ArrowUp'),false);
+  assert.ok(!card.hidden && !buffer);
+  document.activeElement=canvas;
+  assert.ok(keyEvent('keydown','Escape'));
+  assert.ok(card.hidden && window.__pageHop_v1===game);
+  for(const code of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){
+    x=y=100;vx=vy=drop=0;ground={a:0,b:800,h:100};
+    toggleCard(handle);
+    globe.onclick();
+    document.activeElement=globe;
+    assert.ok(keyEvent('keydown',code));
+    assert.ok(card.hidden && languageMenu.hidden && document.activeElement===canvas);
+    assert.ok(keys.has(code));
+    step(1/120);
+    if(code==='ArrowLeft')assert.ok(x<100);
+    if(code==='ArrowRight')assert.ok(x>100);
+    if(code==='ArrowUp')assert.ok(y<100 && vy<0);
+    if(code==='ArrowDown')assert.ok(y>100 && drop>0 && !ground);
+    assert.ok(keyEvent('keyup',code) && !keys.size);
+  }
+  reset();
+  x=y=100;
   handle.onpointerdown(pointer(100));
   handle.onpointerup(pointer(100));
   const beforePause=age;
+  const beforeResize=ctx.frames;
+  host.clientWidth=350;
+  resize();
+  assert.equal(ctx.frames,beforeResize+1,'Resizing while paused must repaint the character');
+  assert.equal(card.style['--tip-angle'],'225deg');
+  assert.equal(parseFloat(card.style.left),8);
+  host.clientWidth=800;
+  resize();
+  assert.equal(card.style['--tip-angle'],'135deg');
   runFrames(4);
   assert.equal(age,beforePause);
+  assert.equal(ctx.frames,beforeResize+2,'Paused frames should not keep repainting');
   handle.onpointerdown(pointer(100));
   function placeBug(bug){
     nextBug=age+spawnInterval;
@@ -848,11 +901,13 @@ async function testGame(lang) {
   assert.ok(meal.stage>=2 && holes.has(meal.range));
 
   // A tiny movement opens the shared card beside the bug, even after drowning.
-  card.offsetWidth=184;card.offsetHeight=184;
   bugs[0].handle.onpointerdown(pointer(bugs[0].x,bugs[0].y));
   bugs[0].handle.onpointerup(pointer(bugs[0].x+4,bugs[0].y));
   assert.equal(card.hidden,false);
-  assert.ok(parseFloat(card.style.left)>400 && Math.abs(parseFloat(card.style.top)+card.offsetHeight/2-bugs[0].y)<5);
+  assert.equal(parseFloat(card.style.left)+card.offsetWidth,bugs[0].x-30);
+  assert.equal(parseFloat(card.style.top)+card.offsetHeight/2,bugs[0].y);
+  assert.equal(card.style['--tip-x'],'100%');
+  assert.equal(card.style['--tip-angle'],'-45deg');
   closeButton.onclick();
   assert.ok(card.hidden);
   assert.equal(window.__pageHop_v1.state,'dead');
@@ -875,7 +930,28 @@ async function testGame(lang) {
   assert.ok(!dead && recovery.hidden && document.activeElement===canvas);
   assert.ok(bugs[0]===crawler && holes.has(previous.range) && score===3);
 
-  // A second fall starts a full countdown. Long frame gaps must not extend it.
+  for(const code of ['Enter','NumpadEnter']){
+    assert.equal(keyEvent('keydown',code),false,'Enter is not a reset key during play');
+    drown();
+    for(const target of [search,{isContentEditable:true},quitButton,home]){
+      document.activeElement=target;
+      assert.equal(keyEvent('keydown',code),false);
+      assert.ok(dead && !recovery.hidden);
+    }
+    document.activeElement=canvas;
+    for(const modifiers of [{ctrlKey:true},{altKey:true},{metaKey:true},{shiftKey:true},{isComposing:true},{repeat:true}]){
+      assert.equal(keyEvent('keydown',code,modifiers),false);
+      assert.ok(dead && !recovery.hidden);
+    }
+    assert.ok(keyEvent('keydown',code));
+    assert.ok(!dead && card.hidden && recovery.hidden && document.activeElement===canvas);
+    assert.ok(bugs[0]===crawler && bugs[0].target===meal && score===3 && eaten===1);
+    assert.ok(holes.has(previous.range) && holes.has(meal.range));
+    assert.equal(keyEvent('keydown',code,{repeat:true}),false);
+    assert.ok(!keys.size);
+  }
+
+  // Another fall starts a full countdown. Long frame gaps must not extend it.
   drown();
   assert.equal(recoveryBorder.style.strokeDashoffset,0);
   document.activeElement=search;

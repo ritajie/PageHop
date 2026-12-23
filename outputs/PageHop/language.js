@@ -45,7 +45,8 @@
       if(!listeners.size)api?.storage?.onChanged.removeListener(storageChanged);
     },{once:true});
   }
-  async function choose(value){
+  async function choose(value,event){
+    if(!page&&!event.isTrusted)return;
     update(value);
     try{
       if(page){
@@ -57,31 +58,19 @@
       // Keep the current selection in memory when storage is unavailable.
     }
   }
-  function picker(control,signal){
-    const slider=control.type==='range';
-    if(slider){
-      control.oninput=event=>{
-        if(page||event.isTrusted)choose(control.value==='1'?'en':'zh');
-      };
-    }else{
-      for(const [code,name] of Object.entries({zh:'简体中文',en:'English'})){
-        const option=document.createElement('option');
-        option.value=code;
-        option.lang=code;
-        option.textContent=name;
-        control.append(option);
-      }
-      control.onchange=event=>{
-        if(page||event.isTrusted)choose(control.value);
-      };
+  function picker(control){
+    for(const [code,name] of Object.entries({zh:'简体中文',en:'English'})){
+      const option=document.createElement('option');
+      option.value=code;
+      option.lang=code;
+      option.textContent=name;
+      control.append(option);
     }
+    control.onchange=event=>choose(control.value,event);
     subscribe(lang=>{
       control.setAttribute('aria-label',lang==='en'?'Language':'语言');
-      if(slider){
-        control.value=lang==='en'?'1':'0';
-        control.setAttribute('aria-valuetext',lang==='en'?'English':'中文');
-      }else control.value=lang;
-    },signal);
+      control.value=lang;
+    });
   }
 
   async function load(){
@@ -91,7 +80,7 @@
       update('auto');
     }
   }
-  window.__pageHopLocale={ready:load(),subscribe,picker,language};
+  window.__pageHopLocale={ready:load(),subscribe,choose,language};
   if(!page)return;
 
   const translations=[];

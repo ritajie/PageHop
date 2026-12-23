@@ -5,14 +5,14 @@ Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 使用原文件夹更新时点击扩展的重新加载按钮，然后刷新已打开的网页。
 
 在普通网页上点击扩展图标即可启动、重置或复活。浏览器内部页面和其他受限页面不支持。
-用 ← → 移动，按 ↑ 跳跃，按 ↓ 穿过平台。按 Option（其他键盘用 Alt）发射，按住连发。
+用 ← → 移动，按 ↑ 跳跃，按 ↓ 跳下。按 Option（其他键盘用 Alt）发射，按住连发。
 小虫只看前方，进食时不会被靠近的路小跳打扰。大多数小虫会转身逃开，在文字边缘还会回头张望。放屁虫会朝正面靠近的路小跳喷气，看到叹号就起跳躲开。
 马蜂在正面 350 像素内发现路小跳就会悬停瞄准。即使你继续靠近，它也会连射毒针。
 蟑螂通常爬行，偶尔短途飞行。碰到它会先弹起翻身，装死 2 秒，起身后以两倍速度逃窜 4 秒，触须朝前。追上再碰一次即可消灭。每只蟑螂最多装死两次。即使两次都没追上，第三次有效命中也能消灭它。
-拖动路小跳或小虫可以换位置，单击可暂停游戏并打开卡片。点击卡片右上角的 GitHub 图标可在新标签页打开项目仓库。点击右上角的 ×、卡片外或按 Esc 收起卡片并继续游戏。点击“停止游戏”或在卡片关闭时按 Esc 退出。
-落水后小虫继续活动。点击「复活」、点击扩展图标或按 R 都能立即复活，薄荷绿外框消失后会自动复活。复活保留小虫、得分和文字缺口。点击「停止」退出。路小跳在场时，点击扩展图标或按 R 会重置本局。
+拖动路小跳或小虫可以换位置，单击可暂停游戏并打开卡片。按任一方向键即可收起卡片并执行对应动作。点击顶部的房子或 GitHub 图标可分别打开首页或项目仓库。点击右上角的 ×、卡片外或按 Esc 收起卡片并继续游戏。点击“停止游戏”或在卡片关闭时按 Esc 退出。
+落水后小虫继续活动。按 Enter 或 R、点击「复活」或点击扩展图标都能立即复活，薄荷绿外框消失后会自动复活。复活保留小虫、得分和文字缺口。点击「停止」退出。路小跳在场时，点击扩展图标或按 R 会重置本局。
 打开试玩.html 即可直接体验，退出后可点击右上角的图标重新开始。
-默认跟随浏览器语言。点击或左右滑动暂停卡片底部的开关可切换中英文，扩展会记住你的选择。
+默认跟随浏览器语言。点击暂停卡片顶部的地球图标可切换中英文，扩展会记住你的选择。
 
 PageHop · Quick start
 Extract Install-PageHop.zip and keep the PageHop folder.
@@ -25,7 +25,7 @@ Use ← and → to move, ↑ to jump and ↓ to drop through a platform. Hold Op
 Bugs only look ahead and ignore nearby movement while eating. Most turn away as PageHop approaches and glance back at the edge of a line. Bombardier beetles spray gas when approached head-on. Jump when you see the exclamation mark to dodge the blast.
 Hornets hover and aim when PageHop comes within 350 pixels in front of them. They keep firing stingers even as you move closer.
 Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It then flees at twice the speed for 4 seconds with its antennae pointing forward. Catch it with another touch to defeat it. Each cockroach can play dead only twice. Even if it escapes both times, the third hit defeats it.
-Drag PageHop or a bug to move it. Click either character to pause. Click or drag the switch at the bottom of the pause card to choose English or Simplified Chinese. The extension remembers your choice.
-Click GitHub to open the repository in a new tab. Click ×, click outside the card or press Esc to resume. Choose Stop game or press Esc while playing to exit.
-After a fall into the water, click Revive, click the toolbar icon or press R to revive immediately. PageHop revives automatically when the mint green outline disappears. Bugs, points and gaps in the text carry over. Click Stop to quit. While PageHop is on the page, clicking the toolbar icon or pressing R resets the game.
+Drag PageHop or a bug to move it. Click either character to pause. Click the globe at the top of the menu to choose English or Simplified Chinese. The extension remembers your choice.
+Press any arrow key to close the menu and move, jump or drop immediately. Click the house to open the homepage or GitHub to open the repository. Click ×, click outside the card or press Esc to resume. Choose Stop game or press Esc while playing to exit.
+After a fall into the water, press Enter or R, click Revive or click the toolbar icon to revive immediately. PageHop revives automatically when the mint green outline disappears. Bugs, points and gaps in the text carry over. Click Stop to quit. While PageHop is on the page, clicking the toolbar icon or pressing R resets the game.
 Open 试玩.html to try the game without installing it. Click the icon at the top right to play again.

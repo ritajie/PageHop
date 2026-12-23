@@ -29,6 +29,8 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Press <kbd>Option</kbd> (or <kbd>Alt</kbd>) to shoot.
 
-- Fell in the water? Click **Revive**, click the toolbar icon, or press <kbd>R</kbd> to respawn immediately. PageHop respawns automatically when the mint green outline disappears.
+- Click PageHop or a bug to pause. Click the globe to switch languages. Press any arrow key to close the menu and move, jump, or drop immediately.
+
+- Fell in the water? Press <kbd>Enter</kbd> or <kbd>R</kbd>, click **Revive**, or click the toolbar icon to respawn immediately. PageHop respawns automatically when the mint green outline disappears.
 
 - Click **Stop** after a fall or press <kbd>Esc</kbd> during play to quit and bring back every missing letter.

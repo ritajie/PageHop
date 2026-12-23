@@ -277,6 +277,11 @@ window.__pageHopStart = () => {
     canvas.height=Math.round(H*devicePixelRatio);
     ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
     if(dead)positionRecovery();
+    // Resizing clears the canvas, and paused frames skip the usual draw call.
+    if(!card.hidden){
+      positionCard();
+      draw();
+    }
     updateIcon();
     dirty=true;
   }
@@ -904,22 +909,38 @@ window.__pageHopStart = () => {
   }
   function input(e){
     const action=actions[e.code];
-    if(!card.hidden){
-      if(e.composedPath()[0]===languageSlider&&action!=='exit')return;
-      if(e.type==='keydown'&&action==='exit'){
-        e.preventDefault();e.stopImmediatePropagation();closeButton.onclick();
-      }else{
-        const cap=keycaps.get(e.code);
-        if(cap)cap.classList.toggle('down',e.type==='keydown'&&!e.metaKey&&!e.ctrlKey);
-      }
+    const down=e.type==='keydown';
+    const revive=dead&&down&&(e.code==='Enter'||e.code==='NumpadEnter');
+    if(!action&&!revive)return;
+    const target=e.composedPath()[0];
+    if(down&&(e.metaKey||e.ctrlKey||e.isComposing||e.key==='AltGraph'))return;
+    if(down&&action!=='exit'&&editing(target))return;
+    if(revive){
+      // Preserve native Enter behavior on focused links, buttons and other controls.
+      if(e.shiftKey||e.altKey||e.repeat)return;
+      if(target!==canvas&&target!==document.body&&target!==document.documentElement)return;
+      e.preventDefault();e.stopImmediatePropagation();
+      restart();
       return;
     }
-    if(!action || (dead && action!=='reset' && action!=='exit'))return;
-    if(e.type==='keyup'){
+    if(!card.hidden){
+      if(down&&action==='exit'){
+        e.preventDefault();e.stopImmediatePropagation();closeButton.onclick();
+        return;
+      }
+      if(down&&e.code.startsWith('Arrow')&&!e.altKey&&!e.shiftKey){
+        // Resume first, then process this same keydown as a game action.
+        closeButton.onclick();
+      }else{
+        const cap=keycaps.get(e.code);
+        if(cap)cap.classList.toggle('down',down);
+        return;
+      }
+    }
+    if(dead && action!=='reset' && action!=='exit')return;
+    if(!down){
       if(!keys.delete(e.code))return;
     }else{
-      const target=e.composedPath()[0];
-      if(e.metaKey||e.ctrlKey||e.isComposing||e.key==='AltGraph'||(action!=='exit'&&editing(target)))return;
       // Option sets altKey on its own keydown and on movement keys during rapid fire.
       if(e.altKey && action!=='shoot' && !(shooting() && ['left','right','jump','down'].includes(action)))return;
       keys.add(e.code);
@@ -1055,13 +1076,18 @@ window.__pageHopStart = () => {
     translate(el,labels,'title');
     translate(el,labels,'aria-label');
   }
-  const repo=document.createElement('a');
-  repo.id='repo';
-  repo.href='https://github.com/ritajie/PageHop';
-  repo.target='_blank';
-  repo.rel='noopener noreferrer';
-  tooltip(repo,['View PageHop on GitHub','在 GitHub 查看路小跳']);
-  repo.draggable=false;
+  function externalLink(id,url,label){
+    const link=document.createElement('a');
+    link.id=id;
+    link.href=url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+    link.draggable=false;
+    tooltip(link,label);
+    return link;
+  }
+  const home=externalLink('home','https://ritajie.github.io/PageHop',['Home','首页']);
+  const repo=externalLink('repo','https://github.com/ritajie/PageHop',['View PageHop on GitHub','在 GitHub 查看路小跳']);
   const svgNS='http://www.w3.org/2000/svg';
   function symbol(d,size=16){
     const svg=document.createElementNS(svgNS,'svg');
@@ -1073,11 +1099,26 @@ window.__pageHopStart = () => {
     return svg;
   }
   repo.append(symbol('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',24));
+  home.append(symbol('M2.5 10.5l8-7a2.3 2.3 0 0 1 3 0l8 7M5 9v11a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V9',24));
+  const globe=document.createElement('button');
+  globe.type='button';
+  globe.id='globe';
+  globe.setAttribute('aria-controls','languages');
+  tooltip(globe,['Language','切换语言']);
+  globe.append(symbol('M2.4 12a9.6 9.6 0 1 0 19.2 0 9.6 9.6 0 1 0-19.2 0H21.6M7.9 12a4.1 9.6 0 1 0 8.2 0 4.1 9.6 0 1 0-8.2 0',24));
+  const languageMenu=document.createElement('div');
+  languageMenu.id='languages';
+  function showLanguages(open){
+    languageMenu.hidden=!open;
+    globe.setAttribute('aria-expanded',String(open));
+  }
+  showLanguages(false);
+  globe.onclick=()=>showLanguages(languageMenu.hidden);
   const closeButton=document.createElement('button');
   closeButton.id='dismiss';
   closeButton.type='button';
   tooltip(closeButton,['Resume game','继续游戏']);
-  closeButton.append(symbol('M4 4L14 14M14 4L4 14',18));
+  closeButton.append(symbol('M6 6l12 12M18 6 6 18',24));
 
   const cardHeader=document.createElement('header');
   const title=document.createElement('strong');
@@ -1097,43 +1138,71 @@ window.__pageHopStart = () => {
   const brand=document.createElement('span');
   translate(brand,['PageHop','路小跳']);
   title.append(logo,brand);
-  cardHeader.append(title,repo,closeButton);
+  cardHeader.append(title,home);
+  if(locale){
+    cardHeader.append(globe,languageMenu);
+    for(const [lang,name] of [['zh','简体中文'],['en','English']]){
+      const button=document.createElement('button');
+      button.type='button';
+      button.lang=lang;
+      button.append(name,symbol('M4 12l5 5L20 6',24));
+      translations.push(current=>button.setAttribute('aria-pressed',String(current===lang)));
+      button.onclick=e=>{
+        locale.choose(lang,e);
+        showLanguages(false);
+        globe.focus({preventScroll:true});
+      };
+      languageMenu.append(button);
+    }
+  }
+  cardHeader.append(repo,closeButton);
 
-  const guide=document.createElement('dl');
-  translate(guide,['Controls','操作指南'],'aria-label');
+  const pad=document.createElement('div');
+  pad.id='pad';
   const keycaps=new Map();
   function clearKeycaps(){
     for(const cap of keycaps.values())cap.classList.remove('down');
   }
-  function arrow(code,label,angle){
+  function arrow(code,label,action,angle,tip){
     const cap=document.createElement('kbd');
     translate(cap,label,'aria-label');
-    const icon=symbol('M8 14V2M3 7l5-5 5 5');
+    if(tip)translate(cap,tip,'title');
+    const icon=symbol('M12 20V4m-7 7 7-7 7 7',24);
     icon.style.transform='rotate('+angle+'deg)';
-    cap.append(icon);
+    const text=document.createElement('span');
+    translate(text,action);
+    cap.append(icon,text);
     keycaps.set(code,cap);
-    return cap;
+    pad.append(cap);
   }
-  function addControl(label,tip,...caps){
+  arrow('ArrowUp',['Up arrow','上方向键'],['Jump','跳跃'],0,['Press again in midair to double jump','空中再按一次可二段跳']);
+  arrow('ArrowLeft',['Left arrow','左方向键'],['Left','左移'],270);
+  arrow('ArrowDown',['Down arrow','下方向键'],['Drop','跳下'],180,['Drop through the platform','跳到下方的平台']);
+  arrow('ArrowRight',['Right arrow','右方向键'],['Right','右移'],90);
+
+  const guide=document.createElement('dl');
+  translate(guide,['Controls','操作指南'],'aria-label');
+  function addControl(label,hint,code,key,icon){
     const row=document.createElement('div');
-    if(tip)translate(row,tip,'title');
-    const text=document.createElement('dt'),buttons=document.createElement('dd');
-    translate(text,label);
-    buttons.append(...caps);
+    const text=document.createElement('dt'),note=document.createElement('small');
+    const action=document.createElement('span');
+    translate(action,label);
+    translate(note,hint);
+    text.append(action,note);
+    const buttons=document.createElement('dd'),cap=document.createElement('kbd');
+    if(icon)cap.append(icon);
+    cap.append(key);
+    keycaps.set(code,cap);
+    buttons.append(cap);
     row.append(text,buttons);
     guide.append(row);
+    return cap;
   }
-  addControl(['Move','移动'],null,
-    arrow('ArrowLeft',['Left arrow','左方向键'],270),
-    arrow('ArrowRight',['Right arrow','右方向键'],90));
-  addControl(['Jump','跳跃'],['Press again in midair to double jump','空中再按一次可二段跳'],
-    arrow('ArrowUp',['Up arrow','上方向键'],0));
-  addControl(['Drop through','穿过平台'],null,arrow('ArrowDown',['Down arrow','下方向键'],180));
-  const option=document.createElement('kbd');
-  option.append(symbol('M1 3h3l7 10h4M10 3h5'),'Option');
-  keycaps.set('AltLeft',option);
+  const option=addControl(['Shoot','发射'],['Hold for rapid fire','按住连发'],'AltLeft','Option',symbol('M2 5h5l10 14h5M15 5h7',24));
+  translate(option,['Option or Alt','Option 或 Alt'],'title');
   keycaps.set('AltRight',option);
-  addControl(['Shoot','发射'],['Hold for rapid fire','按住可连发'],option);
+  addControl(['Restart','重开'],['Revive if you fall in water','落水后复活'],'KeyR','R');
+  addControl(['Close menu','收起弹窗'],['Press again to quit','再按退出'],'Escape','Esc');
 
   const card=document.createElement('section');
   card.id='hop';
@@ -1143,12 +1212,18 @@ window.__pageHopStart = () => {
   cardSheet.replaceSync(`
     #hop,#hop *,#recovery,#recovery *{box-sizing:border-box}
     #hop,#recovery{position:absolute;pointer-events:auto;direction:ltr}
-    #hop{width:184px;padding:6px 10px 8px;z-index:2;
-      max-width:calc(100% - 16px);max-height:calc(100% - 16px);overflow:auto;
-      background:#fffdf6;color:#172438;border-radius:14px;
-      box-shadow:0 14px 36px #563a1712,0 3px 8px #563a170c,0 1px 2px #1724380d;
-      border:1px solid #17243824;text-align:left;
-      font:500 12px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    #hop{width:268px;padding:12px 16px 16px;z-index:2;
+      max-width:calc(100% - 16px);max-height:calc(100% - 16px);
+      background:#fffefa;color:#19283b;border-radius:20px;
+      box-shadow:0 16px 36px -12px #283f5b33,0 3px 7px #19364f0a;
+      border:1px solid #19283b26;text-align:left;
+      font:550 13px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+    #hop::after{content:"";position:absolute;left:var(--tip-x);top:var(--tip-y);width:14px;height:14px;
+      background:inherit;border:inherit;border-top:0;border-left:0;transform:translate(-50%,-50%) rotate(var(--tip-angle))}
+    @media(max-height:380px),(max-width:284px){
+      #hop{overflow:auto}
+      #hop::after{display:none}
+    }
     #recovery:not([hidden]){display:flex;gap:2px;width:128px;height:36px;padding:4px;
       bottom:14px;z-index:1;animation:surface .6s ease-out;background:white;border-radius:999px;
       box-shadow:0 2px 5px #1724380c,0 6px 16px #1724380e}
@@ -1165,41 +1240,50 @@ window.__pageHopStart = () => {
     #quit{width:56px;background:transparent;color:#485567}
     #quit:hover{background:#f1f3f6;color:#172438}
     #quit::before{content:"";width:7px;height:7px;border-radius:1.5px;background:currentColor}
-    header,strong,#stop,dl div,dd,kbd{display:flex;align-items:center}
-    header{margin:0 -5px 5px 0}
-    strong{gap:5px;font-size:14px;font-weight:700;margin-right:auto}
-    strong canvas{width:20px;height:20px;image-rendering:pixelated}
-    button,#repo{padding:0;border:0;cursor:pointer;font-family:inherit}
-    #repo,#dismiss{display:grid;place-items:center;width:26px;height:26px;
-      border-radius:8px;background:transparent;color:#66707b}
-    #repo svg{width:16px;height:16px;fill:currentColor}
-    #dismiss svg,kbd svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    #dismiss svg{width:18px;height:18px}
-    :is(#repo,#dismiss):hover{color:#172438;background:#1724380b}
-    #languages{position:relative;display:flex;align-items:center;height:30px;margin-top:7px;
-      padding:3px;background:#1724380d;border-radius:10px;user-select:none}
-    #languages::before{content:"";position:absolute;width:calc(50% - 3px);height:24px;
-      background:white;border-radius:7px;box-shadow:0 1px 3px #17243826;transition:transform .16s ease}
-    #hop[lang=en] #languages::before{transform:translateX(100%)}
-    @media(prefers-reduced-motion:reduce){#languages::before{transition:none}}
-    #languages span{position:relative;width:50%;text-align:center;color:#596574}
-    #hop[lang=en] span[lang=en],#hop[lang=zh-CN] span[lang=zh-CN]{color:#172438;font-weight:700}
-    #languages input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;
-      cursor:pointer;touch-action:pan-y}
-    :is(button,#repo):focus-visible,#languages:has(input:focus-visible){outline:2px solid #03847f;outline-offset:2px}
-    #stop{justify-content:center;gap:8px;width:100%;height:34px;background:#172438;color:white;
-      font-size:14px;font-weight:650;letter-spacing:.03em;border-radius:9px;box-shadow:0 2px 0 #0b1422}
+    button,header a{padding:0;border:0;cursor:pointer;font:inherit;color:inherit;background:none}
+    button:focus-visible,header a:focus-visible{outline:2px solid #1486e5;outline-offset:2px}
+    header,strong,#stop,dl div,dt,kbd,#languages button{display:flex;align-items:center}
+    header{position:relative;margin-right:-6px;height:30px;color:#596674}
+    strong{gap:6px;font-size:16px;font-weight:750;margin-right:auto;color:#19283b;letter-spacing:-.02em}
+    strong canvas{width:24px;height:24px;image-rendering:pixelated}
+    header>a,header>button{display:grid;place-items:center;width:29px;height:29px;border-radius:7px}
+    #hop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    #repo svg{fill:currentColor;stroke:none}
+    #dismiss{margin-left:6px;position:relative}
+    #dismiss::before{content:"";width:1px;height:14px;background:#e1e3e5;position:absolute;left:-4px}
+    #dismiss svg{width:19px;height:19px;stroke-width:2.1}
+    header :is(a,button):hover,#globe[aria-expanded=true]{background:#19283b0b}
+    #languages{position:absolute;top:calc(100% + 5px);right:30px;z-index:1;min-width:126px;padding:4px;
+      border-radius:11px;background:#fffefa;color:#19283b;border:1px solid #e1e3e5;box-shadow:0 8px 22px #0d182938,0 2px 4px #0d18290a}
+    #languages button{width:100%;justify-content:space-between;padding:6px 9px;border-radius:7px}
+    #languages button[aria-pressed=false] svg{visibility:hidden}
+    #languages svg{width:15px;stroke-width:2.5}
+    #pad{display:grid;grid-template-columns:repeat(3,38px);gap:7px 6px;place-content:center;
+      height:137px;margin-top:8px;border-block:1px solid #e1e3e5}
+    kbd{position:relative;justify-content:center;gap:4px;min-width:29px;height:23px;padding:0 7px;
+      border-radius:6px;font:650 12px/1 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+      background:white;border:1px solid #cdd2d6;box-shadow:0 2px 0 #d7dce0;user-select:none}
+    #hop kbd svg{width:14px;height:14px;stroke-width:2.1}
+    #pad kbd{height:31px;padding:0;border-radius:8px;box-shadow:0 3px 0 #d7dce0}
+    #pad kbd svg{width:19px;height:19px;stroke-width:2.5}
+    #pad span{position:absolute;white-space:nowrap;font-weight:550;color:#596674;line-height:16px}
+    #pad kbd:first-child{grid-column:2}
+    #pad kbd:nth-child(2){grid-column:1}
+    #pad kbd:first-child span{bottom:calc(100% + 6px)}
+    #pad kbd:nth-child(2) span{right:calc(100% + 9px)}
+    #pad kbd:nth-child(3) span{top:calc(100% + 8px)}
+    #pad kbd:last-child span{left:calc(100% + 9px)}
+    #hop kbd:is(.down,:active){transform:translateY(2px);box-shadow:none;background:#ffdea8;border-color:currentColor}
+    dl{display:grid;margin:12px 0 16px;gap:9px}
+    dl div{justify-content:space-between;gap:4px}
+    dt{align-items:baseline;gap:8px}
+    small{font-size:11px;color:#596674;font-weight:450}
+    dd{margin:0}
+    #stop{justify-content:center;gap:8px;width:100%;height:37px;background:#19283b;color:white;
+      font-size:14px;font-weight:650;border-radius:10px}
     #stop::before{content:"";width:10px;height:10px;border-radius:2px;background:currentColor}
-    #stop:hover{background:#283d58}
-    #stop:active{transform:translateY(2px);box-shadow:none}
-    dl{margin:8px 0 0;padding:0 1px}
-    dl div{justify-content:space-between;min-height:24px;gap:4px}
-    dd{margin:0;gap:5px}
-    kbd{justify-content:center;gap:4px;min-width:22px;height:18px;padding:0 4px;border-radius:4px;
-      font:600 11px/1 -apple-system,BlinkMacSystemFont,sans-serif;color:#354253;
-      background:white;border:1px solid #d4d6d6;box-shadow:0 1px 0 #e0dfda;transform:translateY(-1px)}
-    kbd svg{width:12px;height:12px;stroke-width:1.9}
-    kbd.down{background:#ffebd5;border-color:#fb975e;box-shadow:none;transform:none}
+    #stop:hover{filter:brightness(1.18)}
+    #stop:active{transform:translateY(2px)}
   `);
   root.adoptedStyleSheets=[cardSheet];
   root.append(card);
@@ -1221,6 +1305,7 @@ window.__pageHopStart = () => {
   const resumeButton=document.createElement('button'),quitButton=document.createElement('button');
   resumeButton.type=quitButton.type='button';
   resumeButton.id='continue';
+  resumeButton.setAttribute('aria-keyshortcuts','Enter R');
   quitButton.id='quit';
   const resumeLabel=document.createElement('span');
   translate(resumeLabel,['Revive','复活']);
@@ -1235,24 +1320,11 @@ window.__pageHopStart = () => {
     recovery.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
   }
   closeButton.onclick=()=>{
+    showLanguages(false);
     card.hidden=true;
     canvas.focus({preventScroll:true});
   };
-  const languageRow=document.createElement('div');
-  languageRow.id='languages';
-  for(const [lang,name] of [['zh-CN','中文'],['en','English']]){
-    const label=document.createElement('span');
-    label.lang=lang;
-    label.textContent=name;
-    label.setAttribute('aria-hidden','true');
-    languageRow.append(label);
-  }
-  const languageSlider=document.createElement('input');
-  languageSlider.type='range';
-  languageSlider.min='0';
-  languageSlider.max='1';
-  languageRow.append(languageSlider);
-  card.append(cardHeader,stopButton,guide);
+  card.append(cardHeader,pad,guide,stopButton);
   let cardAnchor=handle;
   function renderLanguage(lang){
     if(quotes!==quotesByLanguage[lang]){
@@ -1267,8 +1339,6 @@ window.__pageHopStart = () => {
     if(!card.hidden)positionCard();
   }
   if(locale){
-    locale.picker(languageSlider,controller.signal);
-    card.append(languageRow);
     locale.subscribe(renderLanguage,controller.signal);
   }else{
     // An older worker may still inject only game.js and start.js until reload.
@@ -1280,21 +1350,42 @@ window.__pageHopStart = () => {
     const cx=bug?bug.x:x,cy=bug?bug.y:y-16;
     const w=card.offsetWidth,h=card.offsetHeight;
     const side=cx+30+w<=W-8?cx+30:cx-30-w>=8?cx-30-w:null;
-    const top=side!==null?cy-h/2:cy-26-h>=8?cy-26-h:cy+26;
-    card.style.left=Math.max(8,Math.min(W-w-8,side??cx-w/2))+'px';
-    card.style.top=Math.max(8,Math.min(H-h-8,top))+'px';
+    const above=cy-26-h>=8;
+    const left=clamp(side??cx-w/2,8,W-w-8);
+    const top=clamp(side!==null?cy-h/2:above?cy-26-h:cy+26,8,H-h-8);
+    card.style.left=left+'px';
+    card.style.top=top+'px';
+    // Keep the pointer aimed at the character even when the card hits a viewport edge.
+    if(side!==null){
+      card.style.setProperty('--tip-x',side>cx?'0':'100%');
+      card.style.setProperty('--tip-y',clamp(cy-top,22,h-22)+'px');
+      card.style.setProperty('--tip-angle',side>cx?'135deg':'-45deg');
+    }else{
+      card.style.setProperty('--tip-x',clamp(cx-left,22,w-22)+'px');
+      card.style.setProperty('--tip-y',above?'100%':'0');
+      card.style.setProperty('--tip-angle',above?'45deg':'225deg');
+    }
   }
   function toggleCard(anchor){
+    showLanguages(false);
     card.hidden=!card.hidden && cardAnchor===anchor;
     cardAnchor=anchor;
     if(card.hidden)return;
+    canvas.focus({preventScroll:true});
     keys.clear();buffer=0;clearKeycaps();
     positionCard();
   }
   on('pointerdown',e=>{
-    if(!card.hidden&&!e.composedPath().some(el=>el===card||el===handle||bugs.some(b=>b.handle===el)))card.hidden=true;
+    if(card.hidden)return;
+    const path=e.composedPath();
+    if(!path.includes(globe)&&!path.includes(languageMenu))showLanguages(false);
+    if(!path.some(el=>el===card||el===handle||bugs.some(b=>b.handle===el)))card.hidden=true;
   });
-  on('resize',()=>{if(!card.hidden)positionCard()});
+  on('focusin',e=>{
+    if(languageMenu.hidden)return;
+    const path=e.composedPath();
+    if(!path.includes(globe)&&!path.includes(languageMenu))showLanguages(false);
+  });
   let drag=null,press=null,heldBug=null;
   function moveDrag(e){
     if(press?.id===e.pointerId){
