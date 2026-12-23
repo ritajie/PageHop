@@ -76,13 +76,13 @@ outputs/PageHop/game.js
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.token_usage.input_tokens": "403872",
+        "tlab.token_usage.input_tokens": "403992",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage.cache_read_tokens": "29757805",
-        "tlab.session_started_at": "2026-12-23T17:18:20Z",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":37,\"state\":\"available\",\"buckets\":[[1798045200,222681,45188,15085959,0],[1798048800,181191,36092,14671846,0]]}",
-        "tlab.token_usage.output_tokens": "81280",
-        "tlab.token_usage.cache_creation_tokens": "0"
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":38,\"state\":\"available\",\"buckets\":[[1798045200,222681,45188,15085959,0],[1798048800,181311,36162,14847049,0]]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "81350",
+        "tlab.token_usage.cache_read_tokens": "29933008",
+        "tlab.session_started_at": "2026-12-23T17:18:20Z"
       }
     }
   },
