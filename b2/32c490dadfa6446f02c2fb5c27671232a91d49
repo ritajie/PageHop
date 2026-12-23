@@ -78,11 +78,11 @@ outputs/PageHop/game.js
       "custom_attributes": {
         "tlab.session_started_at": "2026-12-23T17:18:20Z",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.output_tokens": "77988",
-        "tlab.token_usage.cache_read_tokens": "25299507",
+        "tlab.token_usage.output_tokens": "78285",
         "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":5,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:source_limit\",\"reason\":\"source_limit\"}]}",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":11,\"state\":\"available\",\"buckets\":[[1798045200,222681,45188,15085959,0],[1798048800,172611,32800,10213548,0]]}",
-        "tlab.token_usage.input_tokens": "395292"
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":12,\"state\":\"available\",\"buckets\":[[1798045200,222681,45188,15085959,0],[1798048800,172870,33097,10378176,0]]}",
+        "tlab.token_usage.cache_read_tokens": "25464135",
+        "tlab.token_usage.input_tokens": "395551"
       }
     }
   },
