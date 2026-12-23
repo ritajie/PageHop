@@ -23,7 +23,7 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Hornets hover and aim when PageHop comes within 350 pixels in front of them. They keep firing stingers even as you move closer.
 
-- If there's no text or icon directly below to catch a falling aphid mother or cockroach, it takes flight immediately to avoid the water.
+- At the edge of a line, aphid mothers and cockroaches have an equal chance of taking off, turning back, or jumping down. If they jump and there's no text or icon directly below, they take flight immediately to avoid the water.
 
 - Cockroaches usually crawl, with occasional short flights. Touch one to knock it into a short upward bounce and flip, stunning it for 2 seconds. It wakes up at twice the speed with its antennae pointing forward. Touch it again within 4 seconds to defeat it. Each cockroach can play dead only twice. Even if it escapes both times, the third hit defeats it.
 

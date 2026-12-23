@@ -1432,6 +1432,7 @@ window.__pageHopStart = () => {
   const colonyLimit=20, spawnInterval=60, birthPose=.95, stride=14;
   const nextBirth=()=>age+5+Math.random()*5;
   const isAdultAphid=bug=>bug.kind==='aphid' && !bug.young;
+  const canTakeOff=bug=>isAdultAphid(bug) || bug.kind==='roach';
   const canBreed=bug=>isAdultAphid(bug) && bug.ledge && !bug.departure;
   const preparingBirth=bug=>canBreed(bug) && bugs.length<colonyLimit && age>=bug.birthAt-birthPose;
   const knockoutGravity=1120;
@@ -1482,7 +1483,7 @@ window.__pageHopStart = () => {
     bug.walked=0;
     bug.flyAfter=8+Math.random()*4;
   }
-  function takeRoachFlight(bug){
+  function takeRoachFlight(bug,fromEdge=false){
     restRoachWings(bug);
     const spots=[];
     for(const p of ledges){
@@ -1493,8 +1494,9 @@ window.__pageHopStart = () => {
       spots.push({ex,ey});
     }
     const spot=choose(spots);
-    if(!spot)return false;
-    setFlight(bug,spot.ex,spot.ey,null);
+    if(spot)setFlight(bug,spot.ex,spot.ey,null);
+    else if(fromEdge)patrol(bug);
+    else return false;
     bug.ledge=null;
     bug.waitUntil=age;
     return true;
@@ -1509,7 +1511,7 @@ window.__pageHopStart = () => {
   }
   function checkDescent(bug){
     // A stunned roach can land back on its own row after the upward bounce.
-    if(bug.vy<0 || (bug.kind!=='roach' && !isAdultAphid(bug)))return;
+    if(bug.vy<0 || !canTakeOff(bug))return;
     if(ledges.some(p=>p.h>bug.y+foot && covers(p,bug.x)))return;
     bug.falling=false;
     bug.vy=0;
@@ -1985,13 +1987,19 @@ window.__pageHopStart = () => {
     const distance=36*(before*before-bug.slide*bug.slide);
     bug.x=clamp(bug.x+bug.slideDir*distance,bug.ledge.a,bug.ledge.b-.01);
   }
+  function edgeAction(bug){
+    if(bug.load)return 'turn';
+    const roll=Math.random();
+    if(!canTakeOff(bug))return roll<dropChance?'drop':'turn';
+    return roll<1/3?'fly':roll<2/3?'turn':'drop';
+  }
   function crawl(bug,dt){
     const p=bug.ledge,width=p.b-p.a;
     const running=roachRunning(bug);
     const flee=running || bug.fleeUntil>age;
     const edge=bug.facing>0?p.b-.01:p.a;
     // A blocked edge turns normally. Remember it until we actually walk away,
-    // so looking back at the robot cannot reroll the drop chance every frame.
+    // so looking back at the robot cannot reroll the decision every frame.
     if(bug.corner===bug.facing && Math.abs(edge-bug.x)<.1){
       bug.facing*=-1;
       bug.waitUntil=age+.25+Math.random()*.35;
@@ -2022,8 +2030,12 @@ window.__pageHopStart = () => {
     }
     bug.x=edge;
     // Exactly one roll per edge encounter, regardless of frame rate.
-    if(!bug.load && Math.random()<dropChance){
+    const action=edgeAction(bug);
+    if(action==='fly'){
       if(isAdultAphid(bug))return relocate(bug);
+      return takeRoachFlight(bug,true);
+    }
+    if(action==='drop'){
       bug.x+=bug.facing*.5;
       fall(bug);
     }else{
@@ -2116,6 +2128,9 @@ window.__pageHopStart = () => {
         return;
       }
     }
+    patrol(bug);
+  }
+  function patrol(bug){
     const dirX=bug.x>W-120?-1:bug.x<120?1:bug.facing;
     setFlight(bug,clamp(bug.x+dirX*(60+Math.random()*64),18,W-18),
       clamp(bug.y+Math.random()*114-76,42,H-32),null);

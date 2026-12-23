@@ -208,7 +208,50 @@ return {firstTouch,test(){
   sample=.1;place('ant',299.99);tick();
   assert.equal(bugs[0].facing,-1);assert(!bugs[0].falling);
   sample=.01;advance(.6);assert(!bugs[0].falling);assert(bugs[0].x<300);
-  // Only winged adults take off when stepping off either end of a row.
+  // A short row above another one distinguishes takeoff from a deliberate drop.
+  bugs.length=0;
+  syncBug([line(200,220),line(160,260,220)]);
+  for(const kind of ['aphid','roach']){
+    for(const [edge,side] of [[200,-1],[219.99,1]]){
+      for(sample of [0,1/3-Number.EPSILON,1/3,2/3-Number.EPSILON,2/3,.99]){
+        place(kind,edge,side);
+        const bug=bugs[0];
+        tick();
+        if(sample<1/3){
+          assert(bug.flight && !bug.falling && !bug.ledge,kind+' takes off over a lower row');
+          assert.equal(bug.flight.ax,edge);
+          advance(bug.flight.duration+.05);
+          assert.equal(bug.ledge,ledges[1]);
+        }else if(sample<2/3){
+          assert.equal(bug.facing,-side);
+          assert(bug.ledge && !bug.flight && !bug.falling);
+          advance(bug.waitUntil-age+.03);
+          assert((bug.x-edge)*side<0,kind+' walks back along the short row');
+        }else{
+          assert(bug.falling && !bug.flight && !bug.ledge);
+          advance(.5);
+          assert.equal(bug.ledge,ledges[1]);
+        }
+      }
+    }
+  }
+  // Even on an isolated word, takeoff needs no nearby destination or cooldown.
+  bugs.length=0;
+  syncBug([line(200,220)]);
+  for(const kind of ['aphid','roach']){
+    for(sample of [.2,.8]){
+      place(kind,219.99);
+      tick();
+      const bug=bugs[0];
+      assert(bug.flight && !bug.falling && !bug.ledge);
+      if(sample<1/3)assert.equal(bug.flight.ax,219.99);
+      else assert(bug.flight.ax>220,kind+' takes flight after stepping into empty space');
+    }
+  }
+  bugs.length=0;
+  syncBug([line(200,300),line(310,440),line(250,450,220)]);
+  sample=.01;
+  // Unlike winged adults, nymphs can only drop when stepping off a row.
   for(const [edge,side] of [[200,-1],[299.99,1]]){
     place('aphid',edge,side);
     const adult=bugs[0];
