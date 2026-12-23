@@ -1,0 +1,72 @@
+outputs/PageHop/manifest.json
+  s_b3855d6e831e3f::t_aac804680769e5 5
+outputs/安装说明.txt
+  s_b3855d6e831e3f::t_aac804680769e5 1
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "50cbde4d9b7400f6cf451e266ca961aa33f48f92",
+  "prompts": {},
+  "sessions": {
+    "s_b3855d6e831e3f": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a447-8be8-76d0-8748-c71df6c1967f",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"d7858454a7d93742fba46c0fb43856e0b41353e50d85b7ef83c6e1bc9f19d513\",\"reason\":\"missing_boundary\",\"start_ms\":1798052612433}]}",
+        "tlab.token_usage.cache_read_tokens": "79764",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "442",
+        "tlab.token_usage.input_tokens": "2266",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798052400,2266,442,79764,0]]}",
+        "tlab.session_started_at": "2026-12-23T19:03:32Z"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_b3855d6e831e3f",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
