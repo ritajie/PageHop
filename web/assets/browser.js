@@ -118,9 +118,10 @@
     }
     selectedBrowser.toggleAttribute('data-current', selected === current);
     selectedBrowser.textContent = translate(guide.storeLabel);
-    byId('store-status').textContent = option.querySelector('small')?.textContent || '';
+    const comingSoon = option.querySelector('small')?.textContent || '';
+    byId('store-status').textContent = comingSoon;
     store.querySelector('img').src = byId('example-icon').src = option.querySelector('img').src;
-    if (option.disabled) {
+    if (comingSoon) {
       store.removeAttribute('href');
       store.removeAttribute('title');
     } else {
@@ -254,7 +255,6 @@
     if (dialog.open) renderGuide();
   }
   for (const button of options) {
-    if (button.disabled) continue;
     button.addEventListener('click', () => {
       selected = button.dataset.browser;
       render();

@@ -4,6 +4,14 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('web/assets/browser.js', 'utf8');
 const html = fs.readFileSync('web/home.html', 'utf8');
+const css = fs.readFileSync('web/home.css', 'utf8');
+const highlighted = css.match(/([^{}]+)\{\s*--action-bg:\s*#ffcf48/)[1].trim().split(/,\s*/);
+assert.deepEqual(highlighted, [
+  '#get-update',
+  '.install-actions:has(#get-update[hidden]) .store-action:has(#store-search[href])',
+  '.install-actions:has(#get-update[hidden]):has(#store-search:not([href])) #guide-toggle',
+], 'Only highlight store or manual installation when the update button is hidden');
+assert.match(css, /#store-search:not\(\[href\]\),\s*\.browser-list button:disabled\s*\{\s*cursor: not-allowed/);
 assert.match(html, /<dialog id="steps"/);
 assert.match(html, /<button id="get-update"[^>]*\bhidden\b/, 'Hide the update action before scripts run');
 assert.doesNotMatch(html, /show-drag|drag-demo|看拖放演示/);
@@ -142,11 +150,6 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
   assert.equal(nodes['selected-browser'].textContent, storeLabelZh);
   assert.equal(nodes['store-status'].textContent, browser === 'chrome' ? '' : '敬请期待');
   assert.equal(nodes['selected-browser']['data-current'], true);
-  for (const button of options) {
-    if (button.dataset.browser === 'chrome') continue;
-    assert.equal(button.disabled, true);
-    assert.equal(button.click, undefined, 'Unavailable options have no click handler');
-  }
   if (browser !== 'chrome') {
     assert.equal(store.href, undefined);
     assert.equal(store.title, undefined);
@@ -203,6 +206,22 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
     assert.equal(nodes.screenshot.hidden, false);
   }
   assert.equal(new URL(store.href).origin, 'https://chromewebstore.google.com');
+  if (browser !== 'chrome') {
+    nodes.steps.close();
+    nodes.browsers.open = true;
+    assert.equal(option.disabled, false, 'Coming soon browsers remain selectable');
+    option.click();
+    assert.equal(nodes.browsers.open, false);
+    assert.equal(option.hidden, true);
+    assert.equal(chromeOption.hidden, false);
+    assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
+    assert.equal(nodes['selected-browser']['data-current'], true);
+    assert.equal(store.href, undefined);
+    assert.equal(store.title, undefined);
+    nodes['guide-toggle'].click();
+    assert.equal(nodes['manual-address'].textContent, address);
+    assert.equal(nodes.archive.href, drag ? 'PageHop.zip' : 'Install-PageHop' + suffix + '.zip');
+  }
 }
 
 async function checkCopy() {
