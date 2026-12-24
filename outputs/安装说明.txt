@@ -1,4 +1,4 @@
-PageHop · 路小跳 0.12.3
+PageHop · 路小跳 0.12.4
 以下步骤适用于离线套装 Install-PageHop.zip。官网另有 PageHop.zip，开启开发者模式后可直接拖入 Chrome 或 Edge 扩展管理页，无需解压。
 解压 Install-PageHop.zip 并保留其中的 PageHop 文件夹。
 Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
