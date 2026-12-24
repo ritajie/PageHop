@@ -37,6 +37,10 @@ def check_manifests():
 
 def check_install_archives():
     archives = dict(install_archives())
+    with ZipFile(BytesIO(archives.pop('PageHop.zip'))) as archive:
+        files = extension_files('chrome-edge')
+        assert 'manifest.json' in archive.namelist()
+        assert {name: archive.read(name) for name in archive.namelist()} == files
     for suffix, target in (('', 'chrome-edge'), ('-Firefox', 'firefox'), ('-Safari', 'safari')):
         with ZipFile(BytesIO(archives.pop(f'Install-PageHop{suffix}.zip'))) as archive:
             assert 'manifest.json' not in archive.namelist()

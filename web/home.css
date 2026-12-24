@@ -271,13 +271,22 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   padding: 26px 0;
   list-style: none;
 }
-.guide li { position: relative; padding: 0 22px; counter-increment: step }
+.guide li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0 18px;
+  counter-increment: step;
+}
+.guide p { margin: 0 0 15px; text-wrap: balance }
+#keep-zip { color: #b63f12; white-space: nowrap }
 .guide li + li { border-left: 2px dashed #e4dfd2 }
 .guide .illustration {
   display: block;
-  width: 96px;
-  height: 66px;
-  margin: auto;
+  width: 148px;
+  height: 76px;
+  margin: 0 auto;
   stroke: none;
 }
 .guide h2 {
@@ -301,16 +310,17 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   text-align: center;
 }
 .guide a, .guide button {
-  margin: 13px auto 0;
+  margin: auto auto 0;
   gap: 8px;
   color: var(--ink);
   border-radius: 7px;
   padding: 0 10px;
+  cursor: pointer;
 }
 .guide a {
   width: fit-content;
   max-width: 100%;
-  min-height: 39px;
+  min-height: 44px;
   border: 2px solid;
   box-shadow: 2px 2px var(--ink);
   font-size: 13px;
@@ -332,22 +342,23 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   display: flex;
   align-items: center;
   width: min(100%, 238px);
-  min-height: 39px;
-  padding: 6px 8px;
+  min-height: 44px;
+  padding: 3px 6px;
   border: 1px solid #d69821;
   background: #fff3cb;
-  cursor: copy;
-  font-size: 12px;
-  text-align: left;
+  justify-content: center;
+  font: 650 13px/1.4 system-ui, sans-serif;
 }
 #install #copy-address:hover { background: #ffe89e; border-color: #bc832c }
+#install #copy-address.copied { background: #e3f9ef; color: #17533e; border-color: #45a57c }
+#copy-address.copied:lang(en) { font-size: 12px; text-wrap: balance }
+#copy-address.copied img, #copy-address.copied svg { display: none }
 .guide button img { width: 17px; height: 17px }
-.guide button svg { flex: none; width: 15px; height: 15px; margin-left: auto }
-.guide button code { font: 12px/1.4 ui-monospace, monospace; user-select: all; overflow-wrap: anywhere }
-.guide small { position: absolute; left: 0; right: 0; color: #176340; text-align: center }
+#copy-address svg { flex: none; width: 15px; height: 15px }
+#manual-address { user-select: all; margin-top: 6px; overflow-wrap: anywhere }
 .folder-tree {
   width: fit-content;
-  margin: 13px auto 0;
+  margin: auto auto 0;
   font: 13px/2 ui-monospace, monospace;
   text-align: left;
 }
@@ -371,6 +382,103 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   border: solid #a5a397;
   border-width: 0 0 2px 2px;
 }
+#install #show-drag, #install #replay-drag {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  border: 0;
+  color: #b63f12;
+  background: transparent;
+  font: 650 14px/1.4 system-ui, sans-serif;
+}
+#show-drag[aria-expanded="true"] span:first-of-type,
+#show-drag[aria-expanded="false"] span:last-of-type { display: none }
+#show-drag:hover, #replay-drag:hover { text-decoration: underline }
+#drag-demo, #drag-help { border-top: 2px dashed #e4dfd2; text-align: center }
+#drag-help { padding: 10px 16px; font-size: 13px }
+#drag-help summary { cursor: pointer; width: fit-content; margin: auto }
+#drag-help p { max-width: 550px; margin: 8px auto 4px }
+#drag-demo { padding: 20px 10px 4px }
+.drag-scene {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  max-width: 570px;
+  margin: 0 auto 4px;
+  height: 144px;
+  color: var(--ink);
+  font: 600 13px/1.5 system-ui, sans-serif;
+}
+.drag-scene > div {
+  width: 34%;
+  border: 2px solid;
+  border-radius: 10px;
+  overflow: hidden;
+  background: white;
+}
+.drag-scene .extensions { width: 58%; position: relative }
+.drag-scene .bar {
+  height: 36px;
+  background: #def0ff;
+  border-bottom: 2px solid;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+}
+#mode-name, .drag-scene .installed { display: flex; align-items: center; gap: 6px }
+#mode-name { font-size: 11px }
+#mode-name::after, .installed::after {
+  content: "";
+  width: 24px;
+  height: 14px;
+  border-radius: 12px;
+  background: radial-gradient(circle at 17px 7px, white 5px, #158768 5.5px);
+}
+.edge #mode-name { position: absolute; bottom: 5px; left: 8px }
+.drag-scene svg { stroke: none; display: block }
+.downloads svg { width: 54px; height: 49px; margin: 14px auto 2px }
+.drop-target, .installed {
+  position: absolute;
+  inset: 48px 6% 12px;
+  display: grid;
+  place-items: center;
+  justify-content: center;
+  background: #fff3cb;
+  border: 2px dashed var(--orange);
+  border-radius: 8px;
+}
+.edge .drop-target, .edge .installed { bottom: 28px }
+.installed {
+  background: #fff;
+  border: 2px solid #e4dfd2;
+  animation: install-finish 3s step-end both;
+}
+.installed img { width: 32px }
+.drag-file {
+  position: absolute;
+  width: 62px;
+  height: 58px;
+  left: 17%;
+  top: 58%;
+  transform: translate(-40%, -50%);
+  animation: drag-zip 3s ease-in-out both;
+}
+@keyframes drag-zip {
+  0%, 10% { opacity: 0 }
+  20%, 30% { opacity: 1; left: 17%; top: 58% }
+  55% { top: 36% }
+  87%, 99% { opacity: 1; left: 71%; top: 58% }
+  100% { opacity: 0; left: 71% }
+}
+@keyframes install-finish {
+  from { opacity: 0 }
+  to { opacity: 1 }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drag-scene .drag-file, .drag-scene .installed { animation: none; display: none }
+  #install #replay-drag { display: none }
+}
 .ready {
   display: flex;
   align-items: center;
@@ -391,7 +499,9 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
   .guide .illustration { position: absolute; top: 22px; left: 0; width: 60px; height: 42px }
   .guide h2 { justify-content: start; margin-top: 0; font-size: 16px }
   .guide a, .guide button, .folder-tree { margin-left: 0 }
-  .guide small { left: 68px; text-align: left }
+  #show-drag { padding-left: 0 }
+  .guide li p { margin-bottom: 10px }
+  .guide li:has(#copy-address[hidden]) p { margin-bottom: 0 }
 }
 @media (min-width: 801px) and (max-width: 860px) {
   .guide li { padding: 0 14px }
@@ -400,7 +510,14 @@ h1:lang(en) { font-size: min(5.5vw, 52px); line-height: 1.18 }
 @media (max-width: 370px) {
   .guide li { padding-left: 0 }
   .guide .illustration { display: none }
-  .guide small { left: 0 }
+}
+@media (max-width: 515px) {
+  .drag-scene { font-size: 11px }
+  .drag-scene .bar { padding: 0 5px }
+  #mode-name { font-size: 0 }
+  .edge #mode-name { font-size: 10px }
+  .downloads strong { font-size: 10px }
+  .installed img { width: 24px }
 }
 
 figure {

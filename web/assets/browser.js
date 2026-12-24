@@ -13,32 +13,36 @@
     if (/\bVersion\/.*\bSafari\//.test(ua)) return 'safari';
   }
 
-  const unpack = ['解压下方 ZIP，将里面的 PageHop 文件夹放到固定位置并保留。', 'Unzip the download and keep the PageHop folder in a permanent location.'];
-  const developerMode = ['开启开发者模式', 'Enable developer mode'];
-  const loadFolder = ['加载扩展', 'Load the extension'];
+  const dragInstall = {
+    file: 'PageHop.zip',
+    download: ['下载 ZIP 安装包', 'Download the ZIP'],
+    unpack: ['在「下载」文件夹里找到 PageHop.zip。', 'Find PageHop.zip in your Downloads folder.'],
+    load: ['拖入 ZIP 安装', 'Drag in the ZIP'],
+    select: ['把 PageHop.zip 拖到刚打开的扩展管理页，松开鼠标。', 'Drag PageHop.zip onto the extensions page you just opened and drop it there.'],
+  };
   const guides = {
     chrome: {
+      ...dragInstall,
       store: 'https://chromewebstore.google.com/search/PageHop',
       storeLabel: ['Chrome 应用商店', 'Chrome Web Store'],
-      file: 'Install-PageHop.zip',
-      unpack,
-      title: developerMode,
-      settings: ['在 Chrome 地址栏粘贴下方地址并回车，打开右上角的「开发者模式」。', 'Paste this address into Chrome and press Enter. Turn on Developer mode at the top right.'],
+      title: ['开启开发者模式', 'Enable developer mode'],
+      settings: ['把复制的地址粘贴到 Chrome 地址栏，按回车。开启右上角的「开发者模式」。', 'Copy the URL, paste it into Chrome’s address bar and press Enter. Turn on Developer mode at the top right.'],
       address: 'chrome://extensions/',
-      load: loadFolder,
-      select: ['点击「加载已解压的扩展程序」，选中下图的 PageHop 文件夹。', 'Click “Load unpacked” and select the PageHop folder shown below.'],
+      extensions: ['扩展程序', 'Extensions'],
+      mode: ['开发者模式', 'Developer mode'],
+      fallback: ['解压 PageHop.zip，点击「加载已解压的扩展程序」，选中直接包含 manifest.json 的文件夹。请保留该文件夹。', 'Unzip PageHop.zip. Click “Load unpacked” and select the folder containing manifest.json. Keep that folder in place.'],
       start: ['打开或刷新网页，在 Chrome 的扩展程序菜单里点击「路小跳」即可开玩！', 'Open or refresh a web page and click PageHop in the Chrome Extensions menu to play!'],
     },
     edge: {
+      ...dragInstall,
       store: 'https://microsoftedge.microsoft.com/addons/search/PageHop',
       storeLabel: ['Edge 扩展商店', 'Edge Add-ons'],
-      file: 'Install-PageHop.zip',
-      unpack,
-      title: developerMode,
-      settings: ['在 Edge 地址栏粘贴下方地址并回车，在左侧菜单中开启「开发人员模式」。', 'Paste this address into Edge and press Enter. Turn on Developer mode in the sidebar.'],
+      title: ['开启开发人员模式', 'Enable developer mode'],
+      settings: ['把复制的地址粘贴到 Edge 地址栏，按回车。在左侧菜单中开启「开发人员模式」。', 'Copy the URL, paste it into Edge’s address bar and press Enter. Turn on Developer mode in the left sidebar.'],
       address: 'edge://extensions/',
-      load: loadFolder,
-      select: ['点击「加载解压缩的扩展」，选中下图的 PageHop 文件夹。', 'Click “Load unpacked” and select the PageHop folder shown below.'],
+      extensions: ['扩展', 'Extensions'],
+      mode: ['开发人员模式', 'Developer mode'],
+      fallback: ['解压 PageHop.zip，点击「加载解压缩的扩展」，选中直接包含 manifest.json 的文件夹。请保留该文件夹。', 'Unzip PageHop.zip. Click “Load unpacked” and select the folder containing manifest.json. Keep that folder in place.'],
       start: ['打开或刷新网页，点击 Edge 工具栏的「扩展」，选择「路小跳」即可开玩！', 'Open or refresh a web page, click Extensions in the Edge toolbar and select PageHop.'],
     },
     firefox: {
@@ -47,7 +51,7 @@
       file: 'Install-PageHop-Firefox.zip',
       unpack: ['使用桌面版 Firefox 140 或更高版本。解压下方 ZIP，找到 PageHop 文件夹。', 'Use Firefox 140 or later on desktop. Unzip the download and locate the PageHop folder.'],
       title: ['打开调试页面', 'Open debugging'],
-      settings: ['在 Firefox 打开下方地址，选择「此 Firefox」，点击「临时载入附加组件」。', 'Open this address in Firefox. Select “This Firefox” and click “Load Temporary Add-on”.'],
+      settings: ['复制地址，粘贴到 Firefox 地址栏并按回车。选择「此 Firefox」，点击「临时载入附加组件」。', 'Paste the copied URL into Firefox’s address bar and press Enter. Choose “This Firefox”, then “Load Temporary Add-on”.'],
       address: 'about:debugging',
       load: ['选择清单文件', 'Select the manifest'],
       select: ['打开 PageHop 文件夹，选中里面的 manifest.json 文件，点击「打开」。', 'Open the PageHop folder, select manifest.json and click Open.'],
@@ -71,7 +75,7 @@
       unpack: ['仅适用于支持 Manifest V3 的 Chromium 105+ 极速模式。解压 ZIP 并保留 PageHop 文件夹。', 'Requires Speed mode with Chromium 105+ and Manifest V3 support. Unzip and keep the PageHop folder.'],
       title: ['打开扩展管理', 'Manage extensions'],
       settings: ['切换到极速模式，从工具栏的扩展菜单打开「管理扩展」，找到并开启「开发者模式」。', 'Switch to Speed mode. In the toolbar’s Extensions menu, open Manage extensions and enable Developer mode.'],
-      load: loadFolder,
+      load: ['加载扩展', 'Load the extension'],
       select: ['选择加载已解压的扩展，选中 PageHop 文件夹。如果找不到此选项，请改用 Chrome 或 Edge。', 'Choose Load unpacked and select the PageHop folder. If this option is missing, use Chrome or Edge instead.'],
       start: ['在极速模式下刷新普通网页，点击工具栏里的「路小跳」。部分 360 版本不支持手动加载。', 'Refresh a web page in Speed mode and click PageHop in the toolbar. Some versions of 360 do not support manual installation.'],
     },
@@ -87,9 +91,30 @@
   const options = [...chooser.querySelectorAll('button')];
   const toggle = byId('guide-toggle');
   const copy = byId('copy-address');
-  const address = copy.querySelector('code');
-  const status = byId('steps').querySelector('[role="status"]');
+  const address = byId('manual-address');
+  const copyLabel = copy.querySelector('span');
+  const play = byId('show-drag');
+  const demo = byId('drag-demo');
+  const help = byId('drag-help');
   const locale = window.__pageHopLocale;
+  let resetTimer, copyAttempt = 0;
+
+  function resetCopy() {
+    copyAttempt++;
+    clearTimeout(resetTimer);
+    address.hidden = true;
+    copy.classList.toggle('copied', false);
+    copyLabel.textContent = address.textContent;
+  }
+
+  function showDemo(open) {
+    play.setAttribute('aria-expanded', String(open));
+    demo.hidden = !open;
+  }
+  play.addEventListener('click', () => showDemo(demo.hidden));
+  byId('replay-drag').addEventListener('click', () => {
+    for (const animation of demo.getAnimations({ subtree: true })) animation.currentTime = 0;
+  });
 
   function render(lang) {
     const guide = guides[selected];
@@ -112,23 +137,44 @@
       store.title = translate([`获取 ${name} 版路小跳`, `Get PageHop for ${name}`]);
     }
     archive.href = guide.file;
-    archive.querySelector('span').textContent = guide.file;
+    const drag = !!guide.fallback;
+    archive.querySelector('span').textContent = (drag ? translate(['下载 ', 'Download ']) : '') + guide.file;
 
+    byId('download-title').textContent = translate(guide.download || ['下载并解压', 'Download and unzip']);
     byId('extract').textContent = translate(guide.unpack);
+    byId('keep-zip').hidden = !drag;
     byId('settings-title').textContent = translate(guide.title);
     byId('settings').textContent = translate(guide.settings);
     copy.hidden = !guide.address;
     address.textContent = guide.address || '';
-    status.textContent = '';
+    copy.title = translate(['点击复制地址', 'Click to copy the URL']);
+    resetCopy();
     byId('load-title').textContent = translate(guide.load);
     byId('load-step').textContent = translate(guide.select);
     byId('start-step').textContent = translate(guide.start);
     byId('steps').classList.toggle('select-file', selected === 'firefox');
+    byId('load-icon').setAttribute('href', 'assets/install.svg?v=2#' + (drag ? 'drag' : 'folder'));
+    byId('folder-tree').hidden = drag;
+    play.hidden = help.hidden = !drag;
+    demo.classList.toggle('edge', selected === 'edge');
+    if (drag) {
+      byId('extensions-name').textContent = translate(guide.extensions);
+      byId('mode-name').textContent = translate(guide.mode);
+      help.querySelector('p').textContent = translate(guide.fallback);
+    } else {
+      showDemo(false);
+      help.open = false;
+    }
   }
 
   function showGuide(open) {
     toggle.setAttribute('aria-expanded', String(open));
     byId('steps').hidden = !open;
+    if (!open) {
+      resetCopy();
+      showDemo(false);
+      help.open = false;
+    }
   }
   toggle.addEventListener('click', () => showGuide(byId('steps').hidden));
   for (const button of options) {
@@ -160,17 +206,22 @@
   window.addEventListener('hashchange', followHash);
   locale.subscribe(render);
 
-  let clearStatus;
   copy.addEventListener('click', async () => {
+    resetCopy();
+    const attempt = copyAttempt;
     const english = locale.language() === 'en';
     try {
       await navigator.clipboard.writeText(address.textContent);
-      status.textContent = english ? 'Address copied' : '地址已复制';
     } catch {
+      if (attempt !== copyAttempt) return;
+      address.hidden = false;
       window.getSelection().selectAllChildren(address);
-      status.textContent = english ? 'Copy the selected address manually' : '请手动复制选中的地址';
+      copyLabel.textContent = english ? 'Copy the URL below manually' : '请手动复制下方地址';
+      return;
     }
-    clearTimeout(clearStatus);
-    clearStatus = setTimeout(() => status.textContent = '', 2500);
+    if (attempt !== copyAttempt) return;
+    copy.classList.toggle('copied', true);
+    copyLabel.textContent = english ? '✓ Copied! Paste in the address bar' : '✓ 已复制，请粘贴到地址栏';
+    resetTimer = setTimeout(resetCopy, 3500);
   });
 })();

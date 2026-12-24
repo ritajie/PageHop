@@ -114,9 +114,10 @@ make package
 
 - `outputs/stores/<版本>/` 包含 Chrome 和 Edge 共用的 ZIP、Firefox 专用 ZIP、Safari 在线转换包，以及仅由 `make stores` 生成的 360 材料包。
 - `outputs/PageHop-<版本>-store.zip` 保留原发布路径，内容与 Chrome 和 Edge 共用包相同。
-- `outputs/Install-PageHop.zip` 包含 Chromium 扩展文件夹、练习场和安装说明。
+- `outputs/PageHop.zip` 是 Chrome 和 Edge 的拖放安装包。开启开发者模式后，将 ZIP 直接拖入扩展管理页。浏览器会从 ZIP 根目录读取 `manifest.json`。如果拖放失败，可解压后加载直接包含该文件的目录。
+- `outputs/Install-PageHop.zip` 是离线套装，包含 Chromium 扩展文件夹、练习场和安装说明。360 极速模式使用此包，先解压再加载 `PageHop` 文件夹。
 - `outputs/Install-PageHop-Firefox.zip` 和 `outputs/Install-PageHop-Safari.zip` 供桌面浏览器临时加载。
-- `make preview` 会生成手动安装包并启动本地预览。官网发布时将三个 ZIP 与首页放在同一目录。
+- `make preview` 会生成手动安装包并启动本地预览。官网发布时将四个 ZIP 与首页放在同一目录。手动加载的扩展不会随官网更新。
 
 版本取自 manifest.json。新增运行文件时同步更新打包白名单及测试。提交前阅读[发布清单](../outputs/store/发布清单.md)和[隐私政策](../outputs/store/privacy.html)。
 

@@ -23,7 +23,7 @@ jobs:
         run: |
           mkdir -p dist/PageHop
           python3 scripts/package.py
-          cp outputs/Install-PageHop*.zip dist/
+          cp outputs/PageHop.zip outputs/Install-PageHop*.zip dist/
           cp web/home.html dist/index.html
           cp web/index.html dist/demo.html
           cp web/home.css dist/
@@ -76,5 +76,5 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" --verify-tag \
             --title "PageHop $GITHUB_REF_NAME" --generate-notes \
-            --notes "Chrome 和 Edge 请下载 Install-PageHop.zip，解压后加载其中的 PageHop 文件夹。Firefox 和 Safari 的临时安装包带有浏览器后缀。store.zip 供商店上传使用。[安装教程](https://ritajie.github.io/PageHop/#install)" \
-            outputs/Install-PageHop*.zip outputs/PageHop-*-store.zip
+            --notes "Chrome 和 Edge 请开启开发者模式，将 PageHop.zip 直接拖入扩展管理页。Install-PageHop.zip 含离线练习场，需解压。Firefox 和 Safari 的临时安装包带有浏览器后缀。store.zip 供商店上传使用。[安装教程](https://ritajie.github.io/PageHop/#install)" \
+            outputs/PageHop.zip outputs/Install-PageHop*.zip outputs/PageHop-*-store.zip

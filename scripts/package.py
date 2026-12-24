@@ -96,7 +96,11 @@ def zip_bytes(files):
 
 def install_archives():
     for target, suffix in (('chrome-edge', ''), ('firefox', '-Firefox'), ('safari', '-Safari')):
-        files = {f'PageHop/{name}': data for name, data in extension_files(target).items()}
+        extension = extension_files(target)
+        if target == 'chrome-edge':
+            # The extensions page looks for manifest.json at the root of a dropped ZIP.
+            yield 'PageHop.zip', zip_bytes(extension)
+        files = {f'PageHop/{name}': data for name, data in extension.items()}
         if target == 'chrome-edge':
             files.update({p: (OUT / p).read_bytes() for p in ('试玩.html', '安装说明.txt')})
         yield f'Install-PageHop{suffix}.zip', zip_bytes(files)

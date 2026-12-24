@@ -22,7 +22,7 @@ preview-files:
 	ln -sfn ../../outputs/store/privacy.html work/home/privacy.html
 	ln -sfn ../../web/assets work/home/assets
 	cp outputs/PageHop/*.js outputs/PageHop/*.png work/home/PageHop/
-	cp outputs/Install-PageHop*.zip work/home/
+	cp outputs/PageHop.zip outputs/Install-PageHop*.zip work/home/
 
 preview: preview-files
 	python3 -m http.server 4173 --bind 127.0.0.1 --directory work/home

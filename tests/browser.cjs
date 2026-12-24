@@ -8,6 +8,7 @@ const firstStep = html.slice(html.indexOf('id="steps"')).split('</li>')[0];
 const downloads = html.match(/<a\b[^>]*\bhref="[^"]+\.zip"[^>]*>/g) ?? [];
 assert.equal(downloads.length, 1);
 assert.match(downloads[0], /id="archive"/);
+assert.match(downloads[0], /href="PageHop\.zip"/);
 assert.match(downloads[0], /\bdownload\b/);
 assert.ok(firstStep.includes(downloads[0]), 'The only ZIP link is in step one');
 const [, toggleTag, toggleContent] = html.match(/(<button\b[^>]*id="guide-toggle"[^>]*>)(.*?)<\/button>/s);
@@ -65,10 +66,22 @@ function page(userAgent, brands, hash = '') {
     });
   nodes.browsers.querySelectorAll = () => options;
   const document = {...element(), getElementById: id => nodes[id]};
-  const locale = { language: () => 'zh', subscribe(fn) { this.render = fn; fn(this.language()); } };
-  const window = {...element(), __pageHopLocale: locale};
-  vm.runInNewContext(source, { navigator, document, window, location: {hash} });
-  return {nodes, options, locale};
+  let language = 'zh';
+  const locale = {
+    language: () => language,
+    subscribe(fn) {
+      this.render = lang => { language = lang; fn(lang); };
+      this.render(language);
+    },
+  };
+  const window = {...element(), __pageHopLocale: locale, getSelection: () => ({
+    selectAllChildren(node) { window.selection = node.textContent; },
+  })};
+  let timer;
+  const setTimeout = fn => { timer = fn; };
+  const clearTimeout = () => { timer = undefined; };
+  vm.runInNewContext(source, { navigator, document, window, location: {hash}, setTimeout, clearTimeout });
+  return {nodes, options, locale, navigator, window, expire: () => timer()};
 }
 
 const chrome = 'Mozilla/5.0 AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36';
@@ -126,18 +139,49 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
     assert.equal(store.title, undefined);
   }
   assert.equal(nodes['store-search'].querySelector('img').src, option.querySelector('img').src);
-  assert.equal(nodes.archive.href, 'Install-PageHop' + suffix + '.zip');
-  assert.equal(nodes.archive.querySelector('span').textContent, nodes.archive.href);
+  const drag = browser === 'chrome' || browser === 'edge';
+  assert.equal(nodes.archive.href, drag ? 'PageHop.zip' : 'Install-PageHop' + suffix + '.zip');
+  assert.equal(nodes.archive.querySelector('span').textContent, (drag ? '下载 ' : '') + nodes.archive.href);
+  assert.equal(nodes['keep-zip'].hidden, !drag);
+  assert.equal(nodes['folder-tree'].hidden, drag);
+  assert.equal(nodes['show-drag'].hidden, !drag);
+  assert.equal(nodes['drag-help'].hidden, !drag);
+  assert.equal(nodes['drag-demo'].hidden, true);
+  if (drag) {
+    assert.match(nodes.settings.textContent, browser === 'edge' ? /左侧.*开发人员模式/ : /右上角.*开发者模式/);
+    assert.match(nodes['load-step'].textContent, /PageHop\.zip 拖到/);
+    assert.match(nodes['drag-help'].querySelector('p').textContent, /manifest\.json/);
+    nodes['show-drag'].click();
+    assert.equal(nodes['drag-demo'].hidden, false);
+    assert.equal(nodes['show-drag']['aria-expanded'], 'true');
+  } else {
+    assert.match(nodes.extract.textContent, /解压/);
+    assert.doesNotMatch(nodes['load-step'].textContent, /拖/);
+  }
   nodes['guide-toggle'].click();
   assert.equal(nodes.steps.hidden, !wasHidden);
   assert.equal(nodes['guide-toggle']['aria-expanded'], String(wasHidden));
   assert.equal(nodes['guide-toggle'].href, undefined);
   assert.equal(nodes['copy-address'].hidden, !address);
-  assert.equal(nodes['copy-address'].querySelector('code').textContent, address);
+  assert.equal(nodes['manual-address'].textContent, address);
   locale.render('en');
   assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
   assert.match(nodes.settings.textContent, /[a-z]/);
-  assert.equal(nodes['copy-address'].querySelector('code').textContent, address);
+  assert.equal(nodes['manual-address'].textContent, address);
+  if (drag) {
+    assert.match(nodes.settings.textContent, browser === 'edge' ? /left sidebar/ : /top right/);
+    assert.match(nodes['load-step'].textContent, /Drag PageHop\.zip/);
+    assert.equal(nodes['mode-name'].textContent, 'Developer mode');
+    assert.equal(nodes.archive.querySelector('span').textContent, 'Download PageHop.zip');
+    nodes['show-drag'].click();
+    assert.equal(nodes['drag-demo'].hidden, true);
+  } else if (browser === 'firefox') {
+    assert.match(nodes['load-step'].textContent, /manifest\.json/);
+  } else if (browser === 'safari') {
+    assert.match(nodes['load-step'].textContent, /Add Temporary Extension/);
+  } else {
+    assert.match(nodes.settings.textContent, /Speed mode/);
+  }
   const chromeOption = options.find(o => o.dataset.browser === 'chrome');
   assert.equal(chromeOption.disabled, false);
   if (browser !== 'chrome') {
@@ -148,8 +192,41 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
     assert.equal(nodes.steps.hidden, false, 'Switching to Chrome keeps the guide open');
     assert.equal(nodes['selected-browser']['data-current'], false);
     assert.equal(nodes['store-status'].textContent, '');
-    assert.equal(nodes.archive.href, 'Install-PageHop.zip');
+    assert.equal(nodes.archive.href, 'PageHop.zip');
+    assert.equal(nodes['show-drag'].hidden, false);
+    assert.equal(nodes['folder-tree'].hidden, true);
   }
   assert.equal(new URL(store.href).origin, 'https://chromewebstore.google.com');
 }
-console.log('Browser detection, store icons and manual installation guides passed');
+
+async function checkCopy() {
+  for (const [ua, url] of [[chrome, 'chrome://extensions/'], [chrome + ' Edg/134.0', 'edge://extensions/'],
+    ['Firefox/140.0', 'about:debugging']]) {
+    const {nodes, navigator, locale, window, expire} = page(ua, undefined, '#install');
+    const copy = nodes['copy-address'];
+    const label = copy.querySelector('span');
+    const address = nodes['manual-address'];
+    assert.equal(label.textContent, url);
+    await copy.click();
+    assert.equal(window.selection, url);
+    assert.equal(address.hidden, false);
+    assert.match(label.textContent, /手动复制/);
+    let copied;
+    navigator.clipboard = {writeText: async value => { copied = value; }};
+    await copy.click();
+    assert.equal(copied, url);
+    assert.equal(address.hidden, true);
+    assert.match(label.textContent, /已复制.*地址栏/);
+    locale.render('en');
+    assert.equal(label.textContent, url);
+    await copy.click();
+    assert.match(label.textContent, /Copied.*address bar/);
+    expire();
+    assert.equal(label.textContent, url);
+    const pending = copy.click();
+    locale.render('zh');
+    await pending;
+    assert.equal(label.textContent, url);
+  }
+}
+checkCopy().then(() => console.log('Browser detection, store icons, manual installation and URL copying passed'));

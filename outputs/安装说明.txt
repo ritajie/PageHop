@@ -1,4 +1,5 @@
-PageHop · 路小跳 0.12.1
+PageHop · 路小跳 0.12.2
+以下步骤适用于离线套装 Install-PageHop.zip。官网另有 PageHop.zip，开启开发者模式后可直接拖入 Chrome 或 Edge 扩展管理页，无需解压。
 解压 Install-PageHop.zip 并保留其中的 PageHop 文件夹。
 Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 开启开发者模式，选择加载解压缩的扩展，选中包含 manifest.json 的 PageHop 文件夹。
@@ -15,6 +16,7 @@ Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 默认跟随浏览器语言。点击暂停卡片顶部的地球图标可切换中英文，扩展会记住你的选择。
 
 PageHop · Quick start
+These steps are for the offline bundle, Install-PageHop.zip. If you downloaded PageHop.zip from the website, enable Developer mode in Chrome or Edge and drag the ZIP onto the extensions page without unzipping it.
 Extract Install-PageHop.zip and keep the PageHop folder.
 Open chrome://extensions/ in Chrome or edge://extensions/ in Edge.
 Enable Developer mode, click Load unpacked and select the PageHop folder containing manifest.json.
