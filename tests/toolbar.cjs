@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const manifest = require('../outputs/PageHop/manifest.json');
 const en = require('../outputs/PageHop/_locales/en/messages.json');
 const zh = require('../outputs/PageHop/_locales/zh_CN/messages.json');
-const worker = fs.readFileSync('outputs/PageHop/' + manifest.background.service_worker, 'utf8');
+const worker = fs.readFileSync('outputs/PageHop/worker.js', 'utf8');
 
 async function test(variant) {
   const calls = [], badges = [], titles = [], events = {};

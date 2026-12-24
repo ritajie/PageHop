@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "105",
   "name": "__MSG_extensionName__",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "description": "__MSG_extensionDescription__",
   "permissions": [
     "activeTab",
@@ -25,7 +25,13 @@
     "128": "128.png"
   },
   "background": {
-    "service_worker": "worker.js"
+    "service_worker": "manual.js"
   },
-  "default_locale": "zh_CN"
+  "default_locale": "zh_CN",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAm/WWbsaiir4LJotPCbeWjR85zkX+mHH+3oJgD9Ah2PkTp+QyyF2ahkeHSzukdXgdAS+FKUsWVdHhAqPCPCFMLUpt1g7ouUToya9ZOG2valW7UXU/89NYq4Fk+pqM46zOZzZewwrxYqj7ToS5zE9ue9O1//I8a+GAD3iwh059STq3xs3dJfIs2WQPXv1EyGp8LoAuy+Zl3bP9iQqWjXu1iBpnXhpsZ29SVHJs7i+RYzznRfKrl6KpCsiIto02C0M1pAfS1JQwhTBpAzo+Fk/Nj2CbXVipa8VZYcXBsgylT4nBsh21k4B67sXITyE6scGo5AyjZxkADzJuyKZeHq0kDQIDAQAB",
+  "externally_connectable": {
+    "matches": [
+      "https://ritajie.github.io/PageHop/*"
+    ]
+  }
 }

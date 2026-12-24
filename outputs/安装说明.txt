@@ -1,9 +1,10 @@
-PageHop · 路小跳 0.12.2
+PageHop · 路小跳 0.12.3
 以下步骤适用于离线套装 Install-PageHop.zip。官网另有 PageHop.zip，开启开发者模式后可直接拖入 Chrome 或 Edge 扩展管理页，无需解压。
 解压 Install-PageHop.zip 并保留其中的 PageHop 文件夹。
 Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 开启开发者模式，选择加载解压缩的扩展，选中包含 manifest.json 的 PageHop 文件夹。
-使用原文件夹更新时点击扩展的重新加载按钮，然后刷新已打开的网页。
+手动版在点击扩展图标后检查更新，断网也能玩。有新版时，暂停卡片和复活条的小房子上会有红点。点击房子后选择「更新」，也可直接访问 https://ritajie.github.io/PageHop/#update 。
+使用原文件夹更新时，先用新文件替换旧文件，再点扩展的重新加载按钮。若浏览器提示扩展 ID 改变，请停用旧版，重新加载新目录。使用 ZIP 更新时，先停用旧版，再拖入 PageHop.zip。启用新版并刷新网页，确认能玩后再移除多余的旧版。
 
 在普通网页上点击扩展图标即可启动、重置或复活。浏览器内部页面和其他受限页面不支持。
 用 ← → 移动，按 ↑ 跳跃，按 ↓ 跳下。按 Option（其他键盘用 Alt）发射，按住连发。
@@ -20,7 +21,8 @@ These steps are for the offline bundle, Install-PageHop.zip. If you downloaded P
 Extract Install-PageHop.zip and keep the PageHop folder.
 Open chrome://extensions/ in Chrome or edge://extensions/ in Edge.
 Enable Developer mode, click Load unpacked and select the PageHop folder containing manifest.json.
-After updating the files, reload the extension and refresh any open tabs.
+Manual builds check for updates after a toolbar click. You can play offline. A red dot on the pause card or revive bar means an update is available. Click the house and choose Update, or visit https://ritajie.github.io/PageHop/#update directly.
+For a folder install, replace the files and reload the extension. If the browser reports a changed extension ID, disable the old copy and load the new folder. For a ZIP update, disable the old copy and drop in PageHop.zip. Enable the new copy, refresh open tabs, and verify it works before removing any remaining old copy.
 
 Click the toolbar icon on a regular web page to start, reset or revive PageHop. Internal browser pages and other restricted pages are unavailable.
 Use ← and → to move, ↑ to jump and ↓ to drop through a platform. Hold Option or Alt to fire continuously.

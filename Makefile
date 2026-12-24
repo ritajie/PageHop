@@ -14,7 +14,7 @@ stores: check
 # Standalone homepage review, separate from the published playground.
 .PHONY: preview preview-files
 preview-files:
-	python3 scripts/package.py
+	python3 scripts/package.py --version-file work/home/version.json
 	mkdir -p work/home/PageHop
 	ln -sfn ../../web/home.html work/home/index.html
 	ln -sfn ../../web/index.html work/home/demo.html

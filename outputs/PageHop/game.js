@@ -1083,10 +1083,29 @@ window.__pageHopStart = () => {
     link.target='_blank';
     link.rel='noopener noreferrer';
     link.draggable=false;
-    tooltip(link,label);
+    if(label)tooltip(link,label);
     return link;
   }
-  const home=externalLink('home','https://ritajie.github.io/PageHop',['Home','首页']);
+  const homepage='https://ritajie.github.io/PageHop/';
+  const home=externalLink('home',homepage);
+  const waterHome=externalLink('water-home',homepage);
+  waterHome.hidden=true;
+  function renderHome(lang){
+    const hint=lang==='en'?'Update available':'有新版本';
+    const title=lang==='en'?'Home':'首页';
+    home.title=waterHome.hidden?title:'';
+    home.setAttribute('aria-label',waterHome.hidden?title:title+' · '+hint);
+    waterHome.setAttribute('aria-label',title+' · '+hint);
+    for(const link of [home,waterHome])link.setAttribute('data-tip',hint);
+  }
+  translations.push(renderHome);
+  function setUpdate(available,fragment=''){
+    home.href=waterHome.href=homepage+fragment;
+    home.classList.toggle('new',available);
+    waterHome.hidden=!available;
+    renderHome(card.lang==='en'?'en':'zh');
+    if(dead)positionRecovery();
+  }
   const repo=externalLink('repo','https://github.com/ritajie/PageHop',['View PageHop on GitHub','在 GitHub 查看路小跳']);
   const svgNS='http://www.w3.org/2000/svg';
   function symbol(d,size=16){
@@ -1099,7 +1118,7 @@ window.__pageHopStart = () => {
     return svg;
   }
   repo.append(symbol('M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.385-1.335-1.754-1.335-1.754-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12',24));
-  home.append(symbol('M2.5 10.5l8-7a2.3 2.3 0 0 1 3 0l8 7M5 9v11a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V9',24));
+  for(const link of [home,waterHome])link.append(symbol('M2.5 10.5l8-7a2.3 2.3 0 0 1 3 0l8 7M5 9v11a1 1 0 0 0 1 1h4v-7h4v7h4a1 1 0 0 0 1-1V9',24));
   const globe=document.createElement('button');
   globe.type='button';
   globe.id='globe';
@@ -1224,7 +1243,7 @@ window.__pageHopStart = () => {
       #hop{overflow:auto}
       #hop::after{display:none}
     }
-    #recovery:not([hidden]){display:flex;gap:2px;width:128px;height:36px;padding:4px;
+    #recovery:not([hidden]){display:flex;gap:2px;width:max-content;height:36px;padding:4px;
       bottom:14px;z-index:1;animation:surface .6s ease-out;background:white;border-radius:999px;
       box-shadow:0 2px 5px #1724380c,0 6px 16px #1724380e}
     @keyframes surface{0%,65%{visibility:hidden;opacity:0}100%{visibility:visible;opacity:1}}
@@ -1248,6 +1267,19 @@ window.__pageHopStart = () => {
     strong canvas{width:24px;height:24px;image-rendering:pixelated}
     header>a,header>button{display:grid;place-items:center;width:29px;height:29px;border-radius:7px}
     #hop svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    #home,#water-home{position:relative}
+    #water-home:not([hidden]){display:grid;place-items:center;width:30px;height:28px;margin-left:6px;
+      color:#485567;border-radius:99px;background:linear-gradient(#d9dfe3,#d9dfe3) left center/1px 13px no-repeat}
+    #water-home:hover{background-color:#f1f3f6}
+    #water-home:focus-visible{outline:2px solid #1486e5}
+    #water-home svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    #home.new::after,#water-home::after{content:"";position:absolute;right:2px;top:2px;width:7px;height:7px;
+      background:#ee3748;border-radius:50%;box-shadow:0 0 0 1.5px white}
+    :is(#home.new,#water-home):is(:hover,:focus-visible)::before{content:attr(data-tip);position:absolute;
+      z-index:2;white-space:nowrap;bottom:calc(100% + 12px);padding:7px 10px;border-radius:8px;
+      font:550 12px/1.3 system-ui,sans-serif;background:#19283b;color:white;pointer-events:none}
+    #water-home::before{right:0}
+    #home.new.below:is(:hover,:focus-visible)::before{top:calc(100% + 6px);bottom:auto}
     #repo svg{fill:currentColor;stroke:none}
     #dismiss{margin-left:6px;position:relative}
     #dismiss::before{content:"";width:1px;height:14px;background:#e1e3e5;position:absolute;left:-4px}
@@ -1296,10 +1328,8 @@ window.__pageHopStart = () => {
   recovery.id='recovery';
   recovery.hidden=true;
   const outline=document.createElementNS(svgNS,'svg');
-  outline.setAttribute('viewBox','0 0 128 36');
   outline.setAttribute('aria-hidden','true');
   const recoveryBorder=document.createElementNS(svgNS,'path');
-  recoveryBorder.setAttribute('d','M64 1H110a17 17 0 0 1 0 34H18a17 17 0 0 1 0-34Z');
   recoveryBorder.setAttribute('pathLength','100');
   outline.append(recoveryBorder);
   const resumeButton=document.createElement('button'),quitButton=document.createElement('button');
@@ -1313,10 +1343,12 @@ window.__pageHopStart = () => {
   resumeButton.append(symbol('M17 2.8V8h-5.2M16.7 7.8A7 7 0 1 0 16.6 13',20),resumeLabel);
   resumeButton.onclick=()=>restart();
   quitButton.onclick=stop;
-  recovery.append(outline,resumeButton,quitButton);
+  recovery.append(outline,resumeButton,quitButton,waterHome);
   root.append(recovery);
   function positionRecovery(){
     const w=recovery.offsetWidth;
+    outline.setAttribute('viewBox','0 0 '+w+' 36');
+    recoveryBorder.setAttribute('d','M'+w/2+' 1H'+(w-18)+'a17 17 0 0 1 0 34H18a17 17 0 0 1 0-34Z');
     recovery.style.left=Math.max(8,Math.min(W-w-8,x-w/2))+'px';
   }
   closeButton.onclick=()=>{
@@ -1355,6 +1387,7 @@ window.__pageHopStart = () => {
     const top=clamp(side!==null?cy-h/2:above?cy-26-h:cy+26,8,H-h-8);
     card.style.left=left+'px';
     card.style.top=top+'px';
+    home.classList.toggle('below',top<36||W<=284||H<=380);
     // Keep the pointer aimed at the character even when the card hits a viewport edge.
     if(side!==null){
       card.style.setProperty('--tip-x',side>cx?'0':'100%');
@@ -3040,7 +3073,7 @@ window.__pageHopStart = () => {
     document.adoptedStyleSheets=document.adoptedStyleSheets.filter(s=>s!==sheet);
     controller.abort();changes.disconnect();size.disconnect();cancelAnimationFrame(raf);host.remove();delete window[slot];
   }
-  window[slot]={reset,restart,stop,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
+  window[slot]={reset,restart,stop,setUpdate,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
   on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();clearKeycaps();release();resetJumps()};
   on('blur',e=>{if(e.target===window)suspend()});

@@ -6,7 +6,7 @@
   <title data-en="Add PageHop to your browser">为浏览器装上路小跳</title>
   <meta name="description" data-en-content="Add PageHop to your browser. Jump and play on any page." content="为浏览器装上路小跳，在任意网页跳跃玩耍。">
   <link rel="icon" href="PageHop/48.png">
-  <link rel="stylesheet" href="home.css?v=11">
+  <link rel="stylesheet" href="home.css?v=13">
 </head>
 <body>
   <header>
@@ -84,71 +84,16 @@
             </div>
           </details>
         </div>
-        <button id="guide-toggle" type="button" aria-expanded="false" aria-controls="steps">
+        <button id="guide-toggle" type="button" aria-haspopup="dialog" aria-controls="steps">
           <svg aria-hidden="true"><use href="#download"/></svg>
           <span data-en="Download &amp; Install">手动下载安装</span>
           <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </button>
-      </div>
-      <div class="guide" id="steps" hidden>
-        <ol>
-          <li>
-            <svg class="illustration" aria-hidden="true"><use href="assets/install.svg?v=2#archive"/></svg>
-            <h2 id="download-title"></h2>
-            <p><span id="extract"></span> <strong id="keep-zip" data-en="No need to unzip.">无需解压。</strong></p>
-            <a id="archive" href="PageHop.zip" download>
-              <svg aria-hidden="true"><use href="#download"/></svg><span>下载 PageHop.zip</span>
-            </a>
-          </li>
-          <li>
-            <svg class="illustration" aria-hidden="true"><use href="assets/install.svg?v=2#switch"/></svg>
-            <h2 id="settings-title"></h2>
-            <p id="settings"></p>
-            <button id="copy-address" type="button">
-              <img src="assets/chrome.svg" alt=""><span aria-live="polite"></span>
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
-            </button>
-            <code id="manual-address" hidden></code>
-          </li>
-          <li>
-            <svg class="illustration" aria-hidden="true"><use id="load-icon" href="assets/install.svg?v=2#drag"/></svg>
-            <h2 id="load-title"></h2>
-            <p id="load-step"></p>
-            <button id="show-drag" type="button" aria-expanded="false" aria-controls="drag-demo">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M10 8v8l6-4z" fill="currentColor" stroke-width="1"/></svg>
-              <span data-en="Watch how to drag">看拖放演示</span>
-              <span data-en="Hide demo">收起演示</span>
-            </button>
-            <div class="folder-tree" id="folder-tree" hidden>
-              <strong><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffcf54" d="M2 5h8l2 3h10v12H2z"/></svg>PageHop</strong>
-              <code>manifest.json</code>
-            </div>
-          </li>
-        </ol>
-        <div id="drag-demo" hidden>
-          <div class="drag-scene" role="img" aria-label="从下载文件夹按住 PageHop.zip，拖到右侧扩展管理页，松开后出现路小跳。" data-en-aria-label="Drag PageHop.zip from Downloads to the extensions page on the right. Release it to see PageHop appear.">
-            <div class="downloads">
-              <div class="bar" data-en="Downloads">下载</div>
-              <svg aria-hidden="true"><use href="assets/install.svg?v=2#file"/></svg>
-              <strong>PageHop.zip</strong>
-            </div>
-            <div class="extensions">
-              <div class="bar"><span id="extensions-name"></span><span id="mode-name"></span></div>
-              <div class="drop-target" data-en="Drop here">拖到这里再松开</div>
-              <div class="installed"><img src="assets/hop.svg" alt=""><strong data-en="PageHop">路小跳</strong></div>
-            </div>
-            <svg class="drag-file" aria-hidden="true"><use href="assets/install.svg?v=2#drag-file"/></svg>
-          </div>
-          <button type="button" id="replay-drag" data-en="Replay">重新演示</button>
-        </div>
-        <details id="drag-help" hidden>
-          <summary data-en="Trouble dragging the ZIP?">拖放没反应？</summary>
-          <p></p>
-        </details>
-        <div class="ready">
-          <img src="assets/hop.svg" alt="" width="30" height="30">
-          <span id="start-step"></span>
-        </div>
+        <button id="get-update" type="button" aria-controls="steps" aria-haspopup="dialog"
+          aria-label="更新，有新版本" data-en-aria-label="Update available" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-5l2 2m0-5v5h-5M20 13a8 8 0 0 1-14 5l-2-2m0 5v-5h5"/></svg>
+          <span data-en="Update">更新</span>
+        </button>
       </div>
     </section>
     <figure id="demo" class="macbook">
@@ -172,8 +117,58 @@
     </figure>
   </main>
   <div class="landscape" aria-hidden="true"></div>
+  <dialog id="steps" aria-labelledby="setup-title">
+    <button id="setup-dismiss" type="button" aria-label="关闭" data-en-aria-label="Close">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 id="setup-title">
+      <img alt="" width="32" height="32" src="PageHop/32.png">
+      <span id="setup-heading"></span>
+    </h2>
+    <p id="setup-status" role="status" hidden></p>
+    <div class="step-picker" id="step-picker" role="tablist" aria-label="步骤" data-en-aria-label="Steps">
+      <button type="button" role="tab" aria-selected="true" aria-controls="instructions" id="step-one" data-en="Step 1">第一步</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="instructions" id="step-two" data-en="Step 2">第二步</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="instructions" id="step-three" data-en="Step 3">第三步</button>
+    </div>
+    <section role="tabpanel" id="instructions" aria-labelledby="step-one">
+      <div class="directions">
+        <span id="instruction"></span>
+        <span class="address-row" id="address-row">
+          <code id="manual-address"></code>
+          <button type="button" id="copy-address">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg>
+            <span aria-live="polite"></span>
+          </button>
+        </span>
+      </div>
+      <img class="setup-shot" id="screenshot" alt="" hidden>
+      <div id="illustration" aria-hidden="true" hidden>
+        <div class="example-window">
+          <div class="example-bar"><img id="example-icon" alt=""><span id="example-path"></span></div>
+          <div id="example-action">
+            <svg><use id="example-art" href="assets/install.svg#folder"/></svg>
+            <strong id="example-label"></strong>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="setup-cta" id="setup-next">
+        <span data-en="Next">下一步</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>
+      </button>
+      <a class="setup-cta" id="archive" href="PageHop.zip" download hidden>
+        <svg aria-hidden="true"><use href="#download"/></svg><span></span>
+      </a>
+      <p id="setup-message"></p>
+      <details id="drag-help" hidden>
+        <summary data-en="Trouble dragging the ZIP?">拖放没反应？</summary>
+        <p></p>
+      </details>
+    </section>
+  </dialog>
   <script src="PageHop/language.js" data-pagehop-page></script>
-  <script src="assets/browser.js?v=8"></script>
+  <script src="PageHop/version.js?v=1"></script>
+  <script src="assets/browser.js?v=10"></script>
   <script src="assets/home.js?v=1"></script>
 </body>
 </html>

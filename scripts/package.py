@@ -1,5 +1,6 @@
 """Validate PageHop and build separate, reproducible store and manual install ZIPs."""
 import argparse
+import base64
 import hashlib
 from io import BytesIO
 import json
@@ -13,6 +14,8 @@ EXT = OUT / 'PageHop'
 FILES = ('manifest.json', 'language.js', 'game.js', 'worker.js', 'start.js',
          '_locales/zh_CN/messages.json', '_locales/en/messages.json',
          '16.png', '32.png', '48.png', '128.png')
+MANUAL_FILES = ('manual.js', 'version.js')
+HOME = 'https://ritajie.github.io/PageHop/'
 
 
 def require(ok, message):
@@ -21,7 +24,7 @@ def require(ok, message):
 
 
 def validate():
-    for name in FILES:
+    for name in FILES + MANUAL_FILES:
         path = EXT / name
         require(path.is_file() and not path.is_symlink(), f'Invalid file: {name}')
     m = json.loads((EXT / 'manifest.json').read_text(encoding='utf-8'))
@@ -41,7 +44,12 @@ def validate():
             require(match and len(messages[match[1]]['message']) <= limit, f'Check {locale} {field}')
     require(set(m['permissions']) == {'activeTab', 'scripting', 'storage'} and not m.get('host_permissions'),
             'Review permission changes and privacy disclosures')
-    require(m['background']['service_worker'] == 'worker.js', 'Missing toolbar worker')
+    require(m['background'] == {'service_worker': 'manual.js'}, 'Missing manual worker')
+    require(m['externally_connectable'] == {'matches': [HOME + '*']}, 'Check homepage access')
+    digest = hashlib.sha256(base64.b64decode(m['key'], validate=True)).hexdigest()
+    extension_id = ''.join(chr(97 + int(c, 16)) for c in digest[:32])
+    site = (OUT.parent / 'web/assets/browser.js').read_text(encoding='utf-8')
+    require(f"const manualId = '{extension_id}'" in site, 'Homepage must target the manual extension ID')
     require('content_scripts' not in m and 'options_ui' not in m,
             'PageHop should only launch from the toolbar')
     for size in (16, 32, 48, 128):
@@ -55,15 +63,22 @@ def validate():
     return version
 
 
-def extension_files(target):
-    files = {name: (EXT / name).read_bytes() for name in FILES}
+def extension_files(target, *, manual=False):
+    names = FILES + MANUAL_FILES if manual else FILES
+    files = {name: (EXT / name).read_bytes() for name in names}
     files['LICENSE'] = (OUT.parent / 'LICENSE').read_bytes()
+    manifest = json.loads(files['manifest.json'])
+    if target != 'chrome-edge' or not manual:
+        del manifest['key'], manifest['externally_connectable']
     if target == 'chrome-edge':
+        if not manual:
+            manifest['background'] = {'service_worker': 'worker.js'}
+            files['manifest.json'] = (json.dumps(manifest, indent=2) + '\n').encode()
         return files
 
-    manifest = json.loads(files['manifest.json'])
     del manifest['minimum_chrome_version']
-    manifest['background'] = {'scripts': ['worker.js']}
+    scripts = ['worker.js', 'version.js', 'manual.js'] if manual else ['worker.js']
+    manifest['background'] = {'scripts': scripts}
     # CSS Custom Highlight API is required for the text effects.
     if target == 'firefox':
         manifest['browser_specific_settings'] = {'gecko': {
@@ -96,7 +111,7 @@ def zip_bytes(files):
 
 def install_archives():
     for target, suffix in (('chrome-edge', ''), ('firefox', '-Firefox'), ('safari', '-Safari')):
-        extension = extension_files(target)
+        extension = extension_files(target, manual=True)
         if target == 'chrome-edge':
             # The extensions page looks for manifest.json at the root of a dropped ZIP.
             yield 'PageHop.zip', zip_bytes(extension)
@@ -119,6 +134,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--with-360', action='store_true')
+    parser.add_argument('--version-file', type=Path, help='Write version.json alongside the website ZIPs')
     args = parser.parse_args()
     version = validate()
     prefix = f'PageHop-{version}'
@@ -138,6 +154,9 @@ def main():
     save(OUT / f'{prefix}-store.zip', packages['chrome-edge'])
     for name, data in install_archives():
         save(OUT / name, data)
+    if args.version_file:
+        args.version_file.parent.mkdir(parents=True, exist_ok=True)
+        args.version_file.write_text(json.dumps({'version': version}) + '\n', encoding='utf-8')
 
 
 if __name__ == '__main__':

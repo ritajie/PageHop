@@ -9,7 +9,7 @@ const game = fs.readFileSync(path.join(extension, 'game.js'), 'utf8');
 
 function checkManifest(value) {
   assert.equal(value.manifest_version, 3, 'Keep the Chrome background worker suspendable');
-  assert.deepEqual(value.background, {service_worker: 'worker.js'}, 'Do not preload game code in the background');
+  assert.deepEqual(value.background, {service_worker: 'manual.js'}, 'Do not preload game code in the background');
   assert.deepEqual([...value.permissions].sort(), ['activeTab', 'scripting', 'storage'], 'Review new background capabilities');
   for (const key of ['content_scripts', 'host_permissions', 'optional_host_permissions', 'optional_permissions']) {
     assert.equal((value[key] || []).length, 0, `${key} must not enable automatic page access`);
@@ -88,9 +88,16 @@ function checkGame(source, variant) {
 }
 
 checkManifest(manifest);
-const worker = fs.readFileSync(path.join(extension, manifest.background.service_worker), 'utf8');
+const worker = fs.readFileSync(path.join(extension, 'worker.js'), 'utf8');
+const manual = fs.readFileSync(path.join(extension, manifest.background.service_worker), 'utf8');
+const version = fs.readFileSync(path.join(extension, 'version.js'), 'utf8');
+assert.match(manual, /importScripts\('worker.js', 'version.js'\)/);
+assert.deepEqual(manifest.externally_connectable, {matches: ['https://ritajie.github.io/PageHop/*']});
 for (const variant of ['chrome', 'browser']) {
   checkWorker(worker, variant);
+  const {effects} = inspect(worker + version + manual, variant);
+  assert.deepEqual(effects, [...registrations, 'importScripts', 'api.runtime.onMessage.addListener',
+    'api.runtime.onMessageExternal.addListener'], 'Manual builds must also stay idle until an explicit request');
   checkGame(game, variant);
 }
 

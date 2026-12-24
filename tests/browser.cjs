@@ -4,13 +4,16 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync('web/assets/browser.js', 'utf8');
 const html = fs.readFileSync('web/home.html', 'utf8');
-const firstStep = html.slice(html.indexOf('id="steps"')).split('</li>')[0];
+assert.match(html, /<dialog id="steps"/);
+assert.match(html, /<button id="get-update"[^>]*\bhidden\b/, 'Hide the update action before scripts run');
+assert.doesNotMatch(html, /show-drag|drag-demo|看拖放演示/);
 const downloads = html.match(/<a\b[^>]*\bhref="[^"]+\.zip"[^>]*>/g) ?? [];
 assert.equal(downloads.length, 1);
 assert.match(downloads[0], /id="archive"/);
 assert.match(downloads[0], /href="PageHop\.zip"/);
 assert.match(downloads[0], /\bdownload\b/);
-assert.ok(firstStep.includes(downloads[0]), 'The only ZIP link is in step one');
+assert.match(downloads[0], /hidden/);
+assert.doesNotMatch(source, /archive\.click\(/);
 const [, toggleTag, toggleContent] = html.match(/(<button\b[^>]*id="guide-toggle"[^>]*>)(.*?)<\/button>/s);
 assert.match(toggleTag, /aria-controls="steps"/);
 assert.doesNotMatch(toggleTag, /\s(?:href|download)\b/);
@@ -35,15 +38,19 @@ function element() {
     removeAttribute(name) { delete this[name]; },
     toggleAttribute(name, value) { this[name] = value; },
     querySelector(key) { return children[key] ??= element(); },
-    classList: { toggle() {} },
+    classList: { toggle(name, value) { this[name] = value; } },
+    open: false,
+    showModal() { this.open = true; },
+    close() { this.open = false; },
     focus() {},
   };
 }
 
-function page(userAgent, brands, hash = '') {
+function page(userAgent, brands, hash = '', runtime) {
   const navigator = { userAgent, userAgentData: brands && { brands: brands.map(brand => ({ brand })) } };
   const nodes = Object.fromEntries([...html.matchAll(/<[^>]+\sid="([^"]+)"[^>]*>/g)].map(([tag, id]) => {
     const node = element();
+    node.id = id;
     node.href = tag.match(/href="([^"]+)"/)?.[1];
     node.hidden = /\shidden\b/.test(tag);
     node['aria-expanded'] = tag.match(/aria-expanded="([^"]+)"/)?.[1];
@@ -74,14 +81,20 @@ function page(userAgent, brands, hash = '') {
       this.render(language);
     },
   };
-  const window = {...element(), __pageHopLocale: locale, getSelection: () => ({
+  const window = {...element(), chrome: {runtime}, __pageHopLocale: locale, getSelection: () => ({
     selectAllChildren(node) { window.selection = node.textContent; },
   })};
   let timer;
   const setTimeout = fn => { timer = fn; };
   const clearTimeout = () => { timer = undefined; };
-  vm.runInNewContext(source, { navigator, document, window, location: {hash}, setTimeout, clearTimeout });
-  return {nodes, options, locale, navigator, window, expire: () => timer()};
+  const version = fs.readFileSync('outputs/PageHop/version.js', 'utf8');
+  const fetch = async url => {
+    assert.equal(url, 'version.json');
+    return {ok: true, json: async () => ({version: '0.12.10'})};
+  };
+  vm.runInNewContext(version + source, {navigator, document, window, location: {hash, origin: 'https://ritajie.github.io'},
+    setTimeout, clearTimeout, fetch, AbortController});
+  return {nodes, options, locale, navigator, window, document, expire: () => timer()};
 }
 
 const chrome = 'Mozilla/5.0 AppleWebKit/537.36 Chrome/134.0.0.0 Safari/537.36';
@@ -103,14 +116,15 @@ for (const [ua, brands, expected] of [
   assert.equal(options.find(option => option.hidden).dataset.browser, expected ?? 'chrome');
   assert.equal(nodes['selected-browser']['data-current'], !!expected);
   assert.equal(nodes['store-status'].textContent, expected && expected !== 'chrome' ? '敬请期待' : '');
-  assert.equal(nodes.steps.hidden, true);
-  assert.equal(nodes['guide-toggle']['aria-expanded'], 'false');
+  assert.equal(nodes.steps.open, false);
+  assert.equal(nodes['get-update'].hidden, true);
   assert.equal(nodes['store-search'].querySelector('img').src, options.find(o => o.hidden).querySelector('img').src);
 }
 
 const linked = page(chrome, undefined, '#install').nodes;
-assert.equal(linked.steps.hidden, false);
-assert.equal(linked['guide-toggle']['aria-expanded'], 'true');
+assert.equal(linked.steps.open, true);
+assert.equal(linked.archive.hidden, true);
+assert.match(page(chrome, undefined, '#update').nodes['setup-heading'].textContent, /更新/);
 
 const cases = [
   ['edge', chrome + ' Edg/134.0', '', 'edge://extensions/', 'Edge 扩展商店', 'Edge Add-ons'],
@@ -122,7 +136,6 @@ const cases = [
 for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) {
   const {nodes, options, locale} = page(ua);
   const store = nodes['store-search'];
-  const wasHidden = nodes.steps.hidden;
   const option = options.find(o => o.dataset.browser === browser);
   assert.equal(option.hidden, true);
   assert.equal(options.filter(o => !o.hidden).length, 4);
@@ -140,48 +153,42 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
   }
   assert.equal(nodes['store-search'].querySelector('img').src, option.querySelector('img').src);
   const drag = browser === 'chrome' || browser === 'edge';
-  assert.equal(nodes.archive.href, drag ? 'PageHop.zip' : 'Install-PageHop' + suffix + '.zip');
-  assert.equal(nodes.archive.querySelector('span').textContent, (drag ? '下载 ' : '') + nodes.archive.href);
-  assert.equal(nodes['keep-zip'].hidden, !drag);
-  assert.equal(nodes['folder-tree'].hidden, drag);
-  assert.equal(nodes['show-drag'].hidden, !drag);
-  assert.equal(nodes['drag-help'].hidden, !drag);
-  assert.equal(nodes['drag-demo'].hidden, true);
-  if (drag) {
-    assert.match(nodes.settings.textContent, browser === 'edge' ? /左侧.*开发人员模式/ : /右上角.*开发者模式/);
-    assert.match(nodes['load-step'].textContent, /PageHop\.zip 拖到/);
-    assert.match(nodes['drag-help'].querySelector('p').textContent, /manifest\.json/);
-    nodes['show-drag'].click();
-    assert.equal(nodes['drag-demo'].hidden, false);
-    assert.equal(nodes['show-drag']['aria-expanded'], 'true');
-  } else {
-    assert.match(nodes.extract.textContent, /解压/);
-    assert.doesNotMatch(nodes['load-step'].textContent, /拖/);
-  }
   nodes['guide-toggle'].click();
-  assert.equal(nodes.steps.hidden, !wasHidden);
-  assert.equal(nodes['guide-toggle']['aria-expanded'], String(wasHidden));
-  assert.equal(nodes['guide-toggle'].href, undefined);
-  assert.equal(nodes['copy-address'].hidden, !address);
+  assert.equal(nodes.steps.open, true);
+  assert.equal(nodes.archive.href, drag ? 'PageHop.zip' : 'Install-PageHop' + suffix + '.zip');
+  assert.equal(nodes.archive.hidden, true);
+  assert.equal(nodes['address-row'].hidden, !address);
   assert.equal(nodes['manual-address'].textContent, address);
+  assert.equal(nodes.screenshot.hidden, browser !== 'chrome');
+  assert.equal(nodes.illustration.hidden, browser === 'chrome');
+  nodes['setup-next'].click();
+  assert.equal(nodes.archive.hidden, true);
+  assert.equal(nodes['step-two']['aria-selected'], 'true');
+  if (drag) assert.match(nodes.instruction.textContent, browser === 'edge' ? /左侧.*开发人员模式/ : /右上角.*开发者模式/);
   locale.render('en');
   assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
-  assert.match(nodes.settings.textContent, /[a-z]/);
   assert.equal(nodes['manual-address'].textContent, address);
+  assert.match(nodes.instruction.textContent, /[a-z]/);
+  if (drag) assert.match(nodes.instruction.textContent, browser === 'edge' ? /left sidebar/ : /top right/);
+  nodes['step-two'].keydown({key: 'ArrowRight', preventDefault() {}});
+  assert.equal(nodes['step-three']['aria-selected'], 'true');
+  assert.equal(nodes.archive.hidden, false);
+  assert.equal(nodes['drag-help'].hidden, !drag);
   if (drag) {
-    assert.match(nodes.settings.textContent, browser === 'edge' ? /left sidebar/ : /top right/);
-    assert.match(nodes['load-step'].textContent, /Drag PageHop\.zip/);
-    assert.equal(nodes['mode-name'].textContent, 'Developer mode');
-    assert.equal(nodes.archive.querySelector('span').textContent, 'Download PageHop.zip');
-    nodes['show-drag'].click();
-    assert.equal(nodes['drag-demo'].hidden, true);
-  } else if (browser === 'firefox') {
-    assert.match(nodes['load-step'].textContent, /manifest\.json/);
-  } else if (browser === 'safari') {
-    assert.match(nodes['load-step'].textContent, /Add Temporary Extension/);
+    assert.match(nodes.instruction.textContent, /PageHop.zip.*without unzipping/);
+    assert.match(nodes['drag-help'].querySelector('p').textContent, /manifest\.json/);
   } else {
-    assert.match(nodes.settings.textContent, /Speed mode/);
+    assert.match(nodes.instruction.textContent, /Unzip/);
+    assert.doesNotMatch(nodes.instruction.textContent, /drag/i);
+    if (browser === 'firefox') assert.match(nodes.instruction.textContent, /manifest\.json/);
   }
+  const direct = page(ua, undefined, '#update');
+  direct.locale.render('en');
+  assert.match(direct.nodes['setup-heading'].textContent, /update PageHop/);
+  assert.equal(direct.nodes.archive.hidden, true);
+  direct.nodes['step-three'].click();
+  assert.equal(direct.nodes.archive.hidden, false);
+  if (drag) assert.match(direct.nodes['setup-message'].textContent, /remove.*old copy/);
   const chromeOption = options.find(o => o.dataset.browser === 'chrome');
   assert.equal(chromeOption.disabled, false);
   if (browser !== 'chrome') {
@@ -189,12 +196,11 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
     nodes.browsers.open = true;
     chromeOption.click();
     assert.equal(nodes.browsers.open, false);
-    assert.equal(nodes.steps.hidden, false, 'Switching to Chrome keeps the guide open');
+    assert.equal(nodes.steps.open, true);
     assert.equal(nodes['selected-browser']['data-current'], false);
     assert.equal(nodes['store-status'].textContent, '');
     assert.equal(nodes.archive.href, 'PageHop.zip');
-    assert.equal(nodes['show-drag'].hidden, false);
-    assert.equal(nodes['folder-tree'].hidden, true);
+    assert.equal(nodes.screenshot.hidden, false);
   }
   assert.equal(new URL(store.href).origin, 'https://chromewebstore.google.com');
 }
@@ -206,7 +212,7 @@ async function checkCopy() {
     const copy = nodes['copy-address'];
     const label = copy.querySelector('span');
     const address = nodes['manual-address'];
-    assert.equal(label.textContent, url);
+    assert.equal(label.textContent, locale.language() === 'zh' ? '复制' : 'Copy');
     await copy.click();
     assert.equal(window.selection, url);
     assert.equal(address.hidden, false);
@@ -215,18 +221,60 @@ async function checkCopy() {
     navigator.clipboard = {writeText: async value => { copied = value; }};
     await copy.click();
     assert.equal(copied, url);
-    assert.equal(address.hidden, true);
-    assert.match(label.textContent, /已复制.*地址栏/);
+    assert.equal(address.hidden, false);
+    assert.match(label.textContent, /已复制/);
     locale.render('en');
-    assert.equal(label.textContent, url);
+    assert.equal(label.textContent, locale.language() === 'zh' ? '复制' : 'Copy');
     await copy.click();
-    assert.match(label.textContent, /Copied.*address bar/);
+    assert.match(label.textContent, /Copied/);
     expire();
-    assert.equal(label.textContent, url);
+    assert.equal(label.textContent, locale.language() === 'zh' ? '复制' : 'Copy');
     const pending = copy.click();
     locale.render('zh');
     await pending;
-    assert.equal(label.textContent, url);
+    assert.equal(label.textContent, locale.language() === 'zh' ? '复制' : 'Copy');
   }
 }
-checkCopy().then(() => console.log('Browser detection, store icons, manual installation and URL copying passed'));
+async function checkUpdates() {
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  let installed = '0.12.9';
+  const {nodes, document, window, locale} = page(chrome, undefined, '', {
+    sendMessage(id, message, reply) {
+      if (message === 'pagehop.version') reply({version: installed});
+    },
+  });
+  const button = nodes['get-update'];
+  assert.equal(button.hidden, true, 'Do not flash while checking');
+  await tick();
+  assert.equal(button.hidden, false);
+  button.click();
+  nodes['step-three'].click();
+  assert.equal(button.hidden, false);
+  assert.equal(nodes.archive.href, 'PageHop.zip');
+  installed = '0.12.10';
+  document.visibilitychange();
+  await tick();
+  assert.equal(button.hidden, true);
+  assert.equal(nodes.instructions.hidden, true);
+  assert.match(nodes['setup-status'].textContent, /最新/);
+  assert.equal(nodes['selected-browser'].textContent, 'Chrome 应用商店');
+  const store = page(chrome, undefined, '#store').nodes;
+  assert.equal(store['get-update'].hidden, true);
+  for (const version of ['0.12.11', '0.12.9', 'invalid', '0.12.9', undefined]) {
+    installed = version;
+    document.visibilitychange();
+    await tick();
+    locale.render('en');
+    assert.equal(button.hidden, version !== '0.12.9');
+  }
+  installed = '0.12.9';
+  document.visibilitychange();
+  await tick();
+  assert.equal(button.hidden, false);
+  delete window.chrome.runtime;
+  document.visibilitychange();
+  await tick();
+  assert.equal(button.hidden, true, 'Hide when the extension is no longer reachable');
+}
+Promise.all([checkCopy(), checkUpdates()]).then(() =>
+  console.log('Browser detection, store icons, manual guides, updates and URL copying passed'));

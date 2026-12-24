@@ -34,3 +34,7 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 - Fell in the water? Press <kbd>Enter</kbd> or <kbd>R</kbd>, click **Revive**, or click the toolbar icon to respawn immediately. PageHop respawns automatically when the mint green outline disappears.
 
 - Click **Stop** after a fall or press <kbd>Esc</kbd> during play to quit and bring back every missing letter.
+
+## How to update
+
+Manual installs check for updates after you click the toolbar icon. You can still play offline. When a red dot appears on the pause card or revive bar, click the house and choose **Update** on the homepage. Older builds can use the [update guide](https://ritajie.github.io/PageHop/#update) directly. Your browser updates store installs.
