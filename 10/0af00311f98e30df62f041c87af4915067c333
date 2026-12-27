@@ -1,0 +1,131 @@
+docs/guide.md
+  s_dba6a1b1f1daab::t_2307c694ff8438 11,19
+tests/bugs.cjs
+  s_dba6a1b1f1daab::t_a70c51ceca1b2d 413-423,478,480-485,517,525,527
+  s_dba6a1b1f1daab::t_5e136a5c483179 585,600-604
+  s_9ca62a26a4b364::t_e35acf787b26f9 605-606
+outputs/PageHop/game.js
+  s_dba6a1b1f1daab::t_55136a91f4e3cb 1551,1575,2095,2104,2106-2110,2375,2380-2381
+tests/scenarios/insects.js
+  s_dba6a1b1f1daab::t_6365490b1dc9ad 109-115
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "100af00311f98e30df62f041c87af4915067c333",
+  "prompts": {},
+  "sessions": {
+    "s_9ca62a26a4b364": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2acfc-7619-70b0-9478-b81cf2762bc0",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"runtime\":[{\"source_key\":\"cd990dfcc637ef4c4e4e7b43381d09c0633c3aed9eda592b520f041f31acb0f9\",\"start_ms\":1798198559092,\"end_ms\":1798198876441,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798196400,53743,8203,1036887,0]]}",
+        "tlab.session_started_at": "2026-12-25T11:35:59Z",
+        "tlab.token_usage.input_tokens": "53743",
+        "tlab.token_usage.cache_read_tokens": "1036887",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "8203"
+      }
+    },
+    "s_dba6a1b1f1daab": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2acfe-459d-7981-96ef-15e78d07e962",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798196400,81087,6560,2819201,0]]}",
+        "tlab.token_usage.output_tokens": "6560",
+        "tlab.session_started_at": "2026-12-25T11:38:30Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"runtime\":[{\"source_key\":\"08686ed67a4b9076ae3b992d646a126dd2a55f4c133b28fcbf0a12f0664f4ead\",\"start_ms\":1798198710081,\"end_ms\":1798199049604,\"method\":\"native_interval\"},{\"source_key\":\"1458e65074ff818c8308b7720b2ca4797ac6a4ddd73505629b3ecd1a4930c399\",\"start_ms\":1798199445978,\"end_ms\":1798199455692,\"method\":\"native_interval\"}]}",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.input_tokens": "81087",
+        "tlab.token_usage.cache_read_tokens": "2819201"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 12
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/bugs.cjs",
+      "new_path": "tests/bugs.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_9ca62a26a4b364",
+            "lines": 2
+          },
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 27
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 6
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/scenarios/insects.js",
+      "new_path": "tests/scenarios/insects.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_dba6a1b1f1daab",
+            "lines": 7
+          }
+        ]
+      }
+    }
+  ]
+}
