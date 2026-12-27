@@ -1548,7 +1548,7 @@ window.__pageHopStart = () => {
   const roachDownTime=2, roachRunTime=4;
   const roachDown=bug=>bug.kind==='roach' && bug.downUntil>age;
   const roachRunning=bug=>bug.kind==='roach' && bug.runUntil>age;
-  const avoidRadius=300, sight=120, turnTime=.12, sprayTime=.30;
+  const avoidRadius=300, snailRange=82, sight=120, turnTime=.12, sprayTime=.30;
   const contactRadius=23, urgentRange=36;
   const startledTime=.7, lookTime=.18;
   const biteTime=15, respawn=.72, dropChance=.1, foot=9;
@@ -1572,7 +1572,7 @@ window.__pageHopStart = () => {
       Math.abs(dx)<radius && Math.abs(dy)<33;
   }
   function avoidRobot(bug){
-    if(age<bug.waitUntil || bug.falling || roachDown(bug) || bug.shellUntil || bug.slide ||
+    if(age<bug.waitUntil || bug.falling || roachDown(bug) ||
        (bug.load && (!bug.load.lifted || bug.load.placing)) || !seesRobot(bug))return;
     bug.alert=null;
     bug.facing*=-1;
@@ -2092,7 +2092,7 @@ window.__pageHopStart = () => {
       spray(bug,a.side,level && ahead>0 && ahead<=sight+6 && Math.hypot(dx,dy)>contactRadius);
   }
   function snailHidden(bug){
-    return bug.shellUntil>age;
+    return bug.shellUntil>age && !(bug.peekUntil>age);
   }
   function hideSnail(bug){
     if(bug.shellUntil>age)return;
@@ -2101,7 +2101,13 @@ window.__pageHopStart = () => {
   }
   function snailStep(bug,dt){
     if(!bug.shellUntil || age>=bug.shellUntil){
+      const emerged=!!bug.shellUntil;
       bug.shellUntil=0;
+      if(!bug.falling && age>=bug.waitUntil && seesRobot(bug,snailRange)){
+        hideSnail(bug);
+        // Leave the head exposed briefly between consecutive retreats.
+        if(emerged)bug.peekUntil=age+.1;
+      }
     }
     if(!bug.slide)return;
     if(!bug.ledge){bug.slide=0;return}
@@ -2366,13 +2372,14 @@ window.__pageHopStart = () => {
     }
     const prevX=bug.x,prevY=bug.y;
     wakeRoach(bug);
-    // Hornets and bombardiers face an approaching robot even at close range.
+    // Each defensive species reacts at its own range instead of fleeing.
     if(bug.kind==='bombardier'){
       if(!dead && !bug.falling)defend(bug);
     }else if(bug.kind==='hornet'){
       if(!dead && !bug.target && age>=bug.waitUntil)aimHornet(bug);
+    }else if(bug.kind==='snail'){
+      snailStep(bug,dt);
     }else avoidRobot(bug);
-    if(bug.kind==='snail')snailStep(bug,dt);
     const preparing=preparingBirth(bug);
     if(preparing && bug.target)releaseBite(bug);
     const t=bug.target;

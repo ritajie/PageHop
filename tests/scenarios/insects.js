@@ -106,6 +106,13 @@
       }
     },
     snail(){
+      const walking=start('snail',695,360);
+      keyEvent('keydown','ArrowLeft');
+      until(()=>snailHidden(walking),1.5,'a walking snail must hide before contact');
+      keyEvent('keyup','ArrowLeft');
+      assert(x-walking.x>75 && x-walking.x<82,'hide just inside 82px');
+      assert(walking.facing===1 && !walking.fleeUntil && !walking.slide);
+
       const snail=feeding('snail');
       x=590;
       keyEvent('keydown','ArrowLeft');

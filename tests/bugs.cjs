@@ -410,6 +410,17 @@ return {firstTouch,test(){
       }else if(kind==='hornet'){
         assert.equal(bug.facing,side);
         assert(bug.alert && !bug.flight && !bug.fleeUntil,'aim even at close range');
+      }else if(kind==='snail'){
+        assert.equal(bug.facing,side,'a snail must not turn away');
+        assert(snailHidden(bug) && !bug.fleeUntil,'hide before contact');
+        const at=bug.x,until=bug.shellUntil;
+        advance(1);
+        assert.equal(bug.x,at);
+        assert.equal(bug.shellUntil,until,'staying nearby must not extend the timer');
+        age=until;tick();
+        assert(!snailHidden(bug),'peek after three seconds');
+        advance(.12);
+        assert(snailHidden(bug),'hide again if the robot is still in front');
       }else{
         assert.equal(bug.facing,-side,kind+' must turn away from a visible robot');
         assert(bug.fleeUntil>age,kind);
@@ -464,13 +475,18 @@ return {firstTouch,test(){
   place('aphid',320);bugs[0].young=true;
   robotAt(265);tick();assert.equal(bugs[0].facing,1);
   robotAt(375);tick();assert.equal(bugs[0].facing,-1);
-  // Snails still retract on physical frontal contact and can be pushed in-shell.
+  // Only a close approach on the same level triggers the shell.
   for(const side of [-1,1]){
+    for(const [distance,height] of [[82,0],[55,33]]){
+      place('snail',320,side);
+      robotAt(320+side*distance,157+height);tick();
+      assert(!bugs[0].shellUntil && !bugs[0].fleeUntil);
+    }
+    // Direct frontal contact also closes the shell and pushes it.
     place('snail',320,side);
     const snail=bugs[0],points=score;
     robotAt(320+side*60);
     const exposed=render(()=>drawBug(snail)).pixels;
-    // Direct contact has no earlier frame in which to see and dodge the rush.
     x=320;touchBug(snail,320+side*60,150);
     const until=snail.shellUntil;
     assert.equal(until,age+3);
@@ -498,7 +514,7 @@ return {firstTouch,test(){
     planFlight(bugs[0]);
     assert.equal(!!bugs[0].flight.meal,kind==='hornet');
   }
-  // Hornets attack and bombardiers hold their heading until spray range.
+  // Hornets attack. Bombardiers and snails keep walking until their own range.
   for(const kind of types){
     for(const side of [-1,1]){
       for(const distance of [140,250,299]){
@@ -506,9 +522,9 @@ return {firstTouch,test(){
         assert.equal(bugs[0].facing,side,kind+' ignores a robot behind it');
         assert(!bugs[0].fleeUntil,kind);
         robotAt(bugs[0].x+side*distance,bugs[0].y+16);tick();
-        if(kind==='bombardier' || kind==='hornet'){
+        if(kind==='bombardier' || kind==='hornet' || kind==='snail'){
           assert.equal(bugs[0].facing,side);
-          assert(!bugs[0].fleeUntil);
+          assert(!bugs[0].fleeUntil && !bugs[0].shellUntil);
           assert.equal(!!bugs[0].alert,kind==='hornet');
           continue;
         }
@@ -566,7 +582,7 @@ return {firstTouch,test(){
     assert.equal(bugs.length,0);assert.equal(score,points+1);assert.equal(lastAttack,move);
     robotAt(10,490);finishFall();
   }
-  // At both edges, crawlers look back and either spray or turn away.
+  // At both edges, crawlers look back and defend themselves or turn away.
   // Every visible heading lasts at least .18s, and a blocked edge rolls once.
   for(const kind of types.filter(k=>!isFlier(k))){
     for(const side of [-1,1]){
@@ -579,6 +595,13 @@ return {firstTouch,test(){
       if(kind==='bombardier'){
         advance(.8);
         assert(knockback>0 && vx*side<0 && bug.x===edge);
+        continue;
+      }
+      if(kind==='snail'){
+        advance(.8);
+        assert(snailHidden(bug) && bug.facing===-side && bug.x===edge);
+        robotAt(10,490);advance(3);
+        assert(!snailHidden(bug) && (bug.x-edge)*side<0,'resume walking when safe');
         continue;
       }
       let last=age,reversals=0;
