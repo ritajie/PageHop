@@ -1,0 +1,424 @@
+outputs/安装说明.txt
+  s_cd41541c8aff82::t_7794ee0cfd51b1 16,36
+tests/updates.cjs
+  s_cd41541c8aff82::t_c703c07587cce3 109
+tests/usage.cjs
+  s_cd41541c8aff82::t_50c150654727c6 23,26,28,38-42,46,54,64-65,67,70,72-74,83-88,95-96,98-99,101,103,111,122-127,150-152,155-159
+  s_cd41541c8aff82::t_c69f1fe9bec411 1-22,24-25,27,29-37,43-45,47-53,55-63,66,68-69,71,75-82,89-94,97,100,102,104-110,112-121,128-149,160
+  s_cd41541c8aff82::t_e2cec08e613d6d 153-154
+outputs/PageHop/manual.js
+  s_cd41541c8aff82::t_cb21aebbbf9707 3,10-11,16-17,19-20,37-38,40-47
+  s_cd41541c8aff82::t_e129de453d1f7e 12-15,18,39
+README.md
+  s_cd41541c8aff82::t_7794ee0cfd51b1 44
+  s_cd41541c8aff82::t_a2496e9435778a 41-43
+outputs/PageHop/game.js
+  s_cd41541c8aff82::t_442b1398233f3c 2976,3077,3091
+  s_cd41541c8aff82::t_cb21aebbbf9707 3086
+  s_cd41541c8aff82::t_66786f773af427 3085
+scripts/store-start.js
+  s_cd41541c8aff82::t_187295c12bbf96 1-10
+tests/stores.py
+  s_cd41541c8aff82::t_736184802007ad 41-44,50-54,61
+  s_cd41541c8aff82::t_66786f773af427 39,49
+  s_cd41541c8aff82::t_e129de453d1f7e 40
+tests/game.cjs
+  s_cd41541c8aff82::t_c703c07587cce3 76-77,81,83-84
+outputs/PageHop/usage.js
+  s_cd41541c8aff82::t_e129de453d1f7e 22,44,58
+  s_cd41541c8aff82::t_187295c12bbf96 1-21,23-43,45-57,59
+web/home.html
+  s_cd41541c8aff82::t_103688e2746a72 170-171
+scripts/package.py
+  s_cd41541c8aff82::t_66786f773af427 17
+  s_cd41541c8aff82::t_cb21aebbbf9707 71-74,84,91-92
+outputs/PageHop/start.js
+  s_cd41541c8aff82::t_c703c07587cce3 27,29
+  s_cd41541c8aff82::t_cb21aebbbf9707 2,11,13,25
+  s_cd41541c8aff82::t_e129de453d1f7e 3-10,12,28
+README.en.md
+  s_cd41541c8aff82::t_a2496e9435778a 41-43
+  s_cd41541c8aff82::t_7794ee0cfd51b1 44
+.github/workflows/tests.yml
+  s_cd41541c8aff82::t_cb21aebbbf9707 32
+tests/inactive.cjs
+  s_cd41541c8aff82::t_736184802007ad 32,95,99-100
+  s_cd41541c8aff82::t_e129de453d1f7e 101
+web/index.html
+  s_cd41541c8aff82::t_103688e2746a72 89,149-153,156-157,166,172
+  s_cd41541c8aff82::t_66786f773af427 112
+web/assets/usage.js
+  s_cd41541c8aff82::t_e129de453d1f7e 1,3-4,7-18,25-26
+  s_cd41541c8aff82::t_103688e2746a72 2,5-6,19-24,27-31
+docs/guide.md
+  s_cd41541c8aff82::t_7794ee0cfd51b1 107,109-110,112-113
+  s_cd41541c8aff82::t_a2496e9435778a 108,111,114
+outputs/store/privacy.html
+  s_cd41541c8aff82::t_a2496e9435778a 15-16,29
+  s_cd41541c8aff82::t_7794ee0cfd51b1 26-28,30,33
+outputs/store/发布清单.md
+  s_cd41541c8aff82::t_7794ee0cfd51b1 46
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "aa2ed2d545e5131a4485bc0bdcc8e2f7cdbb52a0",
+  "prompts": {},
+  "sessions": {
+    "s_cd41541c8aff82": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2ba57-65e5-77a0-b45d-d450f5006064",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":13,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"53f11e750686eecb12b3d48c7133f6e49a693b2e2d88a8ea32dd9162cb012155\",\"start_ms\":1798422622164,\"end_ms\":1798422703721,\"method\":\"native_interval\"},{\"source_key\":\"dc542e654ef01fcec5e3c12c060d12cbaa2bb7e5f49502823b7b726fc6424ac8\",\"start_ms\":1798422833340,\"end_ms\":1798423029864,\"method\":\"native_interval\"},{\"source_key\":\"2120b1066cca159656573b82100e349ec170c6f65c94fd51f9da1fb75f28fe7e\",\"start_ms\":1798423358857,\"end_ms\":1798423555876,\"method\":\"native_interval\"},{\"source_key\":\"a1deed27b5e06fd52e64ef269daed38c55416221868ae9215ade623c22fb217b\",\"start_ms\":1798423619979,\"end_ms\":1798423748966,\"method\":\"native_interval\"},{\"source_key\":\"439fd7cc79a86fec7535bbb407a135d001879a8fc57ecb73841cc164ef8a2cd3\",\"start_ms\":1798423814524,\"end_ms\":1798423936563,\"method\":\"native_interval\"},{\"source_key\":\"b52caf9691fca33ddefbb0e334efb3dafe00d8a26c440491caa269f66bce18f8\",\"start_ms\":1798424018553,\"end_ms\":1798424051520,\"method\":\"native_interval\"},{\"source_key\":\"a198044f70627ad5f386c18f1394ff76ef48c2b2bf3eb7b611cae2959b5d4525\",\"start_ms\":1798424176898,\"end_ms\":1798425192979,\"method\":\"native_interval\"},{\"source_key\":\"eb72b90b1bc3a96c8fd5a793c07c17678613667864aa7924bac4afa97c83baf3\",\"start_ms\":1798425904020,\"end_ms\":1798426112537,\"method\":\"native_interval\"},{\"source_key\":\"7c51f453b3facaa90a60efd0f652bc473409d005653eba18b5857745da704333\",\"start_ms\":1798426226111,\"end_ms\":1798426441022,\"method\":\"native_interval\"},{\"source_key\":\"adb81070cd121e22f1d8bfbe6141d944c6a1426800b355cd6ed0901898661881\",\"start_ms\":1798426752213,\"end_ms\":1798426759807,\"method\":\"native_interval\"},{\"source_key\":\"3b0716b40ee2dae405846ba2c098d2679f9e461b5bca47032c9cdaeac6334acf\",\"start_ms\":1798426791548,\"end_ms\":1798426822890,\"method\":\"native_interval\"},{\"source_key\":\"bb163687aab46a355e51907f5631fee83f3fb171262fe7f0bc33e981a71eea76\",\"start_ms\":1798426852307,\"end_ms\":1798426871006,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"0108e5899eae68f2b0bbb64c17ce4e9e6f118590f33fdaa225b5d4b681f3211c\",\"reason\":\"missing_boundary\",\"start_ms\":1798426901462}]}",
+        "tlab.token_usage.cache_read_tokens": "22942254",
+        "tlab.token_usage.output_tokens": "50215",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798419600,80033,6598,1521491,0],[1798423200,230560,42229,20680957,0],[1798426800,5636,1388,739806,0]]}",
+        "tlab.session_started_at": "2026-12-28T01:50:22Z",
+        "tlab.token_usage.input_tokens": "316229",
+        "tlab.token_usage.cache_creation_tokens": "0"
+      }
+    }
+  },
+  "changes": [
+    {
+      "new_path": "outputs/PageHop/usage.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 59
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "scripts/store-start.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 10
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "tests/usage.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 160
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "web/assets/usage.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 31
+          }
+        ]
+      }
+    },
+    {
+      "old_path": ".github/workflows/tests.yml",
+      "new_path": ".github/workflows/tests.yml",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.en.md",
+      "new_path": "README.en.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/manual.js",
+      "new_path": "outputs/PageHop/manual.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 23
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/start.js",
+      "new_path": "outputs/PageHop/start.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 16
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 4
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/store/privacy.html",
+      "new_path": "outputs/store/privacy.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 8
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/store/发布清单.md",
+      "new_path": "outputs/store/发布清单.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "scripts/package.py",
+      "new_path": "scripts/package.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 8
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/inactive.cjs",
+      "new_path": "tests/inactive.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 5
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/stores.py",
+      "new_path": "tests/stores.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 13
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/updates.cjs",
+      "new_path": "tests/updates.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.html",
+      "new_path": "web/home.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/index.html",
+      "new_path": "web/index.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 11
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_cd41541c8aff82",
+            "lines": 4
+          }
+        ]
+      }
+    }
+  ]
+}
