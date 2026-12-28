@@ -86,7 +86,7 @@ html:has(#demo-controls[open]){overflow:hidden}
 <input aria-label="在 Google 中搜索" data-en-aria-label="Search Google" name="q" type="search" value="test" required>
 <button aria-label="打开 Google 搜索" data-en-aria-label="Submit search" title="在新标签页打开 Google" data-en-title="Open Google in a new tab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
 </form>
-<div class="tools"><a href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener" data-en="Get extension">下载扩展</a><a href="./#install" data-en="Install guide">安装教程</a><label class="language">
+<div class="tools"><a id="releases" href="https://github.com/ritajie/PageHop/releases/latest" target="_blank" rel="noopener" data-en="Get extension">下载扩展</a><a href="./#install" data-en="Install guide">安装教程</a><label class="language">
         <svg viewBox="0 0 24 24" aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
         <select id="language"></select>
       </label><button id="restart"><img src="PageHop/48.png" width="26" height="26" alt=""><span data-en="Reset PageHop">路小跳试玩 · 重置</span></button></div>
@@ -109,6 +109,7 @@ html:has(#demo-controls[open]){overflow:hidden}
 <p data-en="Drag PageHop or a bug to move it. Click either one to pause or stop the game.">路小跳和小虫都能拖动。单击任一角色即可暂停或停止游戏。</p>
 <a href="./#install" data-en="Manual installation guide">手动安装教程</a>
 <a href="https://github.com/ritajie/PageHop" target="_blank" rel="noopener" data-en="View on GitHub">在 GitHub 查看项目</a>
+<a href="privacy.html" target="_blank" rel="noopener noreferrer" data-en="Privacy policy">隐私政策</a>
 </aside>
 </main>
 <dialog id="demo-controls" aria-labelledby="controls-title" aria-describedby="controls-keys controls-tip">
@@ -145,9 +146,15 @@ for(const [name,url,title,summary,icon,color] of results){
   section.append(article);
 }
 for(const link of document.links){link.target='_blank';link.rel='noopener noreferrer'}
-document.getElementById('restart').onclick=()=>window.__pageHopStart();
+function launchDemo(){
+  window.__pageHopStart();
+  window.__pageHopObserve?.(window.__pageHop_v1);
+}
+document.getElementById('restart').onclick=launchDemo;
 </script>
 <script src="PageHop/language.js" data-pagehop-page></script>
+<script src="PageHop/usage.js"></script>
+<script src="assets/usage.js"></script>
 <script src="PageHop/game.js"></script>
 <script>
 window.__pageHopLocale.ready.then(()=>{
@@ -156,13 +163,13 @@ window.__pageHopLocale.ready.then(()=>{
   let seen=false;
   try{seen=localStorage.getItem(key)==='1'}catch{}
   if(seen||!dialog.showModal){
-    window.__pageHopStart();
+    launchDemo();
     return;
   }
   dialog.querySelector('button').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
     try{localStorage.setItem(key,'1')}catch{}
-    window.__pageHopStart();
+    launchDemo();
   },{once:true});
   dialog.showModal();
 });

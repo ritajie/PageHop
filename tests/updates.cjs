@@ -106,7 +106,7 @@ async function test() {
   assert.deepEqual(updates.at(-1), [true, '#update']);
   runtime.getManifest = () => ({background: {service_worker: 'worker.js'}});
   runtime.sendMessage = forbidden;
-  vm.runInNewContext(script('start.js'), {window});
+  vm.runInNewContext(fs.readFileSync('scripts/store-start.js','utf8'), {window});
   assert.deepEqual(updates.at(-1), [false, '#store']);
 }
 test().then(() => console.log('Version ordering, homepage messages, launch-only checks and session caching passed'));

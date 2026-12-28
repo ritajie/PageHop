@@ -14,7 +14,7 @@ EXT = OUT / 'PageHop'
 FILES = ('manifest.json', 'language.js', 'game.js', 'worker.js', 'start.js',
          '_locales/zh_CN/messages.json', '_locales/en/messages.json',
          '16.png', '32.png', '48.png', '128.png')
-MANUAL_FILES = ('manual.js', 'version.js')
+MANUAL_FILES = ('manual.js', 'version.js', 'usage.js')
 HOME = 'https://ritajie.github.io/PageHop/'
 
 
@@ -68,6 +68,10 @@ def extension_files(target, *, manual=False):
     files = {name: (EXT / name).read_bytes() for name in names}
     files['LICENSE'] = (OUT.parent / 'LICENSE').read_bytes()
     manifest = json.loads(files['manifest.json'])
+    if not manual:
+        files['start.js'] = Path(__file__).with_name('store-start.js').read_bytes()
+        require(not any(b'posthog' in data.lower() or b'phc_' in data for data in files.values()),
+                'Store packages must not include analytics')
     if target != 'chrome-edge' or not manual:
         del manifest['key'], manifest['externally_connectable']
     if target == 'chrome-edge':
@@ -77,14 +81,15 @@ def extension_files(target, *, manual=False):
         return files
 
     del manifest['minimum_chrome_version']
-    scripts = ['worker.js', 'version.js', 'manual.js'] if manual else ['worker.js']
+    scripts = ['worker.js', 'version.js', 'usage.js', 'manual.js'] if manual else ['worker.js']
     manifest['background'] = {'scripts': scripts}
     # CSS Custom Highlight API is required for the text effects.
     if target == 'firefox':
         manifest['browser_specific_settings'] = {'gecko': {
             'id': 'pagehop@ritajie.github.io',
             'strict_min_version': '140.0',
-            'data_collection_permissions': {'required': ['none']},
+            'data_collection_permissions': {'required': ['none'], **(
+                {'optional': ['technicalAndInteraction']} if manual else {})},
         }}
     elif target == 'safari':
         manifest['browser_specific_settings'] = {'safari': {'strict_min_version': '17.2'}}

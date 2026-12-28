@@ -29,6 +29,7 @@ function inspect(source, variant, page = false) {
       },
       apply(_target, _receiver, args) {
         effects.push(name);
+        if (name === 'api.runtime.getManifest') return manifest;
         if (name === 'api.action.onClicked.addListener') clicks.push(args[0]);
       },
       construct() {
@@ -91,12 +92,13 @@ checkManifest(manifest);
 const worker = fs.readFileSync(path.join(extension, 'worker.js'), 'utf8');
 const manual = fs.readFileSync(path.join(extension, manifest.background.service_worker), 'utf8');
 const version = fs.readFileSync(path.join(extension, 'version.js'), 'utf8');
-assert.match(manual, /importScripts\('worker.js', 'version.js'\)/);
+assert.match(manual, /importScripts\('worker.js', 'version.js', 'usage.js'\)/);
 assert.deepEqual(manifest.externally_connectable, {matches: ['https://ritajie.github.io/PageHop/*']});
 for (const variant of ['chrome', 'browser']) {
   checkWorker(worker, variant);
-  const {effects} = inspect(worker + version + manual, variant);
-  assert.deepEqual(effects, [...registrations, 'importScripts', 'api.runtime.onMessage.addListener',
+  const {effects} = inspect(worker + version + fs.readFileSync(path.join(extension, 'usage.js'), 'utf8') + manual, variant);
+  assert.deepEqual(effects, [...registrations, 'importScripts', 'api.runtime.getManifest',
+    'api.runtime.onMessage.addListener',
     'api.runtime.onMessageExternal.addListener'], 'Manual builds must also stay idle until an explicit request');
   checkGame(game, variant);
 }

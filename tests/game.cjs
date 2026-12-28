@@ -73,10 +73,15 @@ async function testToolbar(context) {
   const game=window.__pageHop_v1;
   assert.equal(game.state,'playing');
   assert.ok(window.__pageHopLocale);
+  const rounds=[];
+  game.onRound=(action,elapsed)=>rounds.push([action,elapsed]);
   context.runFrames(1);
   await click({id:1});
   assert.equal(window.__pageHop_v1,game);
+  game.restart(false);
   game.stop();
+  assert.deepEqual(rounds.map(([action])=>action),['restart','revive','stop']);
+  assert.ok(rounds.every(([,elapsed])=>elapsed===game.elapsed&&elapsed>0));
 }
 async function testGame(lang) {
   now=0; removed=false;

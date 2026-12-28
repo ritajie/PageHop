@@ -2973,6 +2973,7 @@ window.__pageHopStart = () => {
     if(dirty){sx=scrollX;sy=scrollY;scan()}
     spawn(bugs);
     cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame);
+    instance.onRound?.(fresh?'restart':'revive',age);
   }
   function draw(){
     ctx.clearRect(0,0,W,H);
@@ -3073,6 +3074,7 @@ window.__pageHopStart = () => {
     dirty=true;
   });
   function stop(){
+    instance.onRound?.('stop',age);
     iconChanges.disconnect();
     shifts?.disconnect();
     release();restore();
@@ -3080,11 +3082,13 @@ window.__pageHopStart = () => {
     document.adoptedStyleSheets=document.adoptedStyleSheets.filter(s=>s!==sheet);
     controller.abort();changes.disconnect();size.disconnect();cancelAnimationFrame(raf);host.remove();delete window[slot];
   }
-  window[slot]={reset,restart,stop,setUpdate,get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
+  const instance=window[slot]={reset,restart,stop,setUpdate,
+    get elapsed(){return age},get score(){return score},get eaten(){return eaten},get state(){return dead?'dead':'playing'}};
   resize();scan();spawn();
   on('keydown',input);on('keyup',input);const suspend=()=>{keys.clear();clearKeycaps();release();resetJumps()};
   on('blur',e=>{if(e.target===window)suspend()});
   on('visibilitychange',()=>{if(document.hidden)suspend()});
+  on('pagehide',event=>{if(event.isTrusted&&!event.persisted)instance.onRound?.('stop',age)});
   on('scroll',()=>{dirty=true;resetJumps()});on('resize',resize);on('load',()=>dirty=true);
   for(const type of ['transitionrun','transitionend','transitioncancel','animationstart','animationend','animationcancel']){
     on(type,e=>{

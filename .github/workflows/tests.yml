@@ -29,7 +29,7 @@ jobs:
           cp web/home.css dist/
           cp -R web/assets dist/
           cp outputs/store/privacy.html LICENSE dist/
-          cp outputs/PageHop/{language.js,game.js,start.js,version.js,32.png,48.png,128.png} dist/PageHop/
+          cp outputs/PageHop/{language.js,game.js,usage.js,version.js,32.png,48.png,128.png} dist/PageHop/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:

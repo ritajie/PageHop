@@ -36,18 +36,29 @@ def check_manifests():
         store = extension_files(target)
         manual = extension_files(target, manual=True)
         assert 'manual.js' not in store and 'version.js' not in store
-        assert {'manual.js', 'version.js'} <= manual.keys()
+        extras = {'manual.js', 'version.js', 'usage.js'}
+        assert {'options.js', 'options.html'}.isdisjoint(set(manual) | set(store))
+        assert extras <= manual.keys() and not extras.intersection(store)
+        assert b'eu.i.posthog.com' in manual['usage.js']
+        assert all(marker not in data.lower() for data in store.values()
+                   for marker in [b'posthog', b'phc_', b'pagehop.usage', b'pagehop.round', b'game_start'])
         m = json.loads(manual['manifest.json'])
         s = json.loads(store['manifest.json'])
         assert 'externally_connectable' not in s and 'key' not in s
         assert s['version'] == m['version']
+        assert 'options_ui' not in m
+        assert 'options_ui' not in s
+        assert s['permissions'] == m['permissions'] == ['activeTab', 'scripting', 'storage']
+        if target == 'firefox':
+            assert m['browser_specific_settings']['gecko']['data_collection_permissions'] == {
+                'required': ['none'], 'optional': ['technicalAndInteraction']}
         if target == 'chrome-edge':
             assert m['key'] and m['externally_connectable']['matches'] == ['https://ritajie.github.io/PageHop/*']
             assert m['background'] == {'service_worker': 'manual.js'}
             assert s['background'] == {'service_worker': 'worker.js'}
         else:
             assert 'externally_connectable' not in m and 'key' not in m
-            assert m['background'] == {'scripts': ['worker.js', 'version.js', 'manual.js']}
+            assert m['background'] == {'scripts': ['worker.js', 'version.js', 'usage.js', 'manual.js']}
     assert 'browser_specific_settings' not in json.loads(common['manifest.json'])
     assert zip_bytes(common) == zip_bytes(extension_files('chrome-edge'))
 

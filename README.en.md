@@ -38,3 +38,7 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 ## How to update
 
 Manual installs check for updates after you click the toolbar icon. You can still play offline. When a red dot appears on the pause card or revive bar, click the house and choose **Update** on the homepage. Older builds can use the [update guide](https://ritajie.github.io/PageHop/#update) directly. Your browser updates store installs.
+
+## Usage statistics
+
+The website, online demo and manual extension send usage statistics to PostHog (EU) by default, with no in-app switch. Manual Firefox builds only send events when the browser grants permission. Events exclude the host page URL, input and scores. Store builds and the standalone offline playground have no analytics. [Privacy policy](https://ritajie.github.io/PageHop/privacy.html)

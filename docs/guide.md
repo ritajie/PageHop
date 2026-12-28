@@ -104,6 +104,14 @@
 - 仅允许官网首页向启用的 Chromium 手动版发送 `pagehop.version`。回复仅含本机版本号。官网在加载和切回时查询，在浏览器本地与同源版本文件比较。只有确认已安装且官网版本更高时，才显示带红点的「更新」按钮。未安装、无法确认或已是最新时隐藏。Firefox 和 Safari 的临时版通过有红点的房子直接打开更新引导。商店包不含手动版后台和外部消息配置。
 - 本地预览与 Pages 部署都用 `scripts/package.py --version-file <站点目录>/version.json` 从清单生成版本文件和安装包。发布后核对 JSON 与 ZIP 内清单一致，确认响应允许跨域读取。用较旧的手动版测试红点，更新后刷新原网页再启动。打开官网和点击下载都不会标记为已更新。
 
+## 使用统计
+
+- 正式站点 `https://ritajie.github.io/PageHop/` 的首页和在线试玩、手动安装的扩展默认发送统计，不读写统计偏好，也不提供开关。预览、独立试玩文件和隐私页不发送。手动版跳过隐私标签页，Firefox 还须确认浏览器已授予 `technicalAndInteraction`，权限不可用时不发送。
+- `usage.js` 只在网站和手动版后台使用，直接向 PostHog 欧盟区发送 HTTPS 请求。代码里的项目令牌只有写入权限。不要放入个人 API 密钥。五秒超时，网络错误或服务端错误时使用同一事件 UUID 重试一次，Firefox 撤销授权后取消，不在磁盘保存队列。
+- `channel` 区分 `home`、`demo` 和 `manual`，看板排除 `test`。随机编号只用于当前页面或本次游戏。按事件总次数看用量，不用它计算独立人数或留存。商店包使用 `scripts/store-start.js` 作为启动入口，不包含手动版后台、设置页和统计脚本。
+- `site_visit` 是页面访问。`demo_click`、`store_click`、`download_click`、`releases_click` 分别记录试玩入口、商店、下载和发布页点击。下载点击不表示安装完成。
+- `game_start` 是一次游戏实例启动。`game_restart` 和 `game_revive` 分别记录重开和复活（包括自动复活）。`game_end.duration_seconds` 记录退出时的累计游戏时钟秒数，含重开和复活，不含暂停。关闭页面时可能漏报。游戏消息只传动作、临时编号与时间，后台只添加版本。不要发送网址、网页内容、键鼠记录或分数。
+
 ## 检查与打包
 
 在仓库根目录使用 Node.js 18+、Python 3.9+、OpenSSL 和 Make，无需下载项目依赖。
