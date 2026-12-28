@@ -21,7 +21,6 @@
     chrome: {
       ...dragInstall,
       store: 'https://chromewebstore.google.com/search/PageHop',
-      storeLabel: ['Chrome 应用商店', 'Chrome Web Store'],
       settings: ['在扩展程序页右上角开启「开发者模式」。', 'Turn on Developer mode at the top right of the Extensions page.'],
       address: 'chrome://extensions/',
       fallback: ['解压 PageHop.zip，点击「加载已解压的扩展程序」，选中直接包含 manifest.json 的文件夹。请保留该文件夹。', 'Unzip PageHop.zip. Click “Load unpacked” and select the folder containing manifest.json. Keep that folder in place.'],
@@ -30,7 +29,6 @@
     edge: {
       ...dragInstall,
       store: 'https://microsoftedge.microsoft.com/addons/search/PageHop',
-      storeLabel: ['Edge 扩展商店', 'Edge Add-ons'],
       settings: ['在扩展页左侧菜单中开启「开发人员模式」。', 'Turn on Developer mode in the left sidebar.'],
       address: 'edge://extensions/',
       fallback: ['解压 PageHop.zip，点击「加载解压缩的扩展」，选中直接包含 manifest.json 的文件夹。请保留该文件夹。', 'Unzip PageHop.zip. Click “Load unpacked” and select the folder containing manifest.json. Keep that folder in place.'],
@@ -38,7 +36,6 @@
     },
     firefox: {
       store: 'https://addons.mozilla.org/firefox/search/?q=PageHop',
-      storeLabel: ['Firefox 扩展商店', 'Firefox Add-ons'],
       file: 'Install-PageHop-Firefox.zip',
       unpack: ['解压下方 ZIP。', 'Unzip the download.'],
       settings: ['在桌面版 Firefox 140 或更高版本中选择「此 Firefox」，找到「临时载入附加组件」。', 'In desktop Firefox 140 or later, choose “This Firefox” and locate “Load Temporary Add-on”.'],
@@ -48,7 +45,6 @@
     },
     safari: {
       store: 'https://apps.apple.com/cn/mac/search?term=PageHop',
-      storeLabel: ['Mac App Store', 'Mac App Store'],
       file: 'Install-PageHop-Safari.zip',
       unpack: ['在 Mac 上解压下方 ZIP。', 'Unzip the download on your Mac.'],
       settings: ['打开 Safari 浏览器的「设置」→「高级」，勾选「显示网页开发者功能」。', 'In Safari, open Settings → Advanced and select “Show features for web developers”.'],
@@ -57,7 +53,6 @@
     },
     '360': {
       store: 'https://ext.se.360.cn/webstore/search/PageHop',
-      storeLabel: ['360 应用商店', '360 Web Store'],
       file: 'Install-PageHop.zip',
       unpack: ['仅适用于支持 Manifest V3 的 Chromium 105+ 极速模式。解压 ZIP 并保留 PageHop 文件夹。', 'Requires Speed mode with Chromium 105+ and Manifest V3 support. Unzip and keep the PageHop folder.'],
       settings: ['在扩展管理页开启「开发者模式」。', 'Turn on Developer mode in Manage extensions.'],
@@ -117,15 +112,16 @@
       button.toggleAttribute('data-current', button.dataset.browser === current);
     }
     selectedBrowser.toggleAttribute('data-current', selected === current);
-    selectedBrowser.textContent = translate(guide.storeLabel);
     const comingSoon = option.querySelector('small')?.textContent || '';
     byId('store-status').textContent = comingSoon;
-    store.querySelector('img').src = byId('example-icon').src = option.querySelector('img').src;
+    const name = option.querySelector('span').textContent;
+    const icon = store.querySelector('img');
+    icon.alt = name;
+    icon.src = byId('example-icon').src = option.querySelector('img').src;
     if (comingSoon) {
       store.removeAttribute('href');
       store.removeAttribute('title');
     } else {
-      const name = option.querySelector('span').textContent;
       store.href = guide.store;
       store.title = translate([`获取 ${name} 版路小跳`, `Get PageHop for ${name}`]);
     }

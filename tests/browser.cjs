@@ -28,7 +28,7 @@ assert.doesNotMatch(toggleTag, /\s(?:href|download)\b/);
 assert.match(toggleContent, /<span data-en="Download &amp; Install">手动下载安装<\/span>/);
 const storeLink = html.match(/<a\b[^>]*id="store-search"[^>]*>(.*?)<\/a>/s)?.[1];
 assert.match(storeLink, /<img\b/);
-assert.match(storeLink, /id="selected-browser"[^>]*>Chrome 应用商店</);
+assert.match(storeLink, /id="selected-browser" data-en="One-Click Store Install">去商店一键安装</);
 assert.match(html, /<summary\b[^>]*aria-label="切换浏览器"[^>]*data-en-aria-label="Switch browser"/);
 assert.doesNotMatch(storeLink, /搜索|search/i);
 const headline = html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1];
@@ -85,7 +85,12 @@ function page(userAgent, brands, hash = '', runtime) {
   const locale = {
     language: () => language,
     subscribe(fn) {
-      this.render = lang => { language = lang; fn(lang); };
+      this.render = lang => {
+        language = lang;
+        const [, en, zh] = storeLink.match(/id="selected-browser" data-en="([^"]+)">([^<]+)/);
+        nodes['selected-browser'].textContent = lang === 'en' ? en : zh;
+        fn(lang);
+      };
       this.render(language);
     },
   };
@@ -135,19 +140,20 @@ assert.equal(linked.archive.hidden, true);
 assert.match(page(chrome, undefined, '#update').nodes['setup-heading'].textContent, /更新/);
 
 const cases = [
-  ['edge', chrome + ' Edg/134.0', '', 'edge://extensions/', 'Edge 扩展商店', 'Edge Add-ons'],
-  ['safari', 'Version/18.0 Safari/605.1.15', '-Safari', '', 'Mac App Store', 'Mac App Store'],
-  ['firefox', 'Firefox/135.0', '-Firefox', 'about:debugging', 'Firefox 扩展商店', 'Firefox Add-ons'],
-  ['360', chrome + ' 360SE', '', '', '360 应用商店', '360 Web Store'],
-  ['chrome', chrome, '', 'chrome://extensions/', 'Chrome 应用商店', 'Chrome Web Store'],
+  ['edge', chrome + ' Edg/134.0', '', 'edge://extensions/'],
+  ['safari', 'Version/18.0 Safari/605.1.15', '-Safari', ''],
+  ['firefox', 'Firefox/135.0', '-Firefox', 'about:debugging'],
+  ['360', chrome + ' 360SE', '', ''],
+  ['chrome', chrome, '', 'chrome://extensions/'],
 ];
-for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) {
+for (const [browser, ua, suffix, address] of cases) {
   const {nodes, options, locale} = page(ua);
   const store = nodes['store-search'];
   const option = options.find(o => o.dataset.browser === browser);
+  assert.equal(store.querySelector('img').alt, option.querySelector('span').textContent);
   assert.equal(option.hidden, true);
   assert.equal(options.filter(o => !o.hidden).length, 4);
-  assert.equal(nodes['selected-browser'].textContent, storeLabelZh);
+  assert.equal(nodes['selected-browser'].textContent, '去商店一键安装');
   assert.equal(nodes['store-status'].textContent, browser === 'chrome' ? '' : '敬请期待');
   assert.equal(nodes['selected-browser']['data-current'], true);
   if (browser !== 'chrome') {
@@ -169,7 +175,7 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
   assert.equal(nodes['step-two']['aria-selected'], 'true');
   if (drag) assert.match(nodes.instruction.textContent, browser === 'edge' ? /左侧.*开发人员模式/ : /右上角.*开发者模式/);
   locale.render('en');
-  assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
+  assert.equal(nodes['selected-browser'].textContent, 'One-Click Store Install');
   assert.equal(nodes['manual-address'].textContent, address);
   assert.match(nodes.instruction.textContent, /[a-z]/);
   if (drag) assert.match(nodes.instruction.textContent, browser === 'edge' ? /left sidebar/ : /top right/);
@@ -214,7 +220,7 @@ for (const [browser, ua, suffix, address, storeLabelZh, storeLabelEn] of cases) 
     assert.equal(nodes.browsers.open, false);
     assert.equal(option.hidden, true);
     assert.equal(chromeOption.hidden, false);
-    assert.equal(nodes['selected-browser'].textContent, storeLabelEn);
+    assert.equal(nodes['selected-browser'].textContent, 'One-Click Store Install');
     assert.equal(nodes['selected-browser']['data-current'], true);
     assert.equal(store.href, undefined);
     assert.equal(store.title, undefined);
@@ -276,7 +282,7 @@ async function checkUpdates() {
   assert.equal(button.hidden, true);
   assert.equal(nodes.instructions.hidden, true);
   assert.match(nodes['setup-status'].textContent, /最新/);
-  assert.equal(nodes['selected-browser'].textContent, 'Chrome 应用商店');
+  assert.equal(nodes['selected-browser'].textContent, '去商店一键安装');
   const store = page(chrome, undefined, '#store').nodes;
   assert.equal(store['get-update'].hidden, true);
   for (const version of ['0.12.11', '0.12.9', 'invalid', '0.12.9', undefined]) {
