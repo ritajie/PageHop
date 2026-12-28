@@ -1,4 +1,4 @@
-.PHONY: check package stores
+.PHONY: check package stores regression
 check:
 	@for file in outputs/PageHop/*.js; do node --check "$$file" || exit 1; done
 	@for test in tests/*.cjs; do node "$$test" || exit 1; done
@@ -10,6 +10,9 @@ package: check
 
 stores: check
 	@python3 scripts/package.py --with-360
+
+regression:
+	@python3 scripts/regression.py
 
 # Standalone homepage review, separate from the published playground.
 .PHONY: preview preview-files

@@ -34,6 +34,17 @@ GitHub Pages publishes `web/home.html` as `index.html` and `web/index.html` as `
 
 ## Testing and preview
 
+### Decide whether to run full regression after a push
+
+1. **Before pushing**, run `git fetch origin main` and save the SHA from `git rev-parse origin/main` as the baseline. A successful push to `main` can move `origin/main` to the new commit.
+2. **After a successful push**, inspect the full diff across all pushed commits. For `main`, use `git diff <saved-main-sha> <pushed-sha>`. For a feature branch, use `git diff <saved-main-sha>...<pushed-sha>` to isolate its changes. If the baseline is missing, recover it from the push output or remote-tracking reflog before deciding. Never infer an empty change from the updated `origin/main`.
+3. **Decide by actual impact.** Run full regression automatically only when the diff changes product code or delivery behavior and creates a credible regression risk. Examples include gameplay, page interaction, permissions, privacy, analytics, installation, updates, packaging or deployment. Review the changed lines even in mixed pushes. A version bump alongside a gameplay fix still warrants testing.
+4. **Skip full regression** for an empty diff, a version-only bump, documentation, comments, formatting, or test-only changes that leave the product and shipped artifacts functionally unchanged. For a narrow change that a focused check can adequately verify, run that check alone. Report the compared commits, the decision and a short reason.
+
+When full regression is warranted, run `make regression` for the pushed commit and work through all nine layers of the [regression checklist](docs/regression.md). Record results in the generated `work/regression/` directory. For `main`, verify the matching GitHub Pages deployment before checking the live site and downloads. Use the built-in browser by default. Mark unavailable checks as blocked with a reason and continue the rest. Report failures, coverage gaps and the checklist path. The command alone covers only the automated steps.
+
+### Local checks and preview
+
 Run commands from the repository root with Node.js 18+, Python 3.9+, OpenSSL, and Make. No project dependency installation is required.
 
 | Command | Purpose |
