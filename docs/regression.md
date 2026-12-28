@@ -4,13 +4,17 @@
 
 ## 每次开始
 
-在仓库根目录执行，需 Node.js 18+、Python 3.9+、OpenSSL 和 Make。
+**先读本清单和[独立浏览器回归说明](browser-regression.md)，再选择命令。** 本清单用于逐项记录结果，浏览器说明用于确认测试环境、安装方式和 PostHog 核对步骤。
+
+在仓库根目录执行，需 Node.js 18+、Python 3.9+、OpenSSL 和 Make。首次运行先按浏览器说明准备驱动。一般使用下方命令。若正式站与待测版本一致且需要核对真实统计，直接运行一次 `make regression-live` 即可，已包含本地回归。
 
 ```sh
 make regression
 ```
 
-这会依次执行 `make check` 和 `make preview-files`，在 `work/regression/` 下为本轮单独保存 `checklist.md` 和 `checks.log`。在副本里填结果，原文留给下次。日志包含当前版本和本地安装包的 SHA-256 校验值。失败时先看日志，修复后新开一轮，保留原始记录。命令不会安装扩展、启动浏览器、发布或推送代码。
+本机默认只跑无窗口检查。ZIP 拖放、目录拖放、真实菜单和工具栏只在独立云端桌面执行。云端不可用时标记受阻，不接管本机桌面。
+
+命令依次执行 `make check`、`make preview-files` 和独立浏览器测试，在 `work/regression/` 下为本轮单独保存 `checklist.md` 和 `checks.log`。在副本里填结果，原文留给下次。日志包含当前版本和本地安装包的 SHA-256 校验值。失败时先看日志，修复后新开一轮，保留原始记录。命令只在临时配置中加载扩展，结束后清理配置，不发布或推送代码。普通模式在测试进程内隔离外网，线上模式会产生真实统计。
 
 自动检查通过后，若本地预览还未启动，另开终端运行以下命令。测试结束用 Ctrl+C 停掉本次启动的服务。
 
@@ -20,7 +24,7 @@ python3 -m http.server 4173 --bind 127.0.0.1 --directory work/home
 
 - [本地首页](http://127.0.0.1:4173/) · [本地试玩](http://127.0.0.1:4173/demo.html) 用于验证本次代码，修改扩展脚本后重新执行 `make preview-files` 并刷新。
 - [正式官网](https://ritajie.github.io/PageHop/) · [在线试玩](https://ritajie.github.io/PageHop/demo.html) · [线上版本](https://ritajie.github.io/PageHop/version.json) · [发布记录](https://github.com/ritajie/PageHop/actions) 用于验收用户实际拿到的版本。
-- Codex 默认只用内置浏览器。真实安装、扩展管理、工具栏及后台网络由人在目标浏览器实测，或在用户明确指定且工具支持时执行。无法操作的步骤标「受阻」，继续其余项目。切换网页里的浏览器选项只能验证教程。
+- 一般网页检查使用内置浏览器。用户已为本项目回归授权独立测试浏览器，以及用全新临时配置启动 Chrome、Edge、Firefox。不要连接日常配置。自动测试覆盖的扩展操作和需补测的原生操作见[执行说明](browser-regression.md)。云端实测要同时核对测试版本和包的 SHA-256。无法操作的步骤标「受阻」，继续其余项目。切换网页里的浏览器选项只能验证教程。
 
 ## 本轮记录
 

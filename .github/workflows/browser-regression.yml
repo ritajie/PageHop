@@ -1,0 +1,75 @@
+name: PageHop browser regression
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Prepare the isolated Linux desktop
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth dbus-x11 python3-xlib \
+            python3-gi gir1.2-atspi-2.0 at-spi2-core
+          make regression-setup
+          driver=work/regression-tools/node_modules/playwright-core/cli.js
+          if [ ! -x /opt/google/chrome/chrome ]; then
+            node "$driver" install chrome
+          fi
+          if [ ! -x /opt/microsoft/msedge/msedge ]; then
+            node "$driver" install msedge
+          fi
+          /opt/google/chrome/chrome --version
+          /opt/microsoft/msedge/msedge --version
+      - name: Verify native drag, toolbar actions and restart in Chrome and Edge
+        run: make regression-cloud
+      - name: Save the test report and temporary browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagehop-cloud-desktop
+          path: work/regression/desktop-*/
+          retention-days: 7
+  browser:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    env:
+      PAGEHOP_BROWSERS: chromium,firefox
+      PAGEHOP_STRICT: '1'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Prepare the isolated browser driver
+        run: |
+          make regression-setup
+          node work/regression-tools/node_modules/playwright-core/cli.js install chromium
+          if [ ! -x /Applications/Firefox.app/Contents/MacOS/firefox ]; then
+            brew install --cask firefox
+          fi
+      - name: Verify the historical upgrade package
+        run: PYTHONPATH=. python3 tests/regression_old.py
+      - name: Exercise the extension and file playground without production analytics
+        run: make regression
+      - name: Save isolated browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pagehop-browser-regression
+          path: work/regression/
+          retention-days: 7

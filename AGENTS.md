@@ -34,6 +34,12 @@ GitHub Pages publishes `web/home.html` as `index.html` and `web/index.html` as `
 
 ## Testing and preview
 
+### When the user requests regression testing
+
+Treat a request such as “执行一下回归测试” as a request for the full nine-layer regression unless the user explicitly limits the scope. Test the current working tree by default, even if nothing changed or was pushed. The post-push skip rules below apply only to automatic runs.
+
+**Before choosing a command, open and read both the [nine-layer checklist](docs/regression.md) and the [browser regression runbook](docs/browser-regression.md) from the version under test.** Do this for user requests and for automatic full regressions after a push. Use the checklist to track coverage and the runbook to choose local, live and cloud checks. Keep the local desktop free.
+
 ### Decide whether to run full regression after a push
 
 1. **Before pushing**, run `git fetch origin main` and save the SHA from `git rev-parse origin/main` as the baseline. A successful push to `main` can move `origin/main` to the new commit.
@@ -41,17 +47,27 @@ GitHub Pages publishes `web/home.html` as `index.html` and `web/index.html` as `
 3. **Decide by actual impact.** Run full regression automatically only when the diff changes product code or delivery behavior and creates a credible regression risk. Examples include gameplay, page interaction, permissions, privacy, analytics, installation, updates, packaging or deployment. Review the changed lines even in mixed pushes. A version bump alongside a gameplay fix still warrants testing.
 4. **Skip full regression** for an empty diff, a version-only bump, documentation, comments, formatting, or test-only changes that leave the product and shipped artifacts functionally unchanged. For a narrow change that a focused check can adequately verify, run that check alone. Report the compared commits, the decision and a short reason.
 
-When full regression is warranted, run `make regression` for the pushed commit and work through all nine layers of the [regression checklist](docs/regression.md). Record results in the generated `work/regression/` directory. For `main`, verify the matching GitHub Pages deployment before checking the live site and downloads. Use the built-in browser by default. Mark unavailable checks as blocked with a reason and continue the rest. Report failures, coverage gaps and the checklist path. The command alone covers only the automated steps.
+### Run a full regression
+
+After reading both guides, run `make regression` or `make regression-live` once as described below. Work through all nine layers of the [regression checklist](docs/regression.md). Record results in the generated `work/regression/` directory. After a push to `main`, verify the matching GitHub Pages deployment before checking the live site and downloads. Use the built-in browser by default. Mark unavailable checks as blocked with a reason and continue the rest. Report failures, coverage gaps and the checklist path. The command alone covers only the automated steps.
+
+### Isolated extension regression
+
+For PageHop regressions the user authorizes dedicated test browsers and fresh temporary Chrome, Edge and Firefox profiles. Never attach to a daily profile. Keep using the built-in browser for regular browsing. Follow [the browser runbook](docs/browser-regression.md). Prepare the driver with `make regression-setup` if missing. Keep a full Git checkout for the historical upgrade. Keep local runs headless. Do not open visible test windows, take focus or move the user's pointer. Run ZIP and folder drag, extension menu and pinned toolbar tests only on a dedicated cloud desktop. If unavailable, report that gap. Never fall back to the local GUI or ask the user to drag files. The macOS desktop helper requires a new explicit request to use that desktop. Do not push code or trigger a remote workflow without authorization. Read each browser JSON, including each installation method, and keep incomplete paths visible.
+
+For a requested full regression when the published files match the tested build, run `make regression-live` in place of `make regression` once. It includes local checks and a small real website and manual-extension session. Verify the generated `posthog.sql` using the connected PostHog project, compare the returned rows to `events.json` and record the result. Keep HTTP acknowledgements separate from ingestion. Allow several minutes for ingestion. Do not replay the live session to retry a read. For unpublished changes, test the working tree locally and report the deployed version separately. Never submit an extension or publish a release as part of a test.
 
 ### Local checks and preview
 
-Run commands from the repository root with Node.js 18+, Python 3.9+, OpenSSL, and Make. No project dependency installation is required.
+Run commands from the repository root with Node.js 18+, Python 3.9+, OpenSSL, and Make. The core checks need no project dependencies. The isolated browser checks use a separate driver under `work/`.
 
 | Command | Purpose |
 | --- | --- |
 | `node tests/bugs.cjs` | Run the bug behavior tests. Substitute another `.cjs` file to run that suite. |
 | `PYTHONPATH=. python3 tests/stores.py` | Check platform packages and signing logic with a temporary test key. |
 | `make check` | Run the same syntax checks, tests, and extension validation as CI after code changes. |
+| `make regression` | Run checks, build packages, test headless browsers and generate a checklist. |
+| `make regression-cloud` | Run native Chrome and Edge installation checks inside Xvfb on a dedicated Linux cloud machine. |
 | `make preview` | Build installation packages and serve the [homepage](http://127.0.0.1:4173/) and [online demo](http://127.0.0.1:4173/demo.html) locally. |
 
 The preview uses copies of extension scripts and icons in `work/home/`. After editing those files in `outputs/PageHop/`, run `make preview-files` and refresh the page.
