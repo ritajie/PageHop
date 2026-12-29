@@ -1,0 +1,378 @@
+outputs/store/privacy.html
+  s_81f53cca205d0e::t_73fefa238124c6 15,29
+outputs/PageHop/manifest.json
+  s_81f53cca205d0e::t_f5bb65615c7946 5
+scripts/package.py
+  s_81f53cca205d0e::t_478ba22bcb9cb2 92
+README.md
+  s_81f53cca205d0e::t_73fefa238124c6 44
+tests/usage.cjs
+  s_81f53cca205d0e::t_ccda5dee4fb65b 13,63-94,100,107,158-160,164,175,186,198
+  s_81f53cca205d0e::t_947cc7f0aa6c75 145-146,154,178-180,187
+outputs/安装说明.txt
+  s_81f53cca205d0e::t_73fefa238124c6 1,16,36
+tests/stores.py
+  s_81f53cca205d0e::t_478ba22bcb9cb2 54
+outputs/PageHop/usage.js
+  s_81f53cca205d0e::t_ccda5dee4fb65b 45,50-51,54,62-66,94,100
+  s_81f53cca205d0e::t_f5bb65615c7946 6-39,52-53,58-59
+outputs/PageHop/manual.js
+  s_81f53cca205d0e::t_478ba22bcb9cb2 11-16,19-21
+  s_81f53cca205d0e::t_ccda5dee4fb65b 45-46
+docs/regression.md
+  s_81f53cca205d0e::t_73fefa238124c6 181
+docs/guide.md
+  s_81f53cca205d0e::t_73fefa238124c6 109,111-112
+web/index.html
+  s_81f53cca205d0e::t_478ba22bcb9cb2 156
+scripts/regression_browser.cjs
+  s_81f53cca205d0e::t_ccda5dee4fb65b 171-181,190
+outputs/store/发布清单.md
+  s_81f53cca205d0e::t_73fefa238124c6 48
+README.en.md
+  s_81f53cca205d0e::t_73fefa238124c6 44
+web/home.html
+  s_81f53cca205d0e::t_478ba22bcb9cb2 170
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "dc2d073de98e4c03542a32550fd7a457d0368c07",
+  "prompts": {},
+  "sessions": {
+    "s_81f53cca205d0e": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bf80-2d28-7e90-b901-5bebf0ed726d",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.session_started_at": "2026-12-29T02:20:23Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:inherited_boundary_missing\",\"reason\":\"inherited_boundary_missing\"}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.en.md",
+      "new_path": "README.en.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/regression.md",
+      "new_path": "docs/regression.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/manual.js",
+      "new_path": "outputs/PageHop/manual.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 11
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 7
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/usage.js",
+      "new_path": "outputs/PageHop/usage.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 49
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/store/privacy.html",
+      "new_path": "outputs/store/privacy.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/store/发布清单.md",
+      "new_path": "outputs/store/发布清单.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 3
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "scripts/package.py",
+      "new_path": "scripts/package.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "scripts/regression_browser.cjs",
+      "new_path": "scripts/regression_browser.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 12
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/stores.py",
+      "new_path": "tests/stores.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/usage.cjs",
+      "new_path": "tests/usage.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 49
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 9
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/home.html",
+      "new_path": "web/home.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "web/index.html",
+      "new_path": "web/index.html",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_81f53cca205d0e",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
