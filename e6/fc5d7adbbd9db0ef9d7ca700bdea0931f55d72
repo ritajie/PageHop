@@ -1,0 +1,67 @@
+outputs/PageHop/manifest.json
+  s_e5194819a6f0a4::t_9259f889a53786 5
+outputs/安装说明.txt
+  s_e5194819a6f0a4::t_9259f889a53786 1
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.1.5",
+  "base_commit_sha": "e6fc5d7adbbd9db0ef9d7ca700bdea0931f55d72",
+  "prompts": {},
+  "sessions": {
+    "s_e5194819a6f0a4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2bf81-a3d1-7643-ba27-46444b96159c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.session_started_at": "2026-12-29T02:01:44Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":1,\"state\":\"unavailable\",\"reason\":\"missing_runtime\",\"runtime\":[],\"missing\":[{\"source_key\":\"unavailable:inherited_boundary_missing\",\"reason\":\"inherited_boundary_missing\"}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_e5194819a6f0a4",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_e5194819a6f0a4",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_e5194819a6f0a4",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_e5194819a6f0a4",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
