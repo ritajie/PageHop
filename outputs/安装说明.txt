@@ -1,4 +1,4 @@
-PageHop · 路小跳 0.12.6
+PageHop · 路小跳 0.12.7
 以下步骤适用于离线套装 Install-PageHop.zip。官网另有 PageHop.zip，开启开发者模式后可直接拖入 Chrome 或 Edge 扩展管理页，无需解压。
 解压 Install-PageHop.zip 并保留其中的 PageHop 文件夹。
 Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
@@ -13,7 +13,7 @@ Chrome 打开 chrome://extensions/，Edge 打开 edge://extensions/。
 蟑螂通常爬行，偶尔短途飞行。碰到它会先弹起翻身，装死 2 秒，起身后以两倍速度逃窜 4 秒，触须朝前。追上再碰一次即可消灭。每只蟑螂最多装死两次。即使两次都没追上，第三次有效命中也能消灭它。
 拖动路小跳或小虫可以换位置，单击可暂停游戏并打开卡片。按任一方向键即可收起卡片并执行对应动作。点击顶部的房子或 GitHub 图标可分别打开首页或项目仓库。点击右上角的 ×、卡片外或按 Esc 收起卡片并继续游戏。点击“停止游戏”或在卡片关闭时按 Esc 退出。
 落水后小虫继续活动。按 Enter 或 R、点击「复活」或点击扩展图标都能立即复活，薄荷绿外框消失后会自动复活。复活保留小虫、得分和文字缺口。点击「停止」退出。路小跳在场时，点击扩展图标或按 R 会重置本局。
-官网、在线试玩和手动安装的扩展默认向 PostHog（欧盟）发送使用统计，不提供统计开关。Firefox 手动版仅在浏览器授权后发送。统计不包含所在网页地址、输入或分数。商店版和独立的离线试玩页面不含埋点。
+官网、在线试玩和手动安装的扩展默认向 PostHog（欧盟）发送使用统计，不提供统计开关。访问、下载点击和游戏启动时会统计浏览器、主版本和系统，并根据 IP 估算地区。Firefox 手动版需浏览器授权才能上报，地区统计需另获位置数据授权。统计不包含所在网页地址、输入或分数。商店版和独立的离线试玩页面不含埋点。
 打开试玩.html 即可直接体验，退出后可点击右上角的图标重新开始。
 默认跟随浏览器语言。点击暂停卡片顶部的地球图标可切换中英文，扩展会记住你的选择。
 
@@ -33,5 +33,5 @@ Cockroaches usually crawl, with occasional short flights. Touch one to knock it 
 Drag PageHop or a bug to move it. Click either character to pause. Click the globe at the top of the menu to choose English or Simplified Chinese. The extension remembers your choice.
 Press any arrow key to close the menu and move, jump or drop immediately. Click the house to open the homepage or GitHub to open the repository. Click ×, click outside the card or press Esc to resume. Choose Stop game or press Esc while playing to exit.
 After a fall into the water, press Enter or R, click Revive or click the toolbar icon to revive immediately. PageHop revives automatically when the mint green outline disappears. Bugs, points and gaps in the text carry over. Click Stop to quit. While PageHop is on the page, clicking the toolbar icon or pressing R resets the game.
-The website, online demo and manual extension send usage statistics to PostHog (EU) by default, with no in-app switch. Manual Firefox builds only send events when the browser grants permission. Events exclude the host page URL, input and scores. Store builds and the standalone offline playground have no analytics.
+The website, online demo and manual extension send usage statistics to PostHog (EU) by default, with no in-app switch. Visits, download clicks and game starts include browser, major version and operating system. PostHog estimates location from IP. Manual Firefox builds require browser permission for statistics and separate permission for location data. Events exclude the host page URL, input and scores. Store builds and the standalone offline playground have no analytics.
 Open 试玩.html to try the game without installing it. Click the icon at the top right to play again.

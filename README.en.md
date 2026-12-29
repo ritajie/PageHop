@@ -41,4 +41,4 @@ Manual installs check for updates after you click the toolbar icon. You can stil
 
 ## Usage statistics
 
-The website, online demo and manual extension send usage statistics to PostHog (EU) by default, with no in-app switch. Manual Firefox builds only send events when the browser grants permission. Events exclude the host page URL, input and scores. Store builds and the standalone offline playground have no analytics. [Privacy policy](https://ritajie.github.io/PageHop/privacy.html)
+The website, online demo and manual extension send usage statistics to PostHog (EU) by default, with no in-app switch. Visits, download clicks and game starts include browser, major version and operating system. PostHog estimates location from IP. Manual Firefox builds require browser permission for statistics and separate permission for location data. Events exclude the host page URL, input and scores. Store builds and the standalone offline playground have no analytics. [Privacy policy](https://ritajie.github.io/PageHop/privacy.html)

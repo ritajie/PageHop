@@ -89,7 +89,7 @@ def extension_files(target, *, manual=False):
             'id': 'pagehop@ritajie.github.io',
             'strict_min_version': '140.0',
             'data_collection_permissions': {'required': ['none'], **(
-                {'optional': ['technicalAndInteraction']} if manual else {})},
+                {'optional': ['technicalAndInteraction', 'locationInfo']} if manual else {})},
         }}
     elif target == 'safari':
         manifest['browser_specific_settings'] = {'safari': {'strict_min_version': '17.2'}}

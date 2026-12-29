@@ -106,8 +106,10 @@
 
 ## 使用统计
 
-- 正式站点 `https://ritajie.github.io/PageHop/` 的首页和在线试玩、手动安装的扩展默认发送统计，不读写统计偏好，也不提供开关。预览、独立试玩文件和隐私页不发送。手动版跳过隐私标签页，Firefox 还须确认浏览器已授予 `technicalAndInteraction`，权限不可用时不发送。
+- 正式站点 `https://ritajie.github.io/PageHop/` 的首页和在线试玩、手动安装的扩展默认发送统计，不读写统计偏好，也不提供开关。预览、独立试玩文件和隐私页不发送。手动版跳过隐私标签页，Firefox 还须确认浏览器已授予 `technicalAndInteraction`，权限不可用时不发送。Firefox 手动版未获可选的 `locationInfo` 时禁用 IP 地区推算。
 - `usage.js` 只在网站和手动版后台使用，直接向 PostHog 欧盟区发送 HTTPS 请求。代码里的项目令牌只有写入权限。不要放入个人 API 密钥。五秒超时，网络错误或服务端错误时使用同一事件 UUID 重试一次，Firefox 撤销授权后取消，不在磁盘保存队列。
+- 仅 `site_visit`、`download_click`、`game_start` 携带 `$browser`、可识别的 `$browser_version`（主版本）及 `$os`。按实际浏览器识别，手选教程不会改变结果。无法识别时记录 Other 或省略版本，不发送完整 UA 字符串作为事件属性。
+- PostHog 欧盟项目须维持丢弃 IP 设置。上述三类事件允许服务在丢弃 IP 前用 GeoIP 估算国家、省和城市，网络代理可能影响结果。其他事件显式设置 `$geoip_disable` 和空 IP。历史事件不补填。
 - `channel` 区分 `home`、`demo` 和 `manual`，看板排除 `test`。随机编号只用于当前页面或本次游戏。按事件总次数看用量，不用它计算独立人数或留存。商店包使用 `scripts/store-start.js` 作为启动入口，不包含手动版后台、设置页和统计脚本。
 - `site_visit` 是页面访问。`demo_click`、`store_click`、`download_click`、`releases_click` 分别记录试玩入口、商店、下载和发布页点击。下载点击不表示安装完成。
 - `game_start` 是一次游戏实例启动。`game_restart` 和 `game_revive` 分别记录重开和复活（包括自动复活）。`game_end.duration_seconds` 记录退出时的累计游戏时钟秒数，含重开和复活，不含暂停。关闭页面时可能漏报。游戏消息只传动作、临时编号与时间，后台只添加版本。不要发送网址、网页内容、键鼠记录或分数。

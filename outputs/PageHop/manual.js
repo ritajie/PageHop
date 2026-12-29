@@ -8,14 +8,17 @@ if (typeof importScripts === 'function') importScripts('worker.js', 'version.js'
   let pending, cached;
 
   const firefox = api.runtime.getManifest().browser_specific_settings?.gecko;
-  async function allowed() {
-    if (!firefox) return true;
-    // Only Firefox can grant access to its optional data collection category.
-    const permissions = await api.permissions.getAll();
-    return permissions.data_collection?.includes('technicalAndInteraction') === true;
+  async function permissions() {
+    const {data_collection = []} = await api.permissions.getAll();
+    return {
+      stats: data_collection.includes('technicalAndInteraction'),
+      geo: data_collection.includes('locationInfo'),
+    };
   }
   if (firefox) api.permissions.onRemoved.addListener(change => {
-    if (change.data_collection?.includes('technicalAndInteraction')) PageHopUsage.cancel();
+    if (change.data_collection?.some(key => ['technicalAndInteraction', 'locationInfo'].includes(key))) {
+      PageHopUsage.cancel();
+    }
   });
 
   async function check() {
@@ -39,7 +42,8 @@ if (typeof importScripts === 'function') importScripts('worker.js', 'version.js'
       if (sender.tab.incognito) return;
       if (typeof message.id !== 'string' || !/^\d{1,10}(-\d{1,10}){3}$/.test(message.id)) return;
       const {version} = api.runtime.getManifest();
-      const result = PageHopUsage.game(message.action, message.elapsed, 'manual', message.id, allowed, version);
+      const result = PageHopUsage.game(message.action, message.elapsed, 'manual', message.id,
+        firefox ? permissions : null, version);
       if (!result) return;
       result.then(() => reply(null));
       return true;

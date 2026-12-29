@@ -168,7 +168,17 @@ function monitor(ctx, online) {
     if (!body?.properties) return violations.push('missing event properties');
     const {uuid, distinct_id, event, properties} = body;
     const {channel, version} = properties;
-    const allowed = ['channel', 'version', 'duration_seconds', '$process_person_profile', '$geoip_disable', '$ip'];
+    const detailed = ['site_visit', 'download_click', 'game_start'].includes(event);
+    const allowed = ['channel', 'version', 'duration_seconds', '$process_person_profile',
+      ...(detailed ? ['$browser', '$browser_version', '$os'] : ['$geoip_disable', '$ip'])];
+    if (detailed) {
+      if (!['Edge', 'Chrome', 'Other'].includes(properties.$browser)
+        || (properties.$browser !== 'Other' && !Number.isInteger(properties.$browser_version))
+        || !['macOS', 'Linux', 'Windows', 'Chrome OS'].includes(properties.$os))
+        violations.push('unexpected browser or system');
+    } else if (properties.$geoip_disable !== true || properties.$ip !== null) {
+      violations.push('unexpected location enrichment');
+    }
     const guid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
     const format = channel === 'manual' ? /^\d{1,10}(?:-\d{1,10}){3}$/ : guid;
     if (!guid.test(uuid) || !format.test(distinct_id) || !['home', 'demo', 'manual'].includes(channel)
@@ -177,7 +187,7 @@ function monitor(ctx, online) {
       return violations.push('invalid event fields');
     if (req.headers().referer || Object.keys(properties).some(k => !allowed.includes(k))
       || Object.keys(body).some(k => !['api_key', 'uuid', 'distinct_id', 'event', 'properties'].includes(k))
-      || properties.$process_person_profile !== false || properties.$geoip_disable !== true || properties.$ip !== null)
+      || properties.$process_person_profile !== false)
       violations.push('unexpected analytics metadata');
     if (Boolean(req.serviceWorker()) !== (channel === 'manual')) violations.push('wrong analytics source');
     const row = {uuid, distinct_id, event, channel, version};

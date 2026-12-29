@@ -51,7 +51,7 @@ def check_manifests():
         assert s['permissions'] == m['permissions'] == ['activeTab', 'scripting', 'storage']
         if target == 'firefox':
             assert m['browser_specific_settings']['gecko']['data_collection_permissions'] == {
-                'required': ['none'], 'optional': ['technicalAndInteraction']}
+                'required': ['none'], 'optional': ['technicalAndInteraction', 'locationInfo']}
         if target == 'chrome-edge':
             assert m['key'] and m['externally_connectable']['matches'] == ['https://ritajie.github.io/PageHop/*']
             assert m['background'] == {'service_worker': 'manual.js'}

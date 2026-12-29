@@ -10,6 +10,7 @@ function harness(extra) {
   const sent = [];
   const ctx = vm.createContext({
     crypto, AbortController, setTimeout, clearTimeout,
+    navigator: {userAgent:'Windows NT 10.0 Chrome/142.0.1234.5 Edg/142.0.1234.6'},
     async fetch(url, options) {
       sent.push({url, options, ...JSON.parse(options.body)});
       return {status:200};
@@ -59,19 +60,51 @@ async function site(demo, preview = false) {
     assert.equal(sent.at(-1).event, 'download_click');
   }
   assert.ok(sent.every(x => !x.options.body.includes('private-search')));
+  for (const row of sent) checkDevice(row);
+}
+
+function checkDevice({event, properties, options}, geo = true) {
+  const detailed = ['site_visit','download_click','game_start'].includes(event);
+  assert.equal(properties.$browser, detailed ? 'Edge' : undefined);
+  assert.equal(properties.$browser_version, detailed ? 142 : undefined);
+  assert.equal(properties.$os, detailed ? 'Windows' : undefined);
+  assert.equal(properties.$geoip_disable, detailed && geo ? undefined : true);
+  assert.equal(properties.$ip, detailed && geo ? undefined : null);
+  assert.doesNotMatch(options.body, /userAgent|Windows NT|1234\.5|Edg\//);
+}
+
+async function devices() {
+  const {sent, ctx} = harness({});
+  const usage = vm.runInContext('PageHopUsage',ctx);
+  for (const [userAgent, name, major, os, brands] of [
+    ['Macintosh Version/18.4 Safari/605.1','Safari',18,'macOS'],
+    ['X11 Linux Firefox/145.1','Firefox',145,'Linux'],
+    ['Android Chrome/133.0','Chrome',133,'Android'],
+    ['Windows Chrome/131.0 360SE/16.1','360',16,'Windows'],
+    ['iPhone CriOS/140.2','Chrome',140,'iOS'],
+    ['Mac OS Chrome/133.0','Edge',141,'macOS',[{brand:'Microsoft Edge',version:'141'}]],
+    ['X11 CrOS Chrome/123.0','Other',undefined,'Chrome OS',[{brand:'Chromium',version:'123'}]],
+    ['private-secret','Other',undefined,'Other'],
+  ]) {
+    ctx.navigator = {userAgent,userAgentData:{brands}};
+    await usage.send('download_click', {channel:'home'}, 'id');
+    const props = sent.at(-1).properties;
+    assert.deepEqual([props.$browser,props.$browser_version,props.$os],[name,major,os]);
+    assert.doesNotMatch(sent.at(-1).options.body,/private-secret/);
+  }
 }
 
 async function manual(firefox) {
   const events = {};
   const on = name => ({addListener(fn) { events[name] = fn; }});
-  let permitted = false;
+  let permitted = false, location = false;
   const browser = {
     runtime: {id:'own', onStartup:on('startup'), onInstalled:on('installed'), onMessage:on('message'),
       getManifest: () => firefox ? {...manifest, browser_specific_settings:{gecko:{}}} : manifest},
     action: {onClicked:on('click')},
     storage: {onChanged:on('storage')},
     permissions: {onRemoved:on('removed'), getAll:async () =>
-      permitted ? {data_collection:['technicalAndInteraction']} : {data_collection:[]}},
+      permitted ? {data_collection:location ? ['technicalAndInteraction','locationInfo'] : ['technicalAndInteraction']} : {data_collection:[]}},
   };
   const {sent, ctx} = harness({browser});
   for (const file of ['worker','version','manual']) vm.runInContext(script(file),ctx);
@@ -109,7 +142,8 @@ async function manual(firefox) {
   assert.deepEqual(sent.map(x=>x.event),['game_start','game_restart','game_revive','game_end']);
   assert.equal(sent.at(-1).properties.duration_seconds,15);
   assert.equal(game.onRound,null);
-  for (const {url,options,properties} of sent) {
+  for (const row of sent) {
+    const {url,options,properties} = row;
     assert.equal(url,'https://eu.i.posthog.com/i/v0/e/');
     assert.equal(options.referrerPolicy,'no-referrer');
     assert.equal(options.credentials,'omit');
@@ -117,14 +151,17 @@ async function manual(firefox) {
     assert.equal(properties.version,manifest.version);
     assert.equal(properties.channel,'manual');
     assert.equal(properties.$process_person_profile,false);
-    assert.equal(properties.$geoip_disable,true);
+    checkDevice(row, !firefox);
     assert.doesNotMatch(options.body,/private|score|location|url|keyCode|textContent|title/);
   }
   if (firefox) {
+    location = true;
+    await deliver(message);
+    checkDevice(sent.at(-1));
     permitted = false;
     events.removed({data_collection:['technicalAndInteraction']});
     await deliver(message);
-    assert.equal(sent.length,4);
+    assert.equal(sent.length,5);
   }
 }
 
@@ -135,16 +172,19 @@ async function network() {
     async fetch(url,opts) { attempts.push(opts.body); throw Error('offline'); },
   });
   const usage = vm.runInContext('PageHopUsage',ctx);
-  await usage.game('start',0,'manual','id',()=>true);
+  await usage.game('start',0,'manual','id',()=>({stats:true,geo:true}));
   assert.equal(attempts.length,2);
   assert.equal(attempts[0],attempts[1]);
+  let reads = 0;
+  await usage.game('start',0,'manual','id',()=>({stats:true,geo:++reads===1}));
+  assert.equal(attempts.length,3,'Do not retry a location-enabled event after permission is lost');
   ctx.fetch = async (url,opts) => {
     attempts.push(opts.body);
     usage.cancel();
     return {status:503};
   };
-  await usage.game('start',0,'manual','id',()=>true);
-  assert.equal(attempts.length,3,'No retry after revoking consent');
+  await usage.game('start',0,'manual','id',()=>({stats:true,geo:true}));
+  assert.equal(attempts.length,4,'No retry after revoking consent');
 }
 
 for (const file of ['web/home.html', 'web/index.html']) {
@@ -155,6 +195,6 @@ assert.match(read('web/index.html'), /href="privacy\.html"/);
 for (const file of ['web/assets/usage.js', 'outputs/PageHop/start.js', 'outputs/PageHop/manual.js', 'outputs/PageHop/usage.js']) {
   assert.doesNotMatch(read(file), /pagehop\.usage\.v1|pagehop\.options|openOptionsPage/);
 }
-Promise.all([manual(false), manual(true), site(false), site(true), site(false,true), site(true,true), network()]).then(()=>{
+Promise.all([devices(), manual(false), manual(true), site(false), site(true), site(false,true), site(true,true), network()]).then(()=>{
   console.log('Default reporting, Firefox permissions, preview isolation, redaction and bounded retry passed');
 }).catch(error=>{console.error(error);process.exitCode=1;});
