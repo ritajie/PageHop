@@ -38,13 +38,13 @@ outputs/PageHop/manifest.json
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "3271955",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage.output_tokens": "10889",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798635600,179516,9412,2832976,0],[1798639200,5671,1477,324760,0]]}",
-        "tlab.token_usage.input_tokens": "185187",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1798635600,179516,9412,2832976,0],[1798639200,5861,1715,438979,0]]}",
+        "tlab.token_usage.output_tokens": "11127",
         "tlab.session_started_at": "2026-12-30T13:25:18Z",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"6f05076791ca469981febf595e01f9e1c84160d36b6215e795200234bed70b75\",\"start_ms\":1798637118306,\"end_ms\":1798637839944,\"method\":\"native_interval\"},{\"source_key\":\"d01c6450aadc67475a36e54c1acc1c069196292d92575df630ead87187171097\",\"start_ms\":1798637883633,\"end_ms\":1798637955359,\"method\":\"native_interval\"},{\"source_key\":\"ef8657659dffd679c8551f2a24a4ffa68a10a76187c9e9a12b1f1ed86d0c5382\",\"start_ms\":1798638392851,\"end_ms\":1798638472387,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7937191d38eb3d83947cc00ac9f5dcc5ee7c939c3abaab4e076ad356e8bf1482\",\"reason\":\"missing_boundary\",\"start_ms\":1798639137584}]}",
-        "tlab.token_usage.cache_read_tokens": "3157736"
+        "tlab.token_usage.input_tokens": "185377",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"6f05076791ca469981febf595e01f9e1c84160d36b6215e795200234bed70b75\",\"start_ms\":1798637118306,\"end_ms\":1798637839944,\"method\":\"native_interval\"},{\"source_key\":\"d01c6450aadc67475a36e54c1acc1c069196292d92575df630ead87187171097\",\"start_ms\":1798637883633,\"end_ms\":1798637955359,\"method\":\"native_interval\"},{\"source_key\":\"ef8657659dffd679c8551f2a24a4ffa68a10a76187c9e9a12b1f1ed86d0c5382\",\"start_ms\":1798638392851,\"end_ms\":1798638472387,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7937191d38eb3d83947cc00ac9f5dcc5ee7c939c3abaab4e076ad356e8bf1482\",\"reason\":\"missing_boundary\",\"start_ms\":1798639137584}]}"
       }
     }
   },
