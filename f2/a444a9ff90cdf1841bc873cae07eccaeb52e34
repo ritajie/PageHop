@@ -29,13 +29,13 @@ tests/game.cjs
       },
       "human_author": "luzhiyuan.deer <1551755561@qq.com>",
       "custom_attributes": {
-        "tlab.session_started_at": "2026-12-30T06:39:03Z",
-        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"28f7a315e05e1f79736b8152e21186e9aee5b7ab6ace980f3769536a1b5d106b\",\"start_ms\":1798612743083,\"end_ms\":1798613053434,\"method\":\"native_interval\"},{\"source_key\":\"5c9306d5a5b19ecf357cf495aa4397a74fe6be0e6c0349f107ae06e99aa7c267\",\"start_ms\":1798613339698,\"end_ms\":1798613350215,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"a8681c63f3efceeab18f9d698297958caaa2b606534e9bbe97b93d2af30da114\",\"reason\":\"missing_boundary\",\"start_ms\":1798614652315}]}",
-        "tlab.token_usage.cache_read_tokens": "1656920",
+        "tlab.token_usage.cache_read_tokens": "1814977",
+        "tlab.token_usage.input_tokens": "69890",
+        "tlab.token_usage.output_tokens": "9719",
         "tlab.token_usage.cache_creation_tokens": "0",
-        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":2,\"state\":\"available\",\"buckets\":[[1798610400,63553,8721,1283205,0],[1798614000,5389,646,373715,0]]}",
-        "tlab.token_usage.output_tokens": "9367",
-        "tlab.token_usage.input_tokens": "68942"
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"28f7a315e05e1f79736b8152e21186e9aee5b7ab6ace980f3769536a1b5d106b\",\"start_ms\":1798612743083,\"end_ms\":1798613053434,\"method\":\"native_interval\"},{\"source_key\":\"5c9306d5a5b19ecf357cf495aa4397a74fe6be0e6c0349f107ae06e99aa7c267\",\"start_ms\":1798613339698,\"end_ms\":1798613350215,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"a8681c63f3efceeab18f9d698297958caaa2b606534e9bbe97b93d2af30da114\",\"reason\":\"missing_boundary\",\"start_ms\":1798614652315}]}",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":3,\"state\":\"available\",\"buckets\":[[1798610400,63553,8721,1283205,0],[1798614000,6337,998,531772,0]]}",
+        "tlab.session_started_at": "2026-12-30T06:39:03Z"
       }
     }
   },
