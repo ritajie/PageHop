@@ -1,0 +1,133 @@
+tests/helpers/game-page.cjs
+  s_f7c214320effd2::t_0b503de7070470 1-89
+tests/manual_usage.py
+  s_f7c214320effd2::t_231bb763a357b0 1-41
+docs/guide.md
+  s_f7c214320effd2::t_919e38c10c266a 132-133
+tests/helpers/manual-usage.cjs
+  s_f7c214320effd2::t_11cc26b741dcbf 28,39-40,68-85,87,89-106,114,116-117,121,124,126-131,138
+  s_f7c214320effd2::t_aad2636e8e0a31 62-63,86,88,135-136,142
+  s_f7c214320effd2::t_231bb763a357b0 1-27,29-38,41-61,64-67,107-113,115,118-120,122-123,125,132-134,137,139-141,143-145
+Makefile
+  s_f7c214320effd2::t_919e38c10c266a 7
+.github/workflows/tests.yml
+  s_f7c214320effd2::t_919e38c10c266a 33-35,68-70,79-80
+tests/game.cjs
+  s_f7c214320effd2::t_0b503de7070470 9-10,43-46,56,58,60,970,977
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.2.0",
+  "base_commit_sha": "f2a444a9ff90cdf1841bc873cae07eccaeb52e34",
+  "prompts": {},
+  "sessions": {
+    "s_f7c214320effd2": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c5ab-c6f1-75d2-8e8f-c8f9ef5da1e1",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_read_tokens": "1578671",
+        "tlab.session_started_at": "2026-12-30T06:39:03Z",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798610400,63553,8721,1283205,0],[1798614000,4985,555,295466,0]]}",
+        "tlab.token_usage.input_tokens": "68538",
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "9276",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":3,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"28f7a315e05e1f79736b8152e21186e9aee5b7ab6ace980f3769536a1b5d106b\",\"start_ms\":1798612743083,\"end_ms\":1798613053434,\"method\":\"native_interval\"},{\"source_key\":\"5c9306d5a5b19ecf357cf495aa4397a74fe6be0e6c0349f107ae06e99aa7c267\",\"start_ms\":1798613339698,\"end_ms\":1798613350215,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"a8681c63f3efceeab18f9d698297958caaa2b606534e9bbe97b93d2af30da114\",\"reason\":\"missing_boundary\",\"start_ms\":1798614652315}]}"
+      }
+    }
+  },
+  "changes": [
+    {
+      "new_path": "tests/helpers/game-page.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 89
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "tests/helpers/manual-usage.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 145
+          }
+        ]
+      }
+    },
+    {
+      "new_path": "tests/manual_usage.py",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 41
+          }
+        ]
+      }
+    },
+    {
+      "old_path": ".github/workflows/tests.yml",
+      "new_path": ".github/workflows/tests.yml",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 8
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "Makefile",
+      "new_path": "Makefile",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 11
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_f7c214320effd2",
+            "lines": 89
+          }
+        ]
+      }
+    }
+  ]
+}
