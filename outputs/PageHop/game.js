@@ -864,7 +864,7 @@ window.__pageHopStart = () => {
     '下次许愿，记得带上我。',
     '好啦，这一秒是咱俩的。'
   ]};
-  let quotes,dragHintText;
+  let quotes,dragHintText,restoreHintText;
   const recent=[];
   let quip=null;
   function celebrate(){
@@ -881,15 +881,22 @@ window.__pageHopStart = () => {
     return above>=4 ? above : y+7;
   }
   function paintQuip(){
+    if(restoreHint){
+      if(card.hidden)paintBubble(restoreHintText);
+      return;
+    }
     if(!quip)return;
     // Keep the speech bubble clear of the tumble, especially after an upward hit.
     if(knockouts.length){quip.at=age;return}
     const t=age-quip.at;
     if(t>=quipDuration){quip=null;return}
+    paintBubble(quip.text,Math.min(1,t/0.16,(quipDuration-t)/0.48));
+  }
+  function paintBubble(text,opacity=1){
     ctx.save();
-    ctx.globalAlpha=Math.min(1,t/0.16,(quipDuration-t)/0.48);
+    ctx.globalAlpha=opacity;
     ctx.font='400 12px system-ui,sans-serif';
-    const w=Math.min(Math.max(32,W-12),Math.ceil(ctx.measureText(quip.text).width)+18);
+    const w=Math.min(Math.max(32,W-12),Math.ceil(ctx.measureText(text).width)+18);
     const left=Math.max(6,Math.min(W-w-6,x-w/2));
     const top=quipTop();
     ctx.fillStyle='rgba(251,250,246,.97)';
@@ -897,10 +904,12 @@ window.__pageHopStart = () => {
     ctx.lineWidth=1;
     ctx.beginPath();ctx.roundRect(Math.round(left)+.5,Math.round(top)+.5,w,quipHeight,8);ctx.fill();ctx.stroke();
     ctx.fillStyle='#344150';ctx.textAlign='left';ctx.textBaseline='middle';ctx.direction='ltr';
-    ctx.fillText(quip.text,left+9,top+quipHeight/2,w-18);
+    ctx.fillText(text,left+9,top+quipHeight/2,w-18);
     ctx.restore();
   }
   const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'down',KeyS:'down',AltLeft:'shoot',AltRight:'shoot',KeyP:'platform',KeyR:'reset',Escape:'exit'};
+  const idleDelayMs=5*60*1000;
+  let lastInputAt=performance.now(),restoreHint=false;
   function shooting(){
     return keys.has('AltLeft')||keys.has('AltRight');
   }
@@ -944,6 +953,7 @@ window.__pageHopStart = () => {
       // Option sets altKey on its own keydown and on movement keys during rapid fire.
       if(e.altKey && action!=='shoot' && !(shooting() && ['left','right','jump','down'].includes(action)))return;
       keys.add(e.code);
+      if(action==='left'||action==='right')restoreHint=false;
       if(!e.repeat){
         if(action==='exit')stop();
         if(action==='jump')buffer=.13;
@@ -953,6 +963,7 @@ window.__pageHopStart = () => {
         if(action==='reset')restart();
       }
     }
+    lastInputAt=performance.now();
     e.preventDefault();e.stopImmediatePropagation();
   }
   function step(dt){
@@ -1362,6 +1373,7 @@ window.__pageHopStart = () => {
     if(quotes!==quotesByLanguage[lang]){
       quotes=quotesByLanguage[lang];
       dragHintText=lang==='en'?'Try dragging me up with your mouse':'试试用鼠标把我拽上去';
+      restoreHintText=lang==='en'?'Those hungry bugs! Want the words back? You can restart with R.':'虫子们偷吃了好多字呀！想把字变回来，可以按 R 重开哦';
       recent.length=0;
       quip=null;
     }
@@ -1407,6 +1419,7 @@ window.__pageHopStart = () => {
     canvas.focus({preventScroll:true});
     keys.clear();buffer=0;clearKeycaps();
     positionCard();
+    if(restoreHint)draw();
   }
   on('pointerdown',e=>{
     if(card.hidden)return;
@@ -1469,6 +1482,7 @@ window.__pageHopStart = () => {
   function release(e){
     const pointer=press||drag||heldBug?.held;
     if(!pointer || (e && e.pointerId!==pointer.id))return;
+    lastInputAt=performance.now();
     const {el,id}=pointer,click=!!press;
     press=drag=null;
     if(el.hasPointerCapture(id))el.releasePointerCapture(id);
@@ -2963,7 +2977,11 @@ window.__pageHopStart = () => {
   }
   function restart(fresh=!dead,focus=true){
     card.hidden=recovery.hidden=true;release();
-    if(focus)canvas.focus({preventScroll:true});
+    if(focus){
+      canvas.focus({preventScroll:true});
+      lastInputAt=performance.now();
+      restoreHint=false;
+    }
     quip=null;
     if(fresh){
       restore();
@@ -3031,6 +3049,9 @@ window.__pageHopStart = () => {
       if(now>=reviveAt)return restart(false,false);
       recoveryBorder.style.strokeDashoffset=100*((reviveAt-now)/reviveDelayMs-1);
     }
+    // Held controls count as activity. Automatic movement and revival do not.
+    if(!card.hidden||press||keys.size||drag||heldBug)lastInputAt=now;
+    else if(!dead&&now-lastInputAt>=idleDelayMs)restoreHint=true;
     if(!card.hidden||press){
       last=now;raf=requestAnimationFrame(frame);return;
     }

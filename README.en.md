@@ -31,6 +31,8 @@ PageHop is a browser extension that lets you jump and play on any web page. **[P
 
 - Click PageHop or a bug to pause. Click the globe to switch languages. Press any arrow key to close the menu and move, jump, or drop immediately.
 
+- While PageHop is on screen, press <kbd>R</kbd> to restart and restore the page’s text and icons. After five minutes without game input, PageHop shows a reminder. Move left or right to dismiss it.
+
 - Fell in the water? Press <kbd>Enter</kbd> or <kbd>R</kbd>, click **Revive**, or click the toolbar icon to respawn immediately. PageHop respawns automatically when the mint green outline disappears.
 
 - Click **Stop** after a fall or press <kbd>Esc</kbd> during play to quit and bring back every missing letter.

@@ -116,6 +116,59 @@ async function testGame(lang) {
       preventDefault(){handled=true;}, stopImmediatePropagation(){}});
     return handled;
   }
+  // The idle reminder follows real elapsed time, even when frames are sparse.
+  {
+    const fiveMinutes=300_000;
+    const reminder=lang==='en'?'Those hungry bugs! Want the words back? You can restart with R.':'虫子们偷吃了好多字呀！想把字变回来，可以按 R 重开哦';
+    const fillText=ctx.fillText;
+    let shown;
+    ctx.fillText=text=>{if(text===reminder)shown=true};
+    function checkReminder(ms,expected){
+      shown=false;
+      runFrames(1,ms);
+      assert.equal(shown,expected,'Restore reminder at '+performance.now()+' ms');
+    }
+    platforms=[{a:0,b:800,h:400}];
+    spawn();
+    nextBug=Infinity;
+    checkReminder(fiveMinutes-1,false);
+    keyEvent('keydown','Space');
+    keyEvent('keyup','Space');
+    checkReminder(fiveMinutes-1,false);
+    checkReminder(1,true);
+    celebrate();
+    runFrames(65);
+    checkReminder(1,true);
+    toggleCard(handle);
+    checkReminder(fiveMinutes,false);
+    closeButton.onclick();
+    checkReminder(16,true);
+    document.activeElement=search;
+    assert.equal(keyEvent('keydown','ArrowRight'),false);
+    document.activeElement=canvas;
+    assert.equal(keyEvent('keydown','KeyA',{ctrlKey:true}),false);
+    assert.equal(keyEvent('keydown','ArrowLeft',{isComposing:true}),false);
+    checkReminder(16,true);
+    for(const code of ['ArrowLeft','ArrowRight','KeyA','KeyD']){
+      runFrames(3); // Let the previous movement coast to a stop.
+      const start=x;
+      assert.ok(keyEvent('keydown',code));
+      checkReminder(50,false);
+      assert.ok(['ArrowLeft','KeyA'].includes(code)?x<start:x>start);
+      checkReminder(fiveMinutes,false);
+      assert.ok(keyEvent('keyup',code));
+      checkReminder(fiveMinutes-1,false);
+      checkReminder(1,true);
+    }
+    drown();
+    checkReminder(9999,false);
+    runFrames(1,1); // Automatic revival is not player input.
+    checkReminder(16,true);
+    assert.ok(keyEvent('keydown','KeyR'));
+    checkReminder(16,false);
+    ctx.fillText=fillText;
+    reset();
+  }
   document.activeElement = search;
   assert.equal(keyEvent('keydown','ArrowRight'),false);
   assert.equal(keyEvent('keydown','AltLeft',{altKey:true}),false);
@@ -1036,5 +1089,5 @@ window.__pageHopStart();`, context, {timeout: 2000});
   window.__pageHopJumpHeight=64;
   await testGame('zh');
   assert.equal(window.__pageHopJumpHeight,64);
-  console.log('Toolbar injection, languages, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, hornet aim, needles and knockback, text effects and cleanup passed');
+  console.log('Toolbar injection, languages, idle reminder, shared card, catch messages, ant lifts, rides and drops, robot and bug drags, drowning and revival, contact, shooting, hornet aim, needles and knockback, text effects and cleanup passed');
 })().catch(error=>{console.error(error);process.exitCode=1;});
