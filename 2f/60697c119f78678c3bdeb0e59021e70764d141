@@ -1,0 +1,197 @@
+README.md
+  s_fe64cb00acc0d0::t_7d0a5b383ebdb0 35
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 34
+docs/regression.md
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 131
+  s_fe64cb00acc0d0::t_b19fd9710b541b 56
+outputs/PageHop/game.js
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 911,1376
+  s_fe64cb00acc0d0::t_f164dec129836e 867,884-887,893-895,897,899,907,912,956,966,1422,1485,2980-2984,3052-3054
+outputs/安装说明.txt
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 1
+docs/guide.md
+  s_fe64cb00acc0d0::t_7d0a5b383ebdb0 43-44
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 45
+tests/game.cjs
+  s_fe64cb00acc0d0::t_ca714470259d55 153
+  s_fe64cb00acc0d0::t_512d6d5a1cca49 139,142,144-145,163-166,1092
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 121-122,134,137,143,158,160
+  s_fe64cb00acc0d0::t_8a4ab3a4838289 119-120,123-133,138,140-141,146-152,154-157,159,161-162,167-171
+  s_fe64cb00acc0d0::t_bae28dd19c1ad2 135-136
+README.en.md
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 34
+  s_fe64cb00acc0d0::t_7d0a5b383ebdb0 35
+outputs/PageHop/manifest.json
+  s_fe64cb00acc0d0::t_1f41c20f58ba9a 5
+---
+{
+  "schema_version": "authorship/3.1.0",
+  "tlab_version": "1.2.1",
+  "base_commit_sha": "2f60697c119f78678c3bdeb0e59021e70764d141",
+  "prompts": {},
+  "sessions": {
+    "s_fe64cb00acc0d0": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2c71f-56b3-7881-b5db-ce88ed527a1c",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "luzhiyuan.deer <1551755561@qq.com>",
+      "custom_attributes": {
+        "tlab.token_usage.cache_creation_tokens": "0",
+        "tlab.token_usage.output_tokens": "10889",
+        "tlab.token_usage_hourly": "{\"schema_version\":1,\"revision\":1,\"state\":\"available\",\"buckets\":[[1798635600,179516,9412,2832976,0],[1798639200,5671,1477,324760,0]]}",
+        "tlab.token_usage.input_tokens": "185187",
+        "tlab.session_started_at": "2026-12-30T13:25:18Z",
+        "tlab.agent_runtime": "{\"schema_version\":1,\"revision\":4,\"state\":\"partial\",\"reason\":\"missing_runtime\",\"runtime\":[{\"source_key\":\"6f05076791ca469981febf595e01f9e1c84160d36b6215e795200234bed70b75\",\"start_ms\":1798637118306,\"end_ms\":1798637839944,\"method\":\"native_interval\"},{\"source_key\":\"d01c6450aadc67475a36e54c1acc1c069196292d92575df630ead87187171097\",\"start_ms\":1798637883633,\"end_ms\":1798637955359,\"method\":\"native_interval\"},{\"source_key\":\"ef8657659dffd679c8551f2a24a4ffa68a10a76187c9e9a12b1f1ed86d0c5382\",\"start_ms\":1798638392851,\"end_ms\":1798638472387,\"method\":\"native_interval\"}],\"missing\":[{\"source_key\":\"7937191d38eb3d83947cc00ac9f5dcc5ee7c939c3abaab4e076ad356e8bf1482\",\"reason\":\"missing_boundary\",\"start_ms\":1798639137584}]}",
+        "tlab.token_usage.cache_read_tokens": "3157736"
+      }
+    }
+  },
+  "changes": [
+    {
+      "old_path": "README.en.md",
+      "new_path": "README.en.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "README.md",
+      "new_path": "README.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 2
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/guide.md",
+      "new_path": "docs/guide.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 3
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "docs/regression.md",
+      "new_path": "docs/regression.md",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 2
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/game.js",
+      "new_path": "outputs/PageHop/game.js",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 26
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 5
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/PageHop/manifest.json",
+      "new_path": "outputs/PageHop/manifest.json",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "outputs/安装说明.txt",
+      "new_path": "outputs/安装说明.txt",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      }
+    },
+    {
+      "old_path": "tests/game.cjs",
+      "new_path": "tests/game.cjs",
+      "additions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 54
+          }
+        ]
+      },
+      "deletions": {
+        "ai": [
+          {
+            "session_id": "s_fe64cb00acc0d0",
+            "lines": 1
+          }
+        ]
+      }
+    }
+  ]
+}
