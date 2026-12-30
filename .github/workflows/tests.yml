@@ -30,6 +30,9 @@ jobs:
           cp -R web/assets dist/
           cp outputs/store/privacy.html LICENSE dist/
           cp outputs/PageHop/{language.js,game.js,usage.js,version.js,32.png,48.png,128.png} dist/PageHop/
+      - name: Verify game events in Pages download ZIPs
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: python3 tests/manual_usage.py dist
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
@@ -62,6 +65,9 @@ jobs:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
       - name: Check tag and build ZIPs
         run: |
           version=$(python3 -c 'import json; print(json.load(open("outputs/PageHop/manifest.json"))["version"])')
@@ -70,6 +76,8 @@ jobs:
             exit 1
           fi
           python3 scripts/package.py
+      - name: Verify game events in release ZIPs
+        run: python3 tests/manual_usage.py outputs
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}

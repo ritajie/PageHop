@@ -4,6 +4,7 @@ check:
 	@for test in tests/*.cjs; do node "$$test" || exit 1; done
 	@python3 scripts/package.py --check
 	@PYTHONPATH=. python3 tests/stores.py
+	@PYTHONPATH=. python3 tests/manual_usage.py
 	@PYTHONPATH=. python3 tests/regression_posthog.py
 
 package: check

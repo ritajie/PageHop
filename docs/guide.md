@@ -129,6 +129,8 @@ make package
 
 这些单元测试守住按需启动的行为约束，不代表对实际 CPU 或内存数值的保证。浏览器版本、设备或架构发生较大变化时，仍需做真实浏览器的性能对照测试。
 
+`make check` 还会从四个手动安装 ZIP 中读取清单和脚本，模拟点击工具栏、重开、落水复活和退出，核对每一步的 PostHog 请求。隐私标签页和未授权的 Firefox 应保持静默。发布官网或 GitHub Release 前，CI 会对待上传的 ZIP 再跑一次。可用 `python3 tests/manual_usage.py outputs` 复查本地已打好的包。测试在本地拦截请求，实际入库仍按[回归清单 N04](regression.md)验证。
+
 在已配置 360 签名的 Mac 上执行 `make stores`，即可生成五家商店的全部上传包。详情见[五家商店的发布清单](../outputs/store/发布清单.md)。
 
 - `outputs/stores/<版本>/` 包含 Chrome 和 Edge 共用的 ZIP、Firefox 专用 ZIP、Safari 在线转换包，以及仅由 `make stores` 生成的 360 材料包。
